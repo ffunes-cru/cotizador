@@ -9,3 +9,8 @@ from . import test_teamcenter
 from . import test_import_mirror
 from . import test_config_sheet
 from . import test_niveles_usuario
+from . import test_pantalla_cotizacion
+from . import test_reporte_cotizacion
+from . import test_visibilidad_externos
+from . import test_externos_rpc
+from . import test_validacion_al_guardar

@@ -5,7 +5,7 @@
     "summary": "Cotizador de maquinaria agrícola configurable",
     # Sin esto Odoo muestra README.md interpretándolo como reStructuredText
     "description": "Cotizador de maquinaria agrícola configurable. Documentación: README.md y docs/.",
-    "version": '19.0.2.1.0',
+    "version": '19.0.2.4.0',
     "author": "Franco Funes",
     "license": "AGPL-3",
     "depends": [
@@ -41,10 +41,13 @@
         'views/descuento_wizard_view.xml',
         'views/crm_lead_view.xml',
         'views/crm_team_view.xml',
+        'views/res_partner_view.xml',
+        'views/sale_report_view.xml',
     ],
     'assets': {
         'web.assets_backend': [
             'cotizador/static/src/components/configurador/**/*',
+            'cotizador/static/src/scss/cotizador_backend.scss',
         ],
         'web.assets_tests': [
             'cotizador/static/tests/tours/**/*',

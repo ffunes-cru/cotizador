@@ -24,6 +24,9 @@ AFFECTS_ADJUSTMENTS = {
     'display_type', 'is_descuento', 'is_plan_pago', 'is_equipo_usado', 'sequence',
 }
 
+## Campos de línea que cambian qué máquina o accesorio se cotiza: al escribirlos se validan las configuraciones.
+AFFECTS_CONFIG = {'product_id', 'display_type', 'cotizador_section', 'sequence', 'order_id'}
+
 ## Texto por defecto de las condiciones generales (Ajustes › Ventas lo reemplaza).
 DEFAULT_CONDICIONES_GENERALES = """Condiciones Generales
 Vigencia de esta cotización sujeta a cambios sin previo aviso
@@ -54,28 +57,17 @@ class SaleOrderInherit(models.Model):
         help='Condiciones comerciales constantes preconfiguradas que se imprimen al pie de la cotización.',
     )
 
-    # --- Planes de Pago Filtrados ---
+    # --- Planes de Pago a Imprimir ---
 
-    def _default_plan_pago_line_ids(self):
-        """Planes a imprimir por defecto: los favoritos del vendedor o, si no tiene, todos los activos.
-
-        @return Lista de ids de cotizador.plan.pago.template.line.
-        """
-        user_lines = self.env.user.plan_pago_template_line_ids
-        if user_lines:
-            return user_lines.ids
-        return self.env['cotizador.plan.pago.template.line'].search([
-            ('template_id.active', '=', True)
-        ]).ids
-
+    # Arranca vacío: el vendedor tilda los que quiere imprimir (issue #3). Sin ninguno, el PDF va sin
+    # hoja de planes.
     plan_pago_line_ids = fields.Many2many(
         'cotizador.plan.pago.template.line',
         'sale_order_cotizador_plan_pago_rel',
         'order_id',
         'plan_line_id',
         string='Planes de Pago a Imprimir',
-        default=_default_plan_pago_line_ids,
-        help='Seleccione qué planes de pago se imprimirán en la hoja de planes de pago de esta cotización.',
+        help='Planes que van en la hoja de planes de pago del PDF. Sin ninguno, el PDF no lleva esa hoja.',
     )
 
     # --- Modalidad de Aceptación y Firma en Portal ---
@@ -149,8 +141,8 @@ class SaleOrderInherit(models.Model):
     # --- Cascada de totales del cotizador ---
     #
     #   SUB TOTAL (productos, neto)
-    #   − descuentos comerciales (sobre el neto, en cascada)
-    #   ± plan de pago (sobre el neto con descuentos)
+    #   − descuentos y + recargos comerciales (sobre el neto, en cascada, en el orden en que se cargaron)
+    #   ± plan de pago (sobre el neto con descuentos y recargos)
     #   = SUB TOTAL NETO
     #   + IVA (de productos, descuentos y plan: el IVA se calcula sobre el neto con descuentos)
     #   = TOTAL
@@ -171,6 +163,13 @@ class SaleOrderInherit(models.Model):
         store=True,
         help='Descuentos comerciales sobre el neto (importe negativo).',
     )
+    amount_recargos = fields.Monetary(
+        string='Total Recargos',
+        compute='_compute_totales_cotizador',
+        currency_field='currency_id',
+        store=True,
+        help='Recargos comerciales sobre el neto (importe positivo).',
+    )
     amount_plan_pago = fields.Monetary(
         string='Plan de Pago',
         compute='_compute_totales_cotizador',
@@ -183,14 +182,14 @@ class SaleOrderInherit(models.Model):
         compute='_compute_totales_cotizador',
         currency_field='currency_id',
         store=True,
-        help='SUB TOTAL con descuentos y plan de pago: la base del IVA.',
+        help='SUB TOTAL con descuentos, recargos y plan de pago: la base del IVA.',
     )
     amount_iva_productos = fields.Monetary(
         string='IVA',
         compute='_compute_totales_cotizador',
         currency_field='currency_id',
         store=True,
-        help='Impuestos de productos, descuentos y plan de pago.',
+        help='Impuestos de productos, descuentos, recargos y plan de pago.',
     )
     amount_total_base = fields.Monetary(
         string='TOTAL',
@@ -226,7 +225,7 @@ class SaleOrderInherit(models.Model):
 
     @api.depends(
         'order_line.price_subtotal', 'order_line.display_type', 'amount_tax',
-        'order_line.is_descuento', 'order_line.is_equipo_usado', 'order_line.is_plan_pago',
+        'order_line.is_descuento', 'order_line.is_recargo', 'order_line.is_equipo_usado', 'order_line.is_plan_pago',
     )
     def _compute_totales_cotizador(self):
         """Cascada de totales del cotizador (la del formulario, el portal y el reporte).
@@ -240,18 +239,21 @@ class SaleOrderInherit(models.Model):
             lines = order.order_line.filtered(lambda l: not l.display_type)
             products = lines.filtered(lambda l: l._is_cotizador_product_line())
             discounts = lines.filtered('is_descuento')
+            surcharges = lines.filtered('is_recargo')
             plans = lines.filtered('is_plan_pago')
             used = lines.filtered('is_equipo_usado')
             subtotal = sum(products.mapped('price_subtotal'))
             descuentos = sum(discounts.mapped('price_subtotal'))
+            recargos = sum(surcharges.mapped('price_subtotal'))
             plan = sum(plans.mapped('price_subtotal'))
-            neto = subtotal + descuentos + plan
+            neto = subtotal + descuentos + recargos + plan
             iva = order.amount_tax
             usados = sum(used.mapped('price_subtotal'))
             total = neto + iva
             round_ = order.currency_id.round
             order.amount_subtotal_productos = round_(subtotal)
             order.amount_descuentos = round_(descuentos)
+            order.amount_recargos = round_(recargos)
             order.amount_plan_pago = round_(plan)
             order.amount_subtotal_neto = round_(neto)
             order.amount_iva_productos = round_(iva)
@@ -260,12 +262,12 @@ class SaleOrderInherit(models.Model):
             order.amount_saldo_cancelar = max(0.0, round_(total + usados))
 
     def _cotizador_tax_groups(self, include_discounts=True):
-        """Neto de la cotización agrupado por impuestos: la base de descuentos y planes.
+        """Neto de la cotización agrupado por impuestos: la base de descuentos, recargos y planes.
 
-        Un descuento o un plan se reparte en una línea por grupo de impuestos, así el IVA de
-        cada alícuota se calcula sobre su propio neto con descuento.
+        Un descuento, un recargo o un plan se reparte en una línea por grupo de impuestos, así el
+        IVA de cada alícuota se calcula sobre su propio neto ajustado.
 
-        @param include_discounts Si True, resta del neto de cada grupo los descuentos ya cargados.
+        @param include_discounts Si True, suma al neto de cada grupo los descuentos y recargos ya cargados.
         @return dict {account.tax (recordset del grupo): neto}, solo grupos con neto distinto de 0.
         """
         self.ensure_one()
@@ -273,18 +275,18 @@ class SaleOrderInherit(models.Model):
         lines = self.order_line.filtered(lambda l: not l.display_type)
         relevant = lines.filtered(lambda l: l._is_cotizador_product_line())
         if include_discounts:
-            relevant |= lines.filtered('is_descuento')
+            relevant |= lines.filtered(lambda l: l.is_descuento or l.is_recargo)
         for line in relevant:
             groups[line.tax_ids] = groups.get(line.tax_ids, 0.0) + line.price_subtotal
         return {taxes: net for taxes, net in groups.items() if not self.currency_id.is_zero(net)}
 
     def _cotizador_update_adjustments(self):
-        """Recalcula los descuentos en porcentaje y el plan de pago sobre el neto actual.
+        """Recalcula los descuentos y recargos en porcentaje y el plan de pago sobre el neto actual.
 
         Se llama cada vez que cambian las líneas (sale.order.line create / write / unlink), así
-        nunca quedan importes viejos. Orden: los descuentos en cascada (por secuencia), cada uno
-        sobre el neto de su grupo de impuestos después de los anteriores; al final el plan de
-        pago, sobre el neto con todos los descuentos. Los descuentos de monto fijo no cambian.
+        nunca quedan importes viejos. Orden: descuentos y recargos en cascada (por secuencia), cada
+        uno sobre el neto de su grupo de impuestos después de los anteriores; al final el plan de
+        pago, sobre el neto con todos ellos. Los de monto fijo no cambian.
         Solo en cotizaciones (borrador o enviada).
         """
         for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
@@ -292,12 +294,12 @@ class SaleOrderInherit(models.Model):
             for line in order.order_line.filtered(lambda l: not l.display_type and l._is_cotizador_product_line()):
                 bases[line.tax_ids] = bases.get(line.tax_ids, 0.0) + line.price_subtotal
             adjustments = order.order_line.filtered(
-                lambda l: not l.display_type and (l.is_descuento or l.is_plan_pago)
+                lambda l: not l.display_type and (l.is_descuento or l.is_recargo or l.is_plan_pago)
             ).sorted(lambda l: (l.is_plan_pago, l.sequence, l.id))
             for line in adjustments:
                 base = bases.get(line.tax_ids, 0.0)
                 if line.cotizador_pct:
-                    sign = 1 if line.is_plan_pago else -1
+                    sign = -1 if line.is_descuento else 1
                     price = order.currency_id.round(base * sign * line.cotizador_pct / 100)
                     if order.currency_id.compare_amounts(price, line.price_unit):
                         line.with_context(cotizador_skip_adjustments=True).price_unit = price
@@ -329,6 +331,20 @@ class SaleOrderInherit(models.Model):
             net_with_plan = net * (1 + pct / 100)
             total += taxes.compute_all(net_with_plan, currency=self.currency_id, handle_price_include=False)['total_included'] if taxes else net_with_plan
         return max(0.0, self.currency_id.round(total + self.amount_usados))
+
+    cotizador_muestra_cantidad = fields.Boolean(
+        string='Mostrar Cantidad',
+        compute='_compute_cotizador_muestra_cantidad',
+        help='Alguna línea tiene una cantidad distinta de 1 (p. ej. un accesorio por línea): solo '
+             'entonces la lista de líneas muestra la columna Cantidad.',
+    )
+
+    @api.depends('order_line.product_uom_qty', 'order_line.display_type')
+    def _compute_cotizador_muestra_cantidad(self):
+        """La columna *Cantidad* se ve solo si alguna línea de producto no tiene cantidad 1."""
+        for order in self:
+            order.cotizador_muestra_cantidad = any(
+                not line.display_type and line.product_uom_qty != 1 for line in order.order_line)
 
     @api.depends('order_line.is_descuento', 'order_line.is_equipo_usado')
     def _compute_lineas_especiales(self):
@@ -490,10 +506,11 @@ class SaleOrderInherit(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         """Crea cotizaciones con el modo de aceptación y, si es de máquina, la lista de precios
-        de cotizaciones; después sincroniza el CRM.
+        de cotizaciones; después valida las configuraciones de sus líneas y sincroniza el CRM.
 
         @param vals_list Lista de diccionarios de valores.
         @return Las cotizaciones creadas.
+        @throws ValidationError Si las líneas tienen una configuración inválida (issue #19).
         """
         for vals in vals_list:
             if not vals.get('portal_confirmation_mode'):
@@ -505,25 +522,63 @@ class SaleOrderInherit(models.Model):
                 company = self.env['res.company'].browse(vals.get('company_id')) or self.env.company
                 if equipo.is_maquina and company.cotizador_pricelist_id:
                     vals['pricelist_id'] = company.cotizador_pricelist_id.id
-        orders = super().create(vals_list)
+        con_lineas = any(vals.get('order_line') for vals in vals_list)
+        orders = super(SaleOrderInherit, self.with_context(cotizador_skip_config_check=True)).create(vals_list)
+        orders = orders.with_env(self.env)
+        if con_lineas:
+            orders._cotizador_check_configuraciones()
         for order in orders:
             order._sync_with_crm()
+        orders._cotizador_compartir_cliente()
         return orders
 
     def write(self, vals):
-        """Escribe y sincroniza el CRM si cambian líneas, estado, cliente, vendedor o concesionario.
+        """Escribe, valida las configuraciones si cambian las líneas y sincroniza el CRM si cambian líneas,
+        estado, cliente, vendedor o concesionario.
+
+        Las líneas se validan una vez, al final: el formulario manda todos los cambios juntos, y en el medio la
+        selección puede ser inválida (p. ej. al reemplazar la opción de un grupo de opción única).
 
         @param vals Valores a escribir.
         @return True.
+        @throws ValidationError Si las líneas quedan con una configuración inválida (issue #19).
         """
-        res = super().write(vals)
+        res = super(SaleOrderInherit, self.with_context(cotizador_skip_config_check=True)).write(vals)
+        if 'order_line' in vals:
+            self._cotizador_check_configuraciones()
         if any(f in vals for f in ('order_line', 'state', 'partner_id', 'user_id', 'team_id')):
             self._sync_with_crm()
+        if any(f in vals for f in ('partner_id', 'user_id', 'team_id')):
+            self._cotizador_compartir_cliente()
         return res
 
+    def _cotizador_compartir_cliente(self):
+        """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
+        for order in self:
+            order.partner_id._cotizador_compartir_con(order.team_id)
+
+    def _check_portal_confirmation_editable(self):
+        """La firma online solo se habilita o revoca en cotizaciones en modo *Habilitado por el vendedor*.
+
+        La acción está en el menú de acciones del formulario, que se ve en cualquier estado.
+
+        @throws UserError Si la cotización ya es pedido o cancelada, o su modo es otro.
+        """
+        if self.state not in ('draft', 'sent'):
+            raise UserError(_("La firma del cliente solo se habilita o revoca en cotizaciones (borrador o enviada)."))
+        if self.portal_confirmation_mode != 'salesman_enables':
+            raise UserError(_("Esta cotización no está en modo «Habilitado por el vendedor» "
+                              "(pestaña Condiciones y Planes de Pago)."))
+
     def action_enable_portal_confirmation(self):
-        """Botón del vendedor: habilita la aceptación y firma del cliente en el portal (con nota en el chatter)."""
+        """Acción del vendedor: habilita la aceptación y firma del cliente en el portal (con nota en el chatter).
+
+        @throws UserError Ver _check_portal_confirmation_editable(), o si ya estaba habilitada.
+        """
         self.ensure_one()
+        self._check_portal_confirmation_editable()
+        if self.portal_confirmation_allowed:
+            raise UserError(_("La firma del cliente ya está habilitada."))
         self.write({
             'portal_confirmation_allowed': True,
             'require_signature': True,
@@ -535,8 +590,14 @@ class SaleOrderInherit(models.Model):
         )
 
     def action_disable_portal_confirmation(self):
-        """Botón del vendedor: deshabilita la aceptación y firma del cliente en el portal (con nota en el chatter)."""
+        """Acción del vendedor: deshabilita la aceptación y firma del cliente en el portal (con nota en el chatter).
+
+        @throws UserError Ver _check_portal_confirmation_editable(), o si no estaba habilitada.
+        """
         self.ensure_one()
+        self._check_portal_confirmation_editable()
+        if not self.portal_confirmation_allowed:
+            raise UserError(_("La firma del cliente no está habilitada."))
         self.write({
             'portal_confirmation_allowed': False,
         })
@@ -579,7 +640,7 @@ class SaleOrderInherit(models.Model):
         return super()._has_to_be_paid()
 
     def _confirmation_error_message(self):
-        """Permite confirmar con las líneas sin producto del cotizador (descuentos, usados, planes).
+        """Permite confirmar con las líneas sin producto del cotizador (descuentos, recargos, usados, planes).
 
         @return Mensaje de error, o False si se puede confirmar.
         """
@@ -591,6 +652,7 @@ class SaleOrderInherit(models.Model):
             and not line.is_downpayment
             and not line.product_id
             and not line.is_descuento
+            and not line.is_recargo
             and not line.is_equipo_usado
             and not line.is_plan_pago
             for line in self.order_line
@@ -633,8 +695,8 @@ class SaleOrderInherit(models.Model):
     def _cotizador_print(self, mode):
         """Imprime el reporte del cotizador y pasa los borradores a *Enviada*.
 
-        @param mode Hoja de planes de pago: `all` (todo el catálogo) o `filtered` (los elegidos
-               en la cotización). El reporte lo lee del contexto `print_planes_mode`; el menú
+        @param mode Hoja de planes de pago: `all` (todo el catálogo), `filtered` (los elegidos
+               en la cotización) o `none` (sin hoja). El reporte lo lee del contexto `print_planes_mode`; el menú
                *Imprimir* tiene además un reporte por modo (report/report_cotizacion_planes.xml).
         @return Acción del reporte `cotizador.action_report_cotizacion_planes`.
         """
@@ -643,11 +705,11 @@ class SaleOrderInherit(models.Model):
         return report.with_context(print_planes_mode=mode).report_action(self)
 
     def print_quotation(self):
-        """Botón estándar *Imprimir*: los planes elegidos o, si no hay, todos.
+        """Botón estándar *Imprimir*: los planes elegidos o, si no hay, sin hoja de planes.
 
         @return Acción del reporte.
         """
-        return self._cotizador_print('filtered' if self.plan_pago_line_ids else 'all')
+        return self._cotizador_print('filtered' if self.plan_pago_line_ids else 'none')
 
     # --- Alta de una configuración de sembradora en la cotización ---
 
@@ -682,6 +744,66 @@ class SaleOrderInherit(models.Model):
             item['product']._with_matrix_price(item['price_unit']), item['quantity'],
             currency=self.currency_id, date=self._cotizador_price_date(),
         )
+
+    def _cotizador_check_configuraciones(self):
+        """Valida que las máquinas y accesorios de las cotizaciones sigan siendo una configuración válida (issue #19).
+
+        Al agregar la máquina se valida la selección (_cotizador_add_configuration()), pero después las líneas se
+        pueden editar: cambiar el producto de un accesorio, borrar la opción de un grupo de opción única o cambiar
+        la variante de la máquina. Esto aplica las mismas reglas
+        (sembradora.config.rel._check_accessory_selection()) a lo que quedó.
+
+        Cada sección *Máquina* del cotizador abre un bloque: los accesorios que siguen son de la máquina del bloque.
+        Los accesorios sin máquina arriba (una cotización de accesorios sueltos) no tienen configuración contra la
+        cual validarse. Solo en borrador o enviada.
+
+        @throws ValidationError Si la máquina no corresponde a ninguna configuración, si un accesorio no es de la
+                configuración de su máquina o si la selección viola las reglas.
+        """
+        for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
+            bloques = []
+            actual = None
+            for line in order.order_line:
+                if line.display_type:
+                    if line.cotizador_section == 'maquina':
+                        actual = None
+                    continue
+                tmpl = line.product_id.product_tmpl_id
+                if tmpl.is_maquina:
+                    actual = (line, [])
+                    bloques.append(actual)
+                elif tmpl.is_accesorio and actual is not None:
+                    actual[1].append(line)
+            for maquina, accesorios in bloques:
+                order._cotizador_check_bloque(maquina, accesorios)
+
+    def _cotizador_check_bloque(self, maquina, accesorios):
+        """Valida una máquina de la cotización con los accesorios que tiene debajo.
+
+        @param maquina sale.order.line de la máquina.
+        @param accesorios Lista de sale.order.line de accesorios de esa máquina.
+        @throws ValidationError Si la máquina no corresponde a ninguna configuración, si un accesorio no es de la
+                configuración o si la selección viola las reglas.
+        """
+        variante = maquina.product_id
+        config = variante.product_tmpl_id._cotizador_find_config(
+            variante.product_template_attribute_value_ids.product_attribute_value_id.ids)
+        if not config:
+            raise ValidationError(self.env._(
+                "La máquina «%(maq)s» no corresponde a ninguna configuración. Cotizala de nuevo con *Cotizar Equipo*.",
+                maq=variante.display_name))
+        linea_de = {l.product_id: l for l in config.accessory_line_ids}
+        ajenos = [l.product_id.display_name for l in accesorios if l.product_id not in linea_de]
+        if ajenos:
+            raise ValidationError(self.env._(
+                "%(accs)s no son accesorios de «%(maq)s».", accs=', '.join(ajenos), maq=variante.display_name))
+        elegidas = self.env['sembradora.config.accessory.line'].sudo().union(
+            *(linea_de[l.product_id] for l in accesorios))
+        try:
+            config._check_accessory_selection(elegidas)
+        except UserError as error:
+            raise ValidationError(self.env._("«%(maq)s»: %(error)s", maq=variante.display_name,
+                                             error=error.args[0])) from error
 
     def _cotizador_add_configuration(self, config, acc_lines=None):
         """Agrega a la orden una máquina configurada y los accesorios elegidos.
@@ -851,12 +973,23 @@ class SaleOrderInherit(models.Model):
         """
         return self.action_open_descuento_wizard()
 
+    def action_open_recargo_wizard(self):
+        """Abre el asistente de descuento en modo recargo (issue #21).
+
+        @return Acción que abre cotizador.descuento.wizard con `tipo_ajuste = 'recargo'`.
+        @throws ValidationError Si la cotización todavía no se guardó.
+        """
+        action = self.action_open_descuento_wizard()
+        action['name'] = 'Añadir Recargo Comercial'
+        action['context'] = {**action['context'], 'default_tipo_ajuste': 'recargo'}
+        return action
+
 
 class SaleOrderLineInherit(models.Model):
     """Línea de cotización (`sale.order.line`) con las marcas del cotizador.
 
     `cotizador_section` identifica las secciones que crea el cotizador (nunca se identifican
-    por su texto); `is_descuento`, `is_equipo_usado` e `is_plan_pago` marcan las líneas
+    por su texto); `is_descuento`, `is_recargo`, `is_equipo_usado` e `is_plan_pago` marcan las líneas
     especiales que la cascada de totales trata aparte.
     """
     _inherit = 'sale.order.line'
@@ -864,11 +997,13 @@ class SaleOrderLineInherit(models.Model):
     is_plan_pago = fields.Boolean(default=False, string='Es Plan de Pago')
     is_equipo_usado = fields.Boolean(default=False, string='Es Equipo Usado')
     is_descuento = fields.Boolean(default=False, string='Es Descuento Comercial')
+    is_recargo = fields.Boolean(default=False, string='Es Recargo Comercial')
     cotizador_section = fields.Selection([
         ('maquina', 'Máquina'),
         ('equipamiento', 'Equipamiento'),
         ('accesorios', 'Accesorios'),
         ('descuentos', 'Descuentos'),
+        ('recargos', 'Recargos'),
         ('usados', 'Equipo Usado'),
     ], string='Sección del Cotizador', copy=True,
         help='Identifica las secciones que genera el cotizador (independiente del texto de la sección).')
@@ -892,20 +1027,21 @@ class SaleOrderLineInherit(models.Model):
     )
 
     def _is_cotizador_product_line(self):
-        """Línea de producto para la cascada: todo lo que no es sección, descuento, usado ni plan.
+        """Línea de producto para la cascada: todo lo que no es sección, descuento, recargo, usado ni plan.
 
         @return True si es una línea de producto.
         """
         self.ensure_one()
-        return not (self.display_type or self.is_descuento or self.is_equipo_usado or self.is_plan_pago)
+        return not (self.display_type or self.is_descuento or self.is_recargo or self.is_equipo_usado
+                    or self.is_plan_pago)
 
     def _compute_price_unit(self):
         """Odoo no recalcula el precio de las líneas especiales del cotizador.
 
-        Descuentos, usados y plan de pago no tienen precio de producto: su importe lo fija el
-        asistente o sale.order._cotizador_update_adjustments().
+        Descuentos, recargos, usados y plan de pago no tienen precio de producto: su importe lo fija
+        el asistente o sale.order._cotizador_update_adjustments().
         """
-        special = self.filtered(lambda l: l.is_descuento or l.is_equipo_usado or l.is_plan_pago)
+        special = self.filtered(lambda l: l.is_descuento or l.is_recargo or l.is_equipo_usado or l.is_plan_pago)
         super(SaleOrderLineInherit, self - special)._compute_price_unit()
 
     def _get_product_price_context(self):
@@ -923,36 +1059,46 @@ class SaleOrderLineInherit(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Crea líneas y recalcula descuentos en porcentaje y plan de pago de sus órdenes.
+        """Crea líneas, recalcula descuentos en porcentaje y plan de pago, y valida las configuraciones de sus órdenes.
 
         @param vals_list Lista de diccionarios de valores.
         @return Las líneas creadas.
+        @throws ValidationError Si la orden queda con una configuración inválida (sale.order._cotizador_check_configuraciones()).
         """
         lines = super().create(vals_list)
         if not self.env.context.get('cotizador_skip_adjustments'):
             lines.order_id._cotizador_update_adjustments()
+        if not self.env.context.get('cotizador_skip_config_check'):
+            lines.order_id._cotizador_check_configuraciones()
         return lines
 
     def write(self, vals):
-        """Escribe y, si cambia algo que afecta el neto, recalcula descuentos y plan de pago.
+        """Escribe; si cambia algo que afecta el neto, recalcula descuentos y plan de pago, y si cambia qué se
+        cotiza, valida las configuraciones.
 
         @param vals Valores a escribir.
         @return True.
+        @throws ValidationError Si la orden queda con una configuración inválida (sale.order._cotizador_check_configuraciones()).
         """
         res = super().write(vals)
         if not self.env.context.get('cotizador_skip_adjustments') and AFFECTS_ADJUSTMENTS & vals.keys():
             self.order_id._cotizador_update_adjustments()
+        if not self.env.context.get('cotizador_skip_config_check') and AFFECTS_CONFIG & vals.keys():
+            self.order_id._cotizador_check_configuraciones()
         return res
 
     def unlink(self):
-        """Borra líneas y recalcula descuentos y plan de pago de sus órdenes.
+        """Borra líneas, recalcula descuentos y plan de pago, y valida las configuraciones de sus órdenes.
 
         @return True.
+        @throws ValidationError Si la orden queda con una configuración inválida (sale.order._cotizador_check_configuraciones()).
         """
         orders = self.order_id
         res = super().unlink()
         if not self.env.context.get('cotizador_skip_adjustments'):
             orders.exists()._cotizador_update_adjustments()
+        if not self.env.context.get('cotizador_skip_config_check'):
+            orders.exists()._cotizador_check_configuraciones()
         return res
 
     def _get_parent_order(self):
@@ -1002,3 +1148,10 @@ class SaleOrderLineInherit(models.Model):
         @return Acción del asistente de descuento.
         """
         return self.action_open_descuento_wizard()
+
+    def action_open_recargo_wizard(self):
+        """Botón de la lista de líneas: delega en la orden.
+
+        @return Acción del asistente de recargo.
+        """
+        return self._get_parent_order().action_open_recargo_wizard()

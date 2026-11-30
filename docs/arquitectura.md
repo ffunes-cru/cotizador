@@ -49,14 +49,15 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 | `product_attribute_inherit.py` | Opciones de visualización del atributo; `cotizador_qty` del valor. |
 | `sale_order_inherit.py` | **Cotización**: alta de una configuración, cascada de totales, sincronización con el CRM, modos de aceptación en el portal, BCRA, impresión. Líneas: `cotizador_section` y marcas de descuento, usado y plan de pago. |
 | `crm_lead_inherit.py` | Oportunidad: configuración pedida en la web, IP, *Crear Cotización*, ingreso esperado en moneda de la compañía. |
+| `res_partner.py`, `res_users.py` | Usuarios externos (concesionarios) y de qué concesionarios es cada cliente: ver [Seguridad](seguridad.md#usuarios-externos-concesionarios). |
 | `crm_team.py` | Equipo de ventas = concesionario: *Supervisor de Zona* para los niveles de usuario (reglas en `security/`, ver [Seguridad](seguridad.md#niveles-comerciales-concesionario-zona-gerencia)). |
 | `configurator_service.py` | RPC del configurador del vendedor. |
 | `sembradora_import_wizard.py` | Importador CSV (ver [importador](importador.md)). |
 | `engineering_code_wizard.py` | Códigos Teamcenter: plantilla, simulación y aplicación por SQL. |
 | `plan_pago.py` | Plantillas de planes de pago y su asistente de selección. |
-| `descuento_wizard.py`, `equipo_usado_wizard.py` | Asistentes de descuento comercial y toma de usado. |
+| `descuento_wizard.py`, `equipo_usado_wizard.py` | Asistentes de descuento o recargo comercial y toma de usado. |
 | `bcra_service.py`, `bcra_wizard.py` | Cliente de la API del BCRA (funciones puras) y el informe. |
-| `res_company.py`, `res_config_settings.py`, `res_users_inherit.py` | Ajustes (compañía y parámetros) y planes favoritos del vendedor. |
+| `res_company.py`, `res_config_settings.py` | Ajustes (compañía y parámetros). |
 
 ### Web, vistas y datos
 
@@ -67,6 +68,7 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 | `static/src/js/cotizador_quote_form.js` | Completa el token firmado del formulario *Solicitar Cotización*. |
 | `static/src/scss/cotizador_frontend.scss` | Estilos de la tienda y el portal (ver [Mantenibilidad › Estilos](mantenibilidad.md#estilos)). |
 | `static/src/components/configurador/` | Configurador del vendedor (OWL + plantilla + estilos). |
+| `static/src/scss/cotizador_backend.scss` | Estilos propios del formulario de la cotización (botones verdes debajo de las líneas). |
 | `static/tests/tours/` | Tours de navegador de los tests. |
 | `views/website_sale_templates.xml` | Ficha de producto de la tienda: configurador, modal *Solicitar Cotización*, errores, página de confirmación. |
 | `views/portal_templates.xml` | Cotización en el portal con la cascada de totales y los modos de aceptación. |

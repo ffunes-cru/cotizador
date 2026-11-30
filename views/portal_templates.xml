@@ -82,6 +82,29 @@
         </xpath>
 
         <!-- Reemplazo del bloque de Totales por la Cascada Financiera -->
+        <!-- Cantidad (issue #10), como en el formulario y el PDF: la columna aparece solo si alguna línea no va
+             de a 1, y en ella solo esas cantidades. Las secciones cuentan una columna menos sin ella. -->
+        <xpath expr="//t[@t-set='display_taxes']" position="after">
+            <t t-set="mostrar_cantidad" t-value="any(not l.display_type and l.product_uom_qty != 1 for l in lines_to_report)"/>
+        </xpath>
+        <xpath expr="//th[@id='product_qty_header']" position="attributes">
+            <attribute name="t-if">mostrar_cantidad</attribute>
+        </xpath>
+        <!-- Se condiciona la celda entera, no su contenido: sale_management (la app Ventas) reemplaza el
+             div#quote_qty de adentro por un t-call. Con cantidad 1 va una celda vacía en su lugar. -->
+        <xpath expr="//td[@name='td_product_quantity']" position="attributes">
+            <attribute name="t-if">mostrar_cantidad and line.product_uom_qty != 1</attribute>
+        </xpath>
+        <xpath expr="//td[@name='td_product_quantity']" position="before">
+            <td t-if="mostrar_cantidad and line.product_uom_qty == 1" name="td_product_quantity_vacia"/>
+        </xpath>
+        <xpath expr="//td[@name='td_combo_quantity']" position="attributes">
+            <attribute name="t-if">mostrar_cantidad</attribute>
+        </xpath>
+        <xpath expr="//t[@t-set='section_name_colspan'][contains(@t-value, '3 +')]" position="attributes">
+            <attribute name="t-value">(3 if mostrar_cantidad else 2) + (1 if display_discount else 0) + (1 if display_taxes else 0)</attribute>
+        </xpath>
+
         <xpath expr="//div[@id='total']" position="replace">
             <div id="total" class="row justify-content-end my-4">
                 <div class="col-12 col-md-7 col-lg-6 col-xl-5">
@@ -114,6 +137,15 @@
                                         </td>
                                     </tr>
                                     </t>
+                                    <t t-if="sale_order.amount_recargos">
+                                    <tr>
+                                        <td class="text-muted"><i class="fa fa-plus-circle me-1"/> Recargos</td>
+                                        <td class="text-dark">
+                                            <span t-field="sale_order.amount_recargos"
+                                                  t-options='{"widget": "monetary", "display_currency": sale_order.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    </t>
                                     <t t-if="sale_order.amount_plan_pago">
                                     <tr>
                                         <td class="text-muted"><i class="fa fa-credit-card me-1"/> Plan de Pago</td>
@@ -123,7 +155,7 @@
                                         </td>
                                     </tr>
                                     </t>
-                                    <t t-if="sale_order.amount_descuentos or sale_order.amount_plan_pago">
+                                    <t t-if="sale_order.amount_descuentos or sale_order.amount_recargos or sale_order.amount_plan_pago">
                                     <tr class="o_cotizador_separa">
                                         <td class="fw-bold text-dark">Subtotal neto</td>
                                         <td class="text-dark">
