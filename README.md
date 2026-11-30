@@ -49,6 +49,7 @@ Para quien cambia el código o lo opera en el servidor.
 | [Operación técnica](docs/operacion.md) | Parámetros del sistema, comandos (tests, referencia, documentación) y problemas del servidor. |
 | [Despliegue](docs/despliegue.md) | Staging y producción en el VPS: CI/CD con GitHub Actions, tags de versión y primera instalación. |
 | [Recetas](docs/recetas.md) | Paso a paso para los cambios más habituales y cómo documentar el código. |
+| [Resolver conflictos](docs/conflictos.md) | Qué hacer cuando un PR queda en conflicto (casi siempre es `referencia.md`). |
 | [Pendientes](docs/pendientes.md) | Problemas conocidos y decisiones abiertas, con su gravedad. |
 | [Mantenibilidad](docs/mantenibilidad.md) | Complejidad ciclomática de cada función (generada), puntos críticos, mejoras priorizadas y reglas para el código nuevo. |
 | [Referencia](docs/referencia.md) | **Generada** desde Odoo: modelos, campos, permisos, parámetros y quién llama a cada método. |
