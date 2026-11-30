@@ -133,6 +133,7 @@ class CotizadorDescuentoWizard(models.TransientModel):
 
         section = 'recargos' if recargo else 'descuentos'
         sequence = max(order.order_line.mapped('sequence') or [0])
+        producto = self.env.ref('cotizador.product_ajuste_recargo' if recargo else 'cotizador.product_ajuste_descuento')
         vals_list = []
         if not order.order_line.filtered(lambda l: l.cotizador_section == section):
             sequence += 1
@@ -154,6 +155,7 @@ class CotizadorDescuentoWizard(models.TransientModel):
             sequence += 1
             vals_list.append({
                 'order_id': order.id,
+                'product_id': producto.id,
                 'name': f"{name} ({', '.join(taxes.mapped('name'))})" if len(items) > 1 and taxes else name,
                 'product_uom_qty': 1.0,
                 'price_unit': amount if recargo else -amount,

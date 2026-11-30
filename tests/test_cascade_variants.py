@@ -123,6 +123,20 @@ class TestCascade(CotizadorCase):
         self.assertAlmostEqual(order.amount_usados, -100.0)
         self.assertAlmostEqual(order.amount_subtotal_productos, 1150.0)
 
+    def test_duplicate_keeps_discount_surcharge_and_used(self):
+        """Issue #5: duplicar una cotización con descuento, recargo y usado funciona y conserva la cascada."""
+        order = self._discount(self._quote(), tipo_calculo='porcentaje', porcentaje=10)
+        self._discount(order, tipo_calculo='porcentaje', porcentaje=5, tipo_ajuste='recargo')
+        self.env['equipo.usado.wizard'].create({'sale_order_id': order.id, 'descripcion': 'Usado', 'monto': 100}).action_confirm()
+        copia = order.copy()
+        for campo in ('amount_descuentos', 'amount_recargos', 'amount_usados', 'amount_saldo_cancelar'):
+            self.assertAlmostEqual(copia[campo], order[campo], msg=campo)
+        especiales = copia.order_line.filtered(lambda l: l.is_descuento or l.is_recargo or l.is_equipo_usado)
+        self.assertEqual(len(especiales), 3)
+        self.assertTrue(all(especiales.mapped('product_id')))
+        self.assertEqual(especiales.filtered('is_equipo_usado').name, 'Usado')
+        self.assertFalse(especiales.filtered('is_equipo_usado').tax_ids)
+
     def test_accessory_keeps_matrix_price_when_quantity_changes(self):
         """Cambiar la cantidad de un accesorio no lo lleva al precio de venta del producto."""
         order = self._quote()
