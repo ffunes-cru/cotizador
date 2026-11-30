@@ -134,3 +134,7 @@ mantenimiento** (el resto de `docs/`). Un cambio visible para el usuario va en l
 | Un estado, una regla o un flujo | `docs/flujos.md`. |
 | Un grupo, permiso o protección | `docs/seguridad.md` y, si cambia quién hace qué, `docs/uso/index.md`. |
 | Se resolvió o apareció un problema conocido | `docs/pendientes.md`. |
+
+## Resolver un conflicto de merge
+
+Ver [Resolver conflictos](conflictos.md): paso a paso, y qué archivo generado se regenera en vez de editarse.
