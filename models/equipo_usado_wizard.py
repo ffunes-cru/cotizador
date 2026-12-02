@@ -72,6 +72,7 @@ class EquipoUsadoWizard(models.TransientModel):
         nombre_linea = self.descripcion.strip()
         self.env['sale.order.line'].create({
             'order_id': order.id,
+            'product_id': self.env.ref('cotizador.product_ajuste_usado').id,
             'name': nombre_linea,
             'product_uom_qty': 1.0,
             'price_unit': precio_negativo,

@@ -28,4 +28,28 @@
             <field name="taxes_id" eval="[(5, 0, 0)]"/>
         </record>
     </data>
+
+    <!-- Producto de servicio de las líneas de ajuste (descuento, recargo y equipo usado).
+         Sin producto, la restricción de sale.order.line rechaza duplicar la cotización (issue #5).
+         El importe y el nombre se fijan en la línea. -->
+    <data noupdate="1">
+        <record id="product_ajuste_descuento" model="product.product">
+            <field name="name">Descuento</field>
+            <field name="type">service</field>
+            <field name="list_price">0</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_ajuste_recargo" model="product.product">
+            <field name="name">Recargo</field>
+            <field name="type">service</field>
+            <field name="list_price">0</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_ajuste_usado" model="product.product">
+            <field name="name">Equipo Usado</field>
+            <field name="type">service</field>
+            <field name="list_price">0</field>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+    </data>
 </odoo>
