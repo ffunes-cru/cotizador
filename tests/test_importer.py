@@ -186,3 +186,10 @@ class TestImporter(CotizadorCase):
         monitor_line = config.accessory_line_ids.filtered(lambda l: l.product_id.name == 'Monitor')
         self.assertNotEqual(monitor_line.product_id, old_monitor)
         self.assertEqual(monitor_line.product_id.cotizador_modelo_id, config.modelo_id)
+
+    def test_row_with_extra_columns_is_imported(self):
+        """Una fila con más campos que el encabezado (coma de más) no rompe la importación."""
+        wizard = self._wizard(MATRIX_CSV.replace('Pionera,BASE,2000,,,,,,18 Lineas,52 cm', 'Pionera,BASE,2000,,,,,,18 Lineas,52 cm,,'))
+        self.assertFalse(wizard.has_errors, wizard.analysis_summary)
+        wizard.action_import()
+        self.assertEqual(self._config('Pionera', '18 Lineas', '52 cm').price, 2000.0)
