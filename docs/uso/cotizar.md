@@ -45,6 +45,20 @@ El resumen de la derecha muestra el total. **Añadir a la Cotización** carga la
 - **Configurar otra vez agrega otra máquina**, no reemplaza la anterior. Para cambiar la configuración, borrar
   las líneas de la máquina anterior (sus tres secciones) y volver a configurar.
 
+### Editar una máquina ya configurada
+
+Si la cotización ya tiene una máquina, **Configurar** la abre con lo que se eligió: se pueden cambiar accesorios,
+características e incluso el modelo. **Guardar Cambios** la reemplaza en su lugar; descuentos, recargos, usados y
+plan de pago quedan como estaban, y los que van en porcentaje se recalculan.
+
+- Toda la máquina toma los **precios de hoy** (matriz y lista de precios), también lo que no se cambió. Un precio
+  corregido a mano en sus líneas se pierde.
+- Con **varias máquinas**, el primer paso muestra la lista para elegir cuál editar.
+- **Agregar otra máquina**, arriba, deja de editar y suma una nueva.
+- Si la matriz cambió desde que se cotizó, el configurador avisa qué accesorios ya no están o que hay que elegir
+  las características de nuevo.
+- Solo en cotizaciones en borrador o enviadas. Cada edición queda anotada en el historial de la cotización.
+
 ## 3. Descuentos, recargos, usados y plan de pago
 
 Debajo de las líneas (botones verdes):

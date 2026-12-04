@@ -13,13 +13,10 @@ plausible o regla del proyecto incumplida; **baja** = detalle o mejora.
 | 1 | media | Nombres y valores escritos en el código | **Teamcenter**: al cruzar por valores de atributo traduce con una tabla fija (`alias_map`: `0.52` → `52.5`, `PRECISION` → `NEUMATICO`…) y busca la columna del código por palabras sueltas (`CODIGO`, `COD`). La tabla solo conoce los valores del archivo para el que se escribió: un valor nuevo o escrito distinto no cruza, y un alias equivocado cruza con la variante que no es. **Se mantiene** hasta que vuelva la plantilla ya enviada a Ingeniería. | Cuando vuelva la plantilla: cruzar solo por `ID_Odoo` confirmado y la columna exacta, sin tabla de alias. |
 | 14 | media | Variantes de máquinas grandes | Al final de cada importación, y al tocar una configuración a mano, Odoo recorre todas las combinaciones posibles de los valores de la máquina y las filtra. Con muchos atributos de muchos valores puede no terminar. Sin medir. | Armar las combinaciones desde las configuraciones. |
 
-## Funcionalidad que falta
-
-| # | Tema | Detalle |
-|---|---|---|
-| 32 | Editar una máquina ya configurada | *Configurar* siempre agrega otra máquina: no abre la que ya está en la cotización para cambiarla (issue #32). En la tienda no se eligen opcionales, por decisión: la solicitud web lleva la máquina con su equipamiento estándar y los opcionales se agregan al editar la configuración. |
-
 ## Resueltos en diciembre de 2026
+
+- Editar una máquina ya configurada (issue #32): *Configurar* abre la máquina de la cotización y la reemplaza
+  en su lugar. En la tienda no se eligen opcionales, por decisión: se agregan al editar la configuración.
 
 De la revisión de código de diciembre:
 

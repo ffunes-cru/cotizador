@@ -6,6 +6,9 @@
  * Tres pasos, todo en el navegador salvo las llamadas al servicio
  * `cotizador.configurator.service` (models/configurator_service.py):
  *   1. **Modelo**: catálogo de máquinas (get_initial_data).
+ *      Si la cotización ya tiene una máquina, se abre para editarla (startEdit): confirmar la
+ *      reemplaza en su lugar. Con varias, se elige cuál en este paso; *Agregar otra máquina*
+ *      vuelve al alta.
  *   2. **Atributos**: árbol secuencial filtrado con la matriz completa en memoria
  *      (get_model_matrix); cuando queda una sola configuración se cargan sus accesorios.
  *   3. **Accesorios**: estándar preseleccionados, grupos de opción única como radio y reglas de
@@ -59,6 +62,10 @@ export class CotizadorConfigurator extends Component {
 
             // Pasos: 'select_model' | 'configure_attributes' | 'select_accessories'
             step: "select_model",
+
+            // Máquinas que la cotización ya tiene y la que se está editando (null = se agrega una nueva)
+            machines: [],
+            editing: null,
 
             // Paso 1: Modelos
             models: [],
@@ -177,7 +184,12 @@ export class CotizadorConfigurator extends Component {
             );
             this.state.order = data.order || {};
             this.state.models = data.models || [];
+            this.state.machines = data.machines || [];
             this.state.modoSilencioso = Boolean(data.modo_silencioso);
+            // Con una sola máquina, Configurar la abre para editarla; con varias se elige en el paso 1
+            if (this.state.machines.length === 1) {
+                await this.startEdit(this.state.machines[0]);
+            }
         } catch (error) {
             console.error("Error al cargar datos iniciales del configurador:", error);
             this.notification.add(
@@ -187,6 +199,94 @@ export class CotizadorConfigurator extends Component {
         } finally {
             this.state.loading = false;
         }
+    }
+
+    // --- Edición de una máquina de la cotización ---
+
+    /**
+     * Abre una máquina de la cotización con lo que se eligió al cotizarla: modelo, atributos y
+     * accesorios. Lo que ya no está en la matriz no se puede marcar: se avisa.
+     * @param machine Máquina de `state.machines` ({line_id, name, model_id, config_id, value_ids,
+     *        selected_line_ids, missing}).
+     * @returns {Promise<void>}
+     */
+    async startEdit(machine) {
+        const model = this.state.models.find((m) => m.id === machine.model_id);
+        if (!model) {
+            this.notification.add(_t("El modelo de esa máquina ya no está en el catálogo."), { type: "warning" });
+            return;
+        }
+        this.state.editing = machine;
+        await this.selectModel(model);
+        if (!this.state.editing || this.state.editing.line_id !== machine.line_id || !this.state.attributes.length) {
+            return;
+        }
+        // Los valores cotizados que siguen en la matriz
+        this.state.selectedValues = Object.fromEntries(
+            this.state.attributes
+                .map((attr) => [attr.id, attr.values.find((v) => machine.value_ids.includes(v.id))])
+                .filter(([, value]) => value)
+                .map(([attrId, value]) => [attrId, value.id])
+        );
+        await this._evaluateSequentialAttributes();
+        const mismaConfig = this.state.configFinalized && this.state.matchingConfig.id === machine.config_id;
+        if (mismaConfig) {
+            this._restoreAccessories(machine.selected_line_ids);
+            this.state.step = "select_accessories";
+        }
+        this._warnEditChanges(machine, mismaConfig);
+    }
+
+    /**
+     * Avisa lo que no se pudo abrir de una máquina porque la matriz cambió desde que se cotizó.
+     * @param machine Máquina de `state.machines`.
+     * @param mismaConfig true si su combinación sigue en la matriz.
+     */
+    _warnEditChanges(machine, mismaConfig) {
+        let detalle = "";
+        if (machine.missing.length) {
+            detalle = _t("Estos accesorios ya no son de esa configuración: %s.", machine.missing.join(", "));
+        } else if (!mismaConfig) {
+            detalle = _t("Esa combinación ya no está en la matriz: elija los atributos de nuevo.");
+        }
+        if (detalle) {
+            this.notification.add(detalle, { type: "warning", sticky: true });
+        }
+    }
+
+    /**
+     * Marca los accesorios que tenía la máquina. Un grupo de opción única que quedaría sin
+     * opción (la elegida ya no existe) conserva su estándar.
+     * @param lineIds Ids de las líneas de accesorio elegidas al cotizar.
+     */
+    _restoreAccessories(lineIds) {
+        const elegidas = new Set(lineIds);
+        const selected = {};
+        for (const acc of this.state.accessories) {
+            selected[acc.line_id] = elegidas.has(acc.line_id);
+        }
+        for (const group of this.choiceGroups) {
+            if (!group.options.some((option) => selected[option.line_id])) {
+                const estandar = group.options.find((option) => option.is_standard) || group.options[0];
+                selected[estandar.line_id] = true;
+            }
+        }
+        this.state.selectedAccessories = selected;
+        this._evaluateAccessoryRules();
+        this._recalculateAccessoriesTotal();
+    }
+
+    /** Deja de editar: el configurador vuelve al paso 1 para agregar otra máquina a la cotización. */
+    addAnotherMachine() {
+        this.pedidoMatriz = (this.pedidoMatriz || 0) + 1;
+        this.pedidoAccesorios = (this.pedidoAccesorios || 0) + 1;
+        this.state.editing = null;
+        this.state.selectedModel = null;
+        this.state.attributes = [];
+        this.state.configs = [];
+        this.state.selectedValues = {};
+        this._clearConfiguration();
+        this.state.step = "select_model";
     }
 
     // --- Formato de Moneda ---
@@ -493,47 +593,54 @@ export class CotizadorConfigurator extends Component {
                 return;
             }
 
-            this.state.accessories = (data && data.accessories) || [];
-            if (data && data.description && this.state.matchingConfig) {
-                this.state.matchingConfig.description = data.description;
-            }
-            // Equipamiento estándar: llega preseleccionado desde el servidor
-            this.state.selectedAccessories = Object.fromEntries(
-                this.state.accessories.map((acc) => [acc.line_id, Boolean(acc.selected)])
-            );
-
-            const cats = new Set();
-            for (const acc of this.state.accessories) {
-                if (acc.category_name) {
-                    cats.add(acc.category_name);
-                }
-            }
-            this.state.accessoryCategories = Array.from(cats);
-            this.state.activeCategory = "all";
-
-            this._evaluateAccessoryRules();
-            this._recalculateAccessoriesTotal();
+            this._showAccessories(data || {});
         } catch (error) {
             if (pedido !== this.pedidoAccesorios) {
                 return;
             }
             console.error("Error al cargar accesorios:", error);
-            // Sin accesorios la configuración no está completa: confirmar agregaría la máquina
-            // sin su equipamiento estándar. Hay que volver a elegir el último atributo.
-            const ultimo = this.state.attributes[this.state.attributes.length - 1];
-            if (ultimo) {
-                delete this.state.selectedValues[ultimo.id];
-            }
-            this._clearConfiguration();
-            this.notification.add(
-                _t("Error al obtener accesorios de la configuración. Elija de nuevo el último atributo."),
-                { type: "danger" }
-            );
+            this._accessoriesFailed();
         } finally {
             if (pedido === this.pedidoAccesorios) {
                 this.state.loadingAccessories = false;
             }
         }
+    }
+
+    /**
+     * Muestra los accesorios recibidos: el equipamiento estándar llega preseleccionado.
+     * @param data Respuesta de get_config_accessories ({accessories, description}).
+     */
+    _showAccessories(data) {
+        this.state.accessories = data.accessories || [];
+        if (data.description && this.state.matchingConfig) {
+            this.state.matchingConfig.description = data.description;
+        }
+        this.state.selectedAccessories = Object.fromEntries(
+            this.state.accessories.map((acc) => [acc.line_id, Boolean(acc.selected)])
+        );
+        this.state.accessoryCategories = [
+            ...new Set(this.state.accessories.map((acc) => acc.category_name).filter(Boolean)),
+        ];
+        this.state.activeCategory = "all";
+        this._evaluateAccessoryRules();
+        this._recalculateAccessoriesTotal();
+    }
+
+    /**
+     * La carga de accesorios falló: la configuración no queda terminada (confirmar agregaría la
+     * máquina sin su equipamiento estándar) y hay que volver a elegir el último atributo.
+     */
+    _accessoriesFailed() {
+        const ultimo = this.state.attributes[this.state.attributes.length - 1];
+        if (ultimo) {
+            delete this.state.selectedValues[ultimo.id];
+        }
+        this._clearConfiguration();
+        this.notification.add(
+            _t("Error al obtener accesorios de la configuración. Elija de nuevo el último atributo."),
+            { type: "danger" }
+        );
     }
 
     /** Deja el configurador sin configuración elegida: sin precios ni accesorios. */
@@ -824,12 +931,16 @@ export class CotizadorConfigurator extends Component {
                     order_id: this.orderId,
                     config_id: this.state.matchingConfig.id,
                     selected_line_ids: this.selectedAccessoriesList.map((acc) => acc.line_id),
+                    // Editando: la máquina se reemplaza en su lugar en vez de agregarse otra
+                    replace_line_id: this.state.editing ? this.state.editing.line_id : false,
                 }
             );
 
             if (result.success) {
                 this.notification.add(
-                    _t("¡Sembradora y accesorios añadidos con éxito a la cotización!"),
+                    this.state.editing
+                        ? _t("Configuración actualizada en la cotización.")
+                        : _t("¡Sembradora y accesorios añadidos con éxito a la cotización!"),
                     { type: "success" }
                 );
                 await this.closeAndReturn();

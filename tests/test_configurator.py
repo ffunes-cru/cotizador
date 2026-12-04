@@ -101,6 +101,57 @@ class TestConfigurator(CotizadorCase):
         order._recompute_prices()
         self.assertAlmostEqual(machine.price_subtotal, 900.0)
 
+    def test_edit_replaces_the_machine_in_place(self):
+        """Issue #32: editar reemplaza la máquina en su lugar, con precios de hoy, y deja el resto de la cotización."""
+        order = self._order()
+        confirm = self.service.confirm_configuration
+        confirm(order.id, self.config.id, self.config._get_default_accessory_lines().ids)
+        otra = self._config('Pionera', '18 Lineas', '52 cm')
+        confirm(order.id, otra.id, otra._get_default_accessory_lines().ids)
+        self.env['cotizador.descuento.wizard'].create({
+            'sale_order_id': order.id, 'tipo_calculo': 'porcentaje', 'porcentaje': 10}).action_confirm()
+
+        machines = self.service.get_initial_data(order.id)['machines']
+        self.assertEqual([m['config_id'] for m in machines], [self.config.id, otra.id])
+        lines = self._lines(self.config)
+        self.assertEqual(sorted(machines[0]['selected_line_ids']), sorted((lines['Monitor'] | lines['Kit Fino']).ids))
+        self.assertFalse(machines[0]['missing'])
+
+        # La primera pasa a Kit Grueso y la matriz cambió de precio desde que se cotizó
+        self.config.price = 1200.0
+        confirm(order.id, self.config.id, (lines['Monitor'] | lines['Kit Grueso']).ids,
+                replace_line_id=machines[0]['line_id'])
+        productos = [l.product_id.name for l in order.order_line.sorted(lambda l: (l.sequence, l.id)) if l.product_id]
+        self.assertEqual(productos[:3], ['Pionera', 'Monitor', 'Kit Grueso'])
+        self.assertEqual(productos[3:5], ['Pionera', 'Kit Fino'])  # la segunda máquina, intacta y después
+        self.assertTrue(order.order_line.sorted(lambda l: (l.sequence, l.id))[-1].is_descuento)
+        maquinas = order.order_line.filtered(lambda l: l.product_id.is_maquina).sorted(lambda l: (l.sequence, l.id))
+        self.assertEqual(maquinas.mapped('price_unit'), [1200.0, 2000.0])
+        # 1200 + 100 + 80 y 2000 + 55: el descuento en porcentaje sigue al neto nuevo
+        self.assertAlmostEqual(order.amount_subtotal_productos, 3435.0)
+        self.assertAlmostEqual(order.amount_descuentos, -343.5)
+
+        # Reglas: una selección inválida no borra nada
+        with self.assertRaises(UserError):
+            confirm(order.id, self.config.id, lines['Kit Grueso'].ids + lines['Kit Fino'].ids,
+                    replace_line_id=maquinas[0].id)
+        self.assertEqual(len(order.order_line.filtered(lambda l: l.product_id.is_maquina)), 2)
+
+    def test_edit_reports_what_is_no_longer_in_the_matrix(self):
+        """Un accesorio que ya no es de la configuración, o una combinación borrada, se informan."""
+        order = self._order()
+        lines = self._lines(self.config)
+        self.service.confirm_configuration(order.id, self.config.id, (lines['Monitor'] | lines['Kit Grueso']).ids)
+        lines['Kit Grueso'].sudo().unlink()
+        machine = self.service.get_initial_data(order.id)['machines'][0]
+        self.assertEqual(machine['selected_line_ids'], lines['Monitor'].ids)
+        self.assertEqual(len(machine['missing']), 1)
+        self.assertIn('Kit Grueso', machine['missing'][0])
+        self.config.sudo().unlink()
+        machine = self.service.get_initial_data(order.id)['machines'][0]
+        self.assertFalse(machine['config_id'])
+        self.assertTrue(machine['value_ids'])
+
     def test_price_cache_invalidated_on_write(self):
         tmpl = self.config.modelo_id
         self.assertAlmostEqual(self.pricelist._get_product_price(tmpl, 1.0, currency=self.usd), 1000.0)
