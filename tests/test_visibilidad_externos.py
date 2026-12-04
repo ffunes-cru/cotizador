@@ -102,6 +102,36 @@ class TestVisibilidadExternos(TransactionCase):
             self.env['res.partner'].with_user(self.lider_b).create({'name': 'Hijo', 'parent_id': self.cliente_sap.id})
         self.assertFalse(self.cliente_sap.cotizador_concesionario_ids)
 
+    def test_un_externo_no_se_queda_con_clientes_ajenos_por_la_oportunidad(self):
+        """Con una máquina la cotización sincroniza su oportunidad con sudo: el control va antes, no después."""
+        maquina = self.env['product.template'].create({
+            'name': 'Máquina de prueba', 'categ_id': self.env.ref('cotizador.cat_maquina').id})
+        propio = self.env['res.partner'].with_user(self.lider_b).create({'name': 'De B'})
+        orden = self.env['sale.order'].with_user(self.lider_b).create({
+            'partner_id': propio.id, 'equipo_cotizado_id': maquina.id})
+        self.assertTrue(orden.sudo().opportunity_id)
+        with self.assertRaises(AccessError):
+            orden.write({'partner_id': self.cliente_sap.id})
+        self.assertFalse(self.cliente_sap.cotizador_concesionario_ids)
+        self.assertFalse(self._ve(self.lider_b, self.cliente_sap))
+
+    def test_un_externo_no_se_queda_con_oportunidades_ajenas(self):
+        """Odoo no verifica la lectura al escribir un many2one: la oportunidad de otro concesionario no se toma."""
+        cliente_a = self.env['res.partner'].with_user(self.vendedor_a).create({'name': 'Cliente de A'})
+        ajena = self.env['crm.lead'].create({
+            'name': 'Oportunidad de A', 'type': 'opportunity', 'partner_id': cliente_a.id,
+            'user_id': self.vendedor_a.id, 'team_id': self.equipo_a.id})
+        self.assertFalse(self._ve(self.lider_b, ajena))
+        propio = self.env['res.partner'].with_user(self.lider_b).create({'name': 'De B'})
+        Order = self.env['sale.order'].with_user(self.lider_b)
+        with self.assertRaises(AccessError):
+            Order.create({'partner_id': propio.id, 'opportunity_id': ajena.id})
+        propia = Order.create({'partner_id': propio.id})
+        with self.assertRaises(AccessError):
+            propia.write({'opportunity_id': ajena.id})
+        self.assertEqual(ajena.partner_id, cliente_a)
+        self.assertEqual(ajena.team_id, self.equipo_a)
+
     def test_un_externo_no_cambia_los_concesionarios(self):
         cliente = self.env['res.partner'].with_user(self.lider_a).create({'name': 'Cliente de A'})
         with self.assertRaises(AccessError):

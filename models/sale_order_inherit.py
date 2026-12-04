@@ -546,8 +546,10 @@ class SaleOrderInherit(models.Model):
         if any(f in vals for f in ('order_line', 'state', 'partner_id', 'user_id', 'team_id')):
             self._sync_with_crm()
         if any(f in vals for f in ('partner_id', 'user_id', 'team_id')):
+        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
             self._cotizador_compartir_cliente()
         return res
+            self._cotizador_check_enlaces(vals)
 
     def _cotizador_compartir_cliente(self):
         """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
@@ -577,7 +579,9 @@ class SaleOrderInherit(models.Model):
         if self.portal_confirmation_allowed:
             raise UserError(_("La firma del cliente ya está habilitada."))
         self.write({
+        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
             'portal_confirmation_allowed': True,
+        self._cotizador_check_enlaces(vals)
             'require_signature': True,
         })
         self.message_post(
@@ -587,6 +591,23 @@ class SaleOrderInherit(models.Model):
         )
 
     def action_disable_portal_confirmation(self):
+    def _cotizador_check_enlaces(self, vals):
+        """El usuario tiene que poder leer el cliente y la oportunidad que pone en la cotización.
+
+        Odoo no verifica la lectura al escribir un many2one, y la sincronización con el CRM corre con sudo
+        (_sync_with_crm()): sin este control, un concesionario externo podría poner por RPC un cliente ajeno
+        (que pasaría a ser visible para su concesionario) o la oportunidad de otro concesionario (que quedaría
+        a su nombre). Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
+
+        @param vals Valores de create() o write().
+        @throws AccessError Si no puede leer el cliente o la oportunidad.
+        """
+        if self.env.su:
+            return
+        for field in ('partner_id', 'opportunity_id'):
+            if vals.get(field):
+                self.env[self._fields[field].comodel_name].browse(vals[field]).check_access('read')
+
         """Acción del vendedor: deshabilita la aceptación y firma del cliente en el portal (con nota en el chatter).
 
         @throws UserError Ver _check_portal_confirmation_editable(), o si no estaba habilitada.
