@@ -232,8 +232,13 @@ export class CotizadorConfigurator extends Component {
      * @returns {Promise<void>}
      */
     async selectModel(model) {
+        // Cada carga tiene su número: una respuesta que llega después de elegir otra máquina se descarta
+        const pedido = (this.pedidoMatriz = (this.pedidoMatriz || 0) + 1);
+        this.pedidoAccesorios = (this.pedidoAccesorios || 0) + 1;
         this.state.selectedModel = model;
         this.state.loadingMatrix = true;
+        this.state.attributes = [];
+        this.state.configs = [];
         this.state.selectedValues = {};
         this.state.matchingConfig = null;
         this.state.configFinalized = false;
@@ -250,6 +255,9 @@ export class CotizadorConfigurator extends Component {
                 [model.id, this.orderId]
             );
 
+            if (pedido !== this.pedidoMatriz) {
+                return;
+            }
             if (!matrixData) {
                 throw new Error("No se encontraron datos de configuración para este modelo.");
             }
@@ -260,12 +268,20 @@ export class CotizadorConfigurator extends Component {
 
             this._evaluateSequentialAttributes();
         } catch (error) {
+            if (pedido !== this.pedidoMatriz) {
+                return;
+            }
             console.error("Error al cargar matriz del modelo:", error);
+            // Sin matriz no hay máquina elegida: se vuelve al catálogo
+            this.state.selectedModel = null;
+            this.state.step = "select_model";
             this.notification.add(_t("Error al obtener la configuración del modelo."), {
                 type: "danger",
             });
         } finally {
-            this.state.loadingMatrix = false;
+            if (pedido === this.pedidoMatriz) {
+                this.state.loadingMatrix = false;
+            }
         }
     }
 
@@ -444,12 +460,8 @@ export class CotizadorConfigurator extends Component {
 
             await this.loadAccessories(finalConfig.id);
         } else {
-            this.state.configFinalized = false;
-            this.state.matchingConfig = null;
-            this.state.basePrice = 0.0;
-            this.state.totalPrice = 0.0;
-            this.state.accessories = [];
-            this.state.selectedAccessories = {};
+            this.pedidoAccesorios = (this.pedidoAccesorios || 0) + 1; // descarta una carga en curso
+            this._clearConfiguration();
         }
 
         if (changed && !this.state.configFinalized) {
@@ -466,13 +478,20 @@ export class CotizadorConfigurator extends Component {
      * @returns {Promise<void>}
      */
     async loadAccessories(configId) {
+        const pedido = (this.pedidoAccesorios = (this.pedidoAccesorios || 0) + 1);
         this.state.loadingAccessories = true;
+        this.state.accessories = [];
+        this.state.selectedAccessories = {};
+        this.state.accessoriesTotal = 0.0;
         try {
             const data = await this.orm.call(
                 "cotizador.configurator.service",
                 "get_config_accessories",
                 [configId, this.orderId]
             );
+            if (pedido !== this.pedidoAccesorios) {
+                return;
+            }
 
             this.state.accessories = (data && data.accessories) || [];
             if (data && data.description && this.state.matchingConfig) {
@@ -495,13 +514,37 @@ export class CotizadorConfigurator extends Component {
             this._evaluateAccessoryRules();
             this._recalculateAccessoriesTotal();
         } catch (error) {
+            if (pedido !== this.pedidoAccesorios) {
+                return;
+            }
             console.error("Error al cargar accesorios:", error);
-            this.notification.add(_t("Error al obtener accesorios de la configuración."), {
-                type: "danger",
-            });
+            // Sin accesorios la configuración no está completa: confirmar agregaría la máquina
+            // sin su equipamiento estándar. Hay que volver a elegir el último atributo.
+            const ultimo = this.state.attributes[this.state.attributes.length - 1];
+            if (ultimo) {
+                delete this.state.selectedValues[ultimo.id];
+            }
+            this._clearConfiguration();
+            this.notification.add(
+                _t("Error al obtener accesorios de la configuración. Elija de nuevo el último atributo."),
+                { type: "danger" }
+            );
         } finally {
-            this.state.loadingAccessories = false;
+            if (pedido === this.pedidoAccesorios) {
+                this.state.loadingAccessories = false;
+            }
         }
+    }
+
+    /** Deja el configurador sin configuración elegida: sin precios ni accesorios. */
+    _clearConfiguration() {
+        this.state.configFinalized = false;
+        this.state.matchingConfig = null;
+        this.state.basePrice = 0.0;
+        this.state.accessoriesTotal = 0.0;
+        this.state.totalPrice = 0.0;
+        this.state.accessories = [];
+        this.state.selectedAccessories = {};
     }
 
     /**
@@ -610,7 +653,18 @@ export class CotizadorConfigurator extends Component {
      * Deja en cada accesorio `is_locked` y `lock_reason`.
      */
     _evaluateAccessoryRules() {
+        // Una inclusión puede deseleccionar un accesorio que bloqueaba a otro por exclusión:
+        // se repite hasta que una pasada no deselecciona nada.
+        for (let pasada = 0; pasada < 20 && this._applyAccessoryRules(); pasada++);
+    }
+
+    /**
+     * Una pasada de las reglas de exclusión e inclusión (ver _evaluateAccessoryRules).
+     * @returns {boolean} true si deseleccionó algún accesorio.
+     */
+    _applyAccessoryRules() {
         const ruleState = {};
+        let deselected = false;
 
         for (const acc of this.state.accessories) {
             if (!acc.rules || !acc.rules.length) continue;
@@ -662,6 +716,7 @@ export class CotizadorConfigurator extends Component {
                         lockReasons[acc.line_id].push(`Requiere seleccionar: ${rule.name}`);
                         if (this.state.selectedAccessories[acc.line_id]) {
                             this.state.selectedAccessories[acc.line_id] = false;
+                            deselected = true;
                         }
                     }
                 }
@@ -675,6 +730,7 @@ export class CotizadorConfigurator extends Component {
         }
 
         this.state.lockReasons = lockReasons;
+        return deselected;
     }
 
     /** Recalcula el total de accesorios elegidos y el total general. */

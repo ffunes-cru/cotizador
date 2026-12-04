@@ -151,22 +151,22 @@
                 height: 26px;
                 font-size: 0.78rem;
                 font-weight: 700;
-                background-color: var(--bs-secondary-bg, #e9ecef);
-                color: var(--bs-secondary-color, #6c757d);
+                background-color: var(--secondary-bg, #e9ecef);
+                color: var(--secondary-color, #6c757d);
                 transition: all 0.2s ease;
             }
 
             &.active {
                 .step-num {
-                    background-color: var(--bs-primary);
+                    background-color: var(--primary);
                     color: #fff;
-                    box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.25);
+                    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.25);
                 }
             }
 
             &.completed {
                 .step-num {
-                    background-color: var(--bs-success, #198754);
+                    background-color: var(--success, #198754);
                     color: #fff;
                 }
             }
@@ -192,7 +192,7 @@
         /* Tronco conector vertical */
         .tree-trunk-line {
             width: 2px;
-            background-color: var(--bs-border-color);
+            background-color: var(--border-color);
             z-index: 0;
             top: 14px;
             bottom: 24px;
@@ -211,7 +211,7 @@
                 transition: all 0.2s ease;
 
                 &.ring-active {
-                    box-shadow: 0 0 0 4px rgba(var(--bs-primary-rgb), 0.22) !important;
+                    box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.22) !important;
                 }
             }
 
@@ -223,18 +223,18 @@
             .tree-leaf-done {
                 box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
                 transition: all 0.15s ease-in-out;
-                border-color: var(--bs-border-color) !important;
+                border-color: var(--border-color) !important;
 
                 &:hover {
-                    background-color: var(--bs-tertiary-bg) !important;
-                    border-color: var(--bs-primary) !important;
+                    background-color: var(--tertiary-bg) !important;
+                    border-color: var(--primary) !important;
                     transform: translateX(3px);
                 }
             }
 
             /* Nodo Activo (Rama abierta con opciones) */
             .tree-leaf-open {
-                border-color: var(--bs-primary) !important;
+                border-color: var(--primary) !important;
                 box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.08) !important;
 
                 .tree-branch-pill {
@@ -244,15 +244,15 @@
                     transition: all 0.15s ease;
 
                     &:hover:not(.disabled):not(.active) {
-                        border-color: var(--bs-primary);
-                        color: var(--bs-primary);
+                        border-color: var(--primary);
+                        color: var(--primary);
                     }
                 }
             }
 
             /* Nodo Pendiente (Discreto) */
             .tree-leaf-pending {
-                border-color: var(--bs-border-color) !important;
+                border-color: var(--border-color) !important;
             }
         }
     }
@@ -279,7 +279,7 @@
         &:hover {
             transform: translateY(-3px);
             box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.1) !important;
-            border-color: var(--bs-primary) !important;
+            border-color: var(--primary) !important;
 
             .model-image-container img {
                 transform: scale(1.04);
@@ -287,8 +287,8 @@
         }
 
         &.ring-selected {
-            border-color: var(--bs-primary) !important;
-            box-shadow: 0 0 0 2px var(--bs-primary) !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 2px var(--primary) !important;
         }
     }
 
@@ -308,7 +308,7 @@
         }
 
         &:hover:not(.opacity-75) {
-            border-color: var(--bs-primary) !important;
+            border-color: var(--primary) !important;
             box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.06) !important;
         }
     }
@@ -513,5 +513,7 @@
     }
 }
 
-
-
+// Valor de atributo que no combina con lo ya elegido (se muestra, pero no se puede elegir)
+.o_cotizador_valor_incompatible {
+    border-style: dashed;
+}

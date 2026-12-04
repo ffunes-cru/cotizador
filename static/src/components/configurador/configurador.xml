@@ -258,7 +258,7 @@
                                                 <t t-foreach="getAvailableValuesForAttribute(attrIndex)" t-as="val" t-key="val.id">
                                                     <button type="button"
                                                             class="btn tree-branch-pill rounded-pill fw-semibold d-flex align-items-center gap-2"
-							    t-att-class="val.isSelected ? 'btn-primary shadow-sm' : (val.isAvailable ? 'btn-outline-secondary' : (state.attributes[attrIndex].show_incompatible_alternatives ? 'btn-outline-light text-muted border-dashed disabled' : 'd-none'))"
+							    t-att-class="val.isSelected ? 'btn-primary shadow-sm' : (val.isAvailable ? 'btn-outline-secondary' : (state.attributes[attrIndex].show_incompatible_alternatives ? 'btn-outline-light text-muted o_cotizador_valor_incompatible disabled' : 'd-none'))"
                                                             t-att-disabled="!val.isAvailable"
                                                             t-on-click="() => this.selectAttributeValue(attr.id, val.id)">
                                                         <span><t t-esc="val.name"/></span>
@@ -396,8 +396,8 @@
                             <t t-foreach="filteredAccessories" t-as="acc" t-key="acc.line_id">
                                 <t t-set="isSelected" t-value="state.selectedAccessories[acc.line_id]"/>
                                 <div class="col">
-                                    <div class="card h-100 rounded-4 border p-3 accessory-card transition position-relative"
-                                         t-att-class="isSelected ? 'border-primary bg-primary-subtle bg-opacity-10' : (acc.is_locked ? 'opacity-75 bg-100' : 'bg-view')">
+                                    <div class="card h-100 rounded-4 border p-3 accessory-card position-relative"
+                                         t-att-class="isSelected ? 'border-primary bg-primary-subtle' : (acc.is_locked ? 'opacity-75 bg-100' : 'bg-view')">
                                         
                                         <div class="d-flex align-items-start gap-3">
                                             <!-- Miniatura de Imagen de Accesorio -->
