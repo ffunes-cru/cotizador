@@ -56,7 +56,8 @@ class EquipoUsadoWizard(models.TransientModel):
 
         existing_section = order.order_line.filtered(lambda l: l.cotizador_section == 'usados')
 
-        max_sequence = max(order.order_line.mapped('sequence') or [0])
+        # Al final de la sección Equipo Usado (o de la cotización, si todavía no existe)
+        max_sequence = order._cotizador_sequence_in_section('usados') - 1
 
         if not existing_section:
             max_sequence += 1

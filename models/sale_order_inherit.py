@@ -261,6 +261,32 @@ class SaleOrderInherit(models.Model):
             order.amount_usados = round_(usados)
             order.amount_saldo_cancelar = max(0.0, round_(total + usados))
 
+    def _cotizador_sequence_in_section(self, section, count=1):
+        """Secuencia para agregar líneas al final de una sección del cotizador, haciéndoles lugar.
+
+        Sin esto una línea nueva iba siempre al final de la cotización: un segundo usado cargado después de
+        un descuento quedaba debajo de *Descuentos*.
+
+        @param section Valor de `cotizador_section` de la sección.
+        @param count Cantidad de líneas que se van a agregar.
+        @return Secuencia de la primera línea nueva (las demás, consecutivas). Si la sección no existe, la
+                que sigue a la última línea de la cotización: quien llama crea ahí la sección.
+        """
+        self.ensure_one()
+        lines = self.order_line.sorted(lambda l: (l.sequence, l.id))
+        header = lines.filtered(lambda l: l.display_type and l.cotizador_section == section)[:1]
+        if not header:
+            return max(lines.mapped('sequence') or [0]) + 1
+        ordered = list(lines)
+        start = ordered.index(header)
+        end = next((i for i, line in enumerate(ordered[start + 1:], start + 1) if line.display_type == 'line_section'),
+                   len(ordered))
+        last = ordered[end - 1]
+        quiet = dict(cotizador_skip_adjustments=True, cotizador_skip_config_check=True)
+        for line in ordered[end:]:
+            line.with_context(**quiet).sequence += count + 1
+        return last.sequence + 1
+
     def _cotizador_next_ajuste(self):
         """@return Número para un ajuste nuevo de la cotización (`sale.order.line.cotizador_ajuste`)."""
         self.ensure_one()
@@ -289,7 +315,7 @@ class SaleOrderInherit(models.Model):
         """Recalcula los descuentos y recargos en porcentaje y el plan de pago sobre el neto actual.
 
         Se llama cada vez que cambian las líneas (sale.order.line create / write / unlink), así
-        nunca quedan importes viejos. Orden: descuentos y recargos en cascada (por secuencia), cada
+        nunca quedan importes viejos. Orden: descuentos y recargos en cascada (por orden de carga), cada
         uno sobre el neto de su grupo de impuestos después de los anteriores; al final el plan de
         pago, sobre el neto con todos ellos. Los de monto fijo no cambian.
         Antes, cada ajuste en porcentaje queda con una línea por grupo de impuestos actual
@@ -304,7 +330,7 @@ class SaleOrderInherit(models.Model):
                 [taxes for taxes, net in bases.items() if not order.currency_id.is_zero(net)])
             adjustments = order.order_line.filtered(
                 lambda l: not l.display_type and (l.is_descuento or l.is_recargo or l.is_plan_pago)
-            ).sorted(lambda l: (l.is_plan_pago, l.sequence, l.id))
+            ).sorted(lambda l: (l.is_plan_pago, l.id))  # orden de carga, no el de pantalla
             for line in adjustments:
                 base = bases.get(line.tax_ids, 0.0)
                 if line.cotizador_pct:
@@ -353,6 +379,15 @@ class SaleOrderInherit(models.Model):
         super()._recompute_prices()
         self._cotizador_update_adjustments()
 
+    def _recompute_taxes(self):
+        """*Actualizar impuestos*: los ajustes en porcentaje siguen a los grupos de impuestos nuevos.
+
+        Los impuestos que fija el cotizador no cambian (sale.order.line._compute_tax_ids()); si cambian los de
+        otros productos, descuentos, recargos y plan se reparten de nuevo.
+        """
+        super()._recompute_taxes()
+        self._cotizador_update_adjustments()
+
     def _cotizador_simulate_plan(self, pct):
         """Saldo a cancelar que tendría la cotización con un plan de pago de `pct` %.
 
@@ -379,15 +414,6 @@ class SaleOrderInherit(models.Model):
 
     @api.depends('order_line.product_uom_qty', 'order_line.display_type')
     def _compute_cotizador_muestra_cantidad(self):
-    def _recompute_taxes(self):
-        """*Actualizar impuestos*: los ajustes en porcentaje siguen a los grupos de impuestos nuevos.
-
-        Los impuestos que fija el cotizador no cambian (sale.order.line._compute_tax_ids()); si cambian los de
-        otros productos, descuentos, recargos y plan se reparten de nuevo.
-        """
-        super()._recompute_taxes()
-        self._cotizador_update_adjustments()
-
         """La columna *Cantidad* se ve solo si alguna línea de producto no tiene cantidad 1."""
         for order in self:
             order.cotizador_muestra_cantidad = any(
@@ -1126,6 +1152,31 @@ class SaleOrderLineInherit(models.Model):
         special = self.filtered(lambda l: l.is_descuento or l.is_recargo or l.is_equipo_usado or l.is_plan_pago)
         super(SaleOrderLineInherit, self - special)._compute_price_unit()
 
+    def _cotizador_impuestos_fijos(self):
+        """Los impuestos de la línea los fija el cotizador, no el producto.
+
+        Descuentos, recargos, plan y usados llevan los impuestos de lo que ajustan (o ninguno); las líneas con
+        precio de matriz llevan el *Impuesto de Maquinaria* de la compañía, si está configurado.
+
+        @return True si Odoo no debe recalcular los impuestos de la línea desde su producto.
+        """
+        self.ensure_one()
+        return bool(
+            self.is_descuento or self.is_recargo or self.is_plan_pago or self.is_equipo_usado
+            or (self.cotizador_matrix_priced and self.order_id.company_id.cotizador_tax_id))
+
+    def _compute_tax_ids(self):
+        """Odoo no recalcula desde el producto los impuestos que fija el cotizador.
+
+        Sin esto, *Actualizar impuestos* (al cambiar la posición fiscal) o un cambio de variante dejaban sin
+        impuesto las líneas de descuento, recargo y plan (el IVA se calculaba sobre el neto sin descontar) y
+        le sacaban a la máquina el *Impuesto de Maquinaria*.
+        """
+        fijos = self.filtered(lambda l: l._cotizador_impuestos_fijos())
+        for line in fijos:
+            line.tax_ids = line.tax_ids
+        super(SaleOrderLineInherit, self - fijos)._compute_tax_ids()
+
     def _get_product_price_context(self):
         """Contexto de precio: con precio de matriz guardado, el precio de lista es ese.
 
@@ -1152,31 +1203,6 @@ class SaleOrderLineInherit(models.Model):
             lines.order_id._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check'):
             lines.order_id._cotizador_check_configuraciones()
-    def _cotizador_impuestos_fijos(self):
-        """Los impuestos de la línea los fija el cotizador, no el producto.
-
-        Descuentos, recargos, plan y usados llevan los impuestos de lo que ajustan (o ninguno); las líneas con
-        precio de matriz llevan el *Impuesto de Maquinaria* de la compañía, si está configurado.
-
-        @return True si Odoo no debe recalcular los impuestos de la línea desde su producto.
-        """
-        self.ensure_one()
-        return bool(
-            self.is_descuento or self.is_recargo or self.is_plan_pago or self.is_equipo_usado
-            or (self.cotizador_matrix_priced and self.order_id.company_id.cotizador_tax_id))
-
-    def _compute_tax_ids(self):
-        """Odoo no recalcula desde el producto los impuestos que fija el cotizador.
-
-        Sin esto, *Actualizar impuestos* (al cambiar la posición fiscal) o un cambio de variante dejaban sin
-        impuesto las líneas de descuento, recargo y plan (el IVA se calculaba sobre el neto sin descontar) y
-        le sacaban a la máquina el *Impuesto de Maquinaria*.
-        """
-        fijos = self.filtered(lambda l: l._cotizador_impuestos_fijos())
-        for line in fijos:
-            line.tax_ids = line.tax_ids
-        super(SaleOrderLineInherit, self - fijos)._compute_tax_ids()
-
         return lines
 
     def write(self, vals):
