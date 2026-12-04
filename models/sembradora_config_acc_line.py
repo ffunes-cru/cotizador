@@ -26,6 +26,13 @@ class SembradoraConfigAccessoryLine(models.Model):
         required=True,
         domain=[('is_accesorio', '=', True)])
 
+    ## Un accesorio va una sola vez por configuración: el importador y la validación de la cotización
+    ## buscan la línea por su producto.
+    _config_product_unique = models.Constraint(
+        'unique(config_id, product_id)',
+        'El accesorio ya está en esta configuración.',
+    )
+
     currency_id = fields.Many2one(related='product_id.cotizador_currency_id', string='Moneda')
     price = fields.Monetary(string='Precio en esta Configuración',
                             help='En la Moneda del Cotizador del accesorio.')

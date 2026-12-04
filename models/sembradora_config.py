@@ -179,7 +179,9 @@ class SembradoraConfigRel(models.Model):
                 dos valores del mismo atributo.
         """
         for config in self:
-            template_attributes = config.modelo_id.attribute_line_ids.attribute_id
+            # Solo los atributos que crean variantes: uno agregado a mano en otro modo no es parte de la combinación
+            template_attributes = config.modelo_id.attribute_line_ids.attribute_id.filtered(
+                lambda attribute: attribute.create_variant == 'always')
             attributes = config.value_ids.attribute_id
             if attributes != template_attributes or len(config.value_ids) != len(attributes):
                 missing = template_attributes - attributes
