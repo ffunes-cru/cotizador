@@ -745,10 +745,14 @@ class SembradoraImportWizard(models.TransientModel):
         for field, label in (('is_standard', 'estándar'), ('is_trigger', 'habilitante')):
             if line[field] != csv_line[field]:
                 diffs.append(f"pasa a {label}" if csv_line[field] else f"deja de ser {label}")
-        old_rules = sorted(rule.name for rule in line.rule_ids)
-        new_rules = sorted(name for name, _rtype in csv_line['rules'])
+        # Las reglas se identifican por (nombre, tipo): un grupo que cambia de tipo es otra regla
+        types = self._rule_type_labels()
+        old_rules = sorted((rule.name, rule.rule_type) for rule in line.rule_ids)
+        new_rules = sorted((name, rtype) for name, rtype in csv_line['rules'])
         if old_rules != new_rules:
-            diffs.append(f"reglas {', '.join(old_rules) or '—'} → {', '.join(new_rules) or '—'}")
+            old_text, new_text = (', '.join(f"{name} ({types[rtype]})" for name, rtype in rules) or '—'
+                                  for rules in (old_rules, new_rules))
+            diffs.append(f"reglas {old_text} → {new_text}")
         return diffs
 
     def _plan_accessories(self, modelo, tmpl, data):

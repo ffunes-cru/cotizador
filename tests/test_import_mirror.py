@@ -168,3 +168,13 @@ class TestImportMirror(CotizadorCase):
         wizard.action_import()
         self.assertNotIn(tolva, self.pionera.attribute_line_ids.attribute_id)
         self.assertEqual(len(self.pionera.product_variant_ids), 2)
+
+    def test_rule_type_change_keeps_the_lines_in_the_rule(self):
+        """Una regla que cambia de tipo con el mismo nombre: las líneas pasan a la regla nueva."""
+        wizard = self._wizard(MATRIX_CSV.replace('Monitor:it', 'Monitor:et').replace('Monitor:i,', 'Monitor:e,'))
+        self.assertFalse(wizard.has_errors, wizard.analysis_summary)
+        self.assertSummary(wizard, 'Sensor: reglas Monitor (Inclusión) → Monitor (Exclusión)')
+        wizard.action_import()
+        lines = self._lines(self._config('Pionera', '16 Lineas', '52 cm'))
+        for name in ('Monitor', 'Sensor'):
+            self.assertEqual(lines[name].rule_ids.mapped('rule_type'), ['exclusion'], name)
