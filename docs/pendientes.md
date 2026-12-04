@@ -10,21 +10,25 @@ plausible o regla del proyecto incumplida; **baja** = detalle o mejora.
 
 | # | Gravedad | Tema | Detalle | Propuesta |
 |---|---|---|---|---|
-| 1 | media | Nombres y valores escritos en el código | **Teamcenter**: al cruzar por valores de atributo traduce con una tabla fija (`alias_map`: `0.52` → `52.5`, `PRECISION` → `NEUMATICO`…) y busca la columna del código por palabras sueltas (`CODIGO`, `COD`). La tabla solo conoce los valores del archivo para el que se escribió: un valor nuevo o escrito distinto no cruza, y un alias equivocado cruza con la variante que no es. **Se mantiene** hasta que vuelva la plantilla ya enviada a Ingeniería. **Tienda**: el configurador agrega "cm" o "Líneas" según el nombre del atributo y muestra "PP" como "Precision Planting (PP)" (no depende de la plantilla). | Teamcenter, cuando vuelva la plantilla: cruzar solo por `ID_Odoo` confirmado y la columna exacta, sin tabla de alias. Tienda: mostrar el nombre del valor tal cual (corregir los nombres en Odoo si hace falta). |
-| 2 | baja | Cantidad del valor de atributo | El importador toma la cantidad del número del valor. Si se renombra el valor en Odoo (`16 Líneas` → `18 Líneas`) hay que corregir a mano *Cantidad (Cotizador)* o volver a importar. | Avisar en el formulario del valor. |
-| 3 | baja | Productos no publicados | Un POST armado a mano puede pedir cotización de un producto no publicado en la tienda. | Exigir `is_published` (y ajustar los tests). |
-
-## Rendimiento
-
-| # | Gravedad | Tema | Detalle | Propuesta |
-|---|---|---|---|---|
-| 5 | baja | Alerta BCRA al elegir cliente | Hace dos consultas HTTP en el formulario (hasta 8 s cada una) mientras el vendedor espera. | Consultar en segundo plano o solo con el botón. |
+| 1 | media | Nombres y valores escritos en el código | **Teamcenter**: al cruzar por valores de atributo traduce con una tabla fija (`alias_map`: `0.52` → `52.5`, `PRECISION` → `NEUMATICO`…) y busca la columna del código por palabras sueltas (`CODIGO`, `COD`). La tabla solo conoce los valores del archivo para el que se escribió: un valor nuevo o escrito distinto no cruza, y un alias equivocado cruza con la variante que no es. **Se mantiene** hasta que vuelva la plantilla ya enviada a Ingeniería. | Cuando vuelva la plantilla: cruzar solo por `ID_Odoo` confirmado y la columna exacta, sin tabla de alias. |
 
 ## Funcionalidad que falta
 
 | # | Tema | Detalle |
 |---|---|---|
 | 6 | Accesorios en la tienda | La solicitud web incluye la máquina y su equipamiento estándar; los opcionales se agregan al armar la cotización desde el CRM. |
+
+## Resueltos en diciembre de 2026
+
+- Tienda: una solicitud armada a mano podía pedir cotización de un producto no publicado. Ahora se
+  rechaza (`tests/test_public_quote.py`).
+- Tienda: el configurador agregaba "cm" o "Líneas" según el nombre del atributo y mostraba "PP" como
+  "Precision Planting (PP)". Ahora muestra el nombre del valor tal cual está en Odoo.
+- Alerta BCRA al elegir cliente: hacía dos consultas HTTP (hasta 8 s cada una) con el formulario
+  bloqueado. Ahora la consulta corre en segundo plano y el aviso aparece arriba de la cotización
+  (`tests/test_review_fixes.py`, `tests/test_tours.py`).
+- Cantidad del valor de atributo: renombrar un valor (`16 Líneas` → `18 Líneas`) dejaba *Cantidad
+  (Cotizador)* en el número viejo sin avisar. Ahora el formulario avisa al renombrar.
 
 ## Resueltos en noviembre de 2026
 

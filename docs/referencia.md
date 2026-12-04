@@ -395,6 +395,7 @@ Métodos públicos (invocables por RPC) y quién los llama: botones de vistas, J
 | `sale.order` | `action_open_plan_pago_wizard` | Botón de plan de pago: abre la selección con todas las opciones activas. | `models/plan_pago.py`; botón en `sale.order.form.inherit.cotizador` |
 | `sale.order` | `action_open_recargo_wizard` | Abre el asistente de descuento en modo recargo (issue #21). | `models/sale_order_inherit.py`; botón en `sale.order.form.inherit.cotizador` |
 | `sale.order` | `action_ver_bcra_wizard` | Botón *Situación BCRA*: consulta el BCRA y abre el informe. | `models/bcra_wizard.py`; botón en `sale.order.form.inherit.cotizador` |
+| `sale.order` | `cotizador_bcra_alerta` | Aviso del BCRA de un cliente, para el widget `cotizador_bcra_alerta` del formulario. | — |
 | `sale.order` | `print_quotation` | Botón estándar *Imprimir*: los planes elegidos o, si no hay, sin hoja de planes. | — |
 | `sale.order.line` | `action_open_config_wizard` | Botón de la lista de líneas: delega en la orden. | `models/sale_order_inherit.py` |
 | `sale.order.line` | `action_open_descuento_wizard` | Botón de la lista de líneas: delega en la orden. | `models/sale_order_inherit.py` |
