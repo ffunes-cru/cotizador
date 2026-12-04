@@ -1,9 +1,11 @@
 """@file
 Pantalla de la cotización (issue #3): botones de la cabecera, firma del cliente en el menú de
 acciones, columna Cantidad y planes de pago a imprimir."""
+from lxml import etree
+
 from odoo import Command
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 
 from .common import MATRIX_CSV, CotizadorCase
 
@@ -134,3 +136,16 @@ class TestPantallaCotizacion(CotizadorCase):
         ofrecidas = self.env['cotizador.plan.pago.template.line'].search([('template_id.active', '=', True)])
         self.assertIn(self.plan.line_ids, ofrecidas)
         self.assertNotIn(archivada.with_context(active_test=False).line_ids, ofrecidas)
+
+    def test_otra_informacion_solo_para_administradores(self):
+        """Issue #26: la pestaña queda para los administradores de Ventas; vendedor y equipo van en la cabecera."""
+        vistas = {}
+        for login, grupo in (('vendedor_26', 'sales_team.group_sale_salesman'), ('admin_26', 'sales_team.group_sale_manager')):
+            usuario = new_test_user(self.env, login=login, groups=grupo)
+            arch = self.env['sale.order'].with_user(usuario).get_view(self.env.ref('sale.view_order_form').id, 'form')['arch']
+            vistas[login] = etree.fromstring(arch)
+        self.assertFalse(vistas['vendedor_26'].xpath("//page[@name='other_information']"))
+        self.assertTrue(vistas['admin_26'].xpath("//page[@name='other_information']"))
+        for campo in ('user_id', 'team_id'):
+            self.assertTrue(vistas['vendedor_26'].xpath(f"//group[@name='partner_details']/field[@name='{campo}']"), campo)
+
