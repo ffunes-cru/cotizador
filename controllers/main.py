@@ -3,11 +3,12 @@ Rutas del sitio web: solicitud de cotización desde la tienda y bloqueo del pago
 
 Solicitud de cotización (`POST /cotizador/solicitar_cotizacion`), validaciones en orden:
 1. campo trampa (honeypot) vacío;
-2. captcha (reCAPTCHA v3 o Cloudflare Turnstile, si está configurado en el sitio web);
-3. token del formulario: firmado, ni muy rápido ni vencido (ver form_token());
-4. nombre y email o teléfono;
-5. para máquinas, una configuración de esa máquina;
-6. para visitantes anónimos, límites por hora por IP y por email/teléfono.
+2. producto a la venta y publicado en la tienda;
+3. captcha (reCAPTCHA v3 o Cloudflare Turnstile, si está configurado en el sitio web);
+4. token del formulario: firmado, ni muy rápido ni vencido (ver form_token());
+5. nombre y email o teléfono;
+6. para máquinas, una configuración de esa máquina;
+7. para visitantes anónimos, límites por hora por IP y por email/teléfono.
 
 Después:
 - **visitante anónimo**: solo un lead del CRM (sin contacto ni cotización) y la página de
@@ -193,7 +194,7 @@ class CotizadorWebsiteController(http.Controller):
         notes = (post.get('notes') or '').strip()[:1500]
 
         template = request.env['product.template'].sudo().browse(_to_int(post.get('product_template_id'))).exists()
-        if not template or not template.sale_ok:
+        if not template or not template.sale_ok or not template.is_published:
             return request.redirect('/shop')
 
         try:

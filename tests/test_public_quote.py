@@ -75,6 +75,13 @@ class TestPublicQuote(HttpCase):
             self.assertIn('quote_error=invalid', self._post(config_id=config_id).headers['Location'])
         self.assertIn('quote_error=invalid', self._post(email='').headers['Location'])
 
+    def test_unpublished_product_is_rejected(self):
+        leads_before = self.env['crm.lead'].search_count([])
+        self.template.is_published = False
+        response = self._post()
+        self.assertTrue(response.headers['Location'].endswith('/shop'))
+        self.assertEqual(self.env['crm.lead'].search_count([]), leads_before)
+
     def test_logged_in_customer_gets_quotation(self):
         portal = new_test_user(self.env, 'cliente_portal', groups='base.group_portal')
         self.authenticate('cliente_portal', 'cliente_portal')
