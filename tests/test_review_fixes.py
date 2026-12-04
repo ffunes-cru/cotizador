@@ -53,6 +53,27 @@ class TestBcra(CotizadorCase):
         self.assertTrue(result['success'])
         self.assertFalse(result['tiene_deuda'])
 
+    def test_alert_for_the_form_widget(self):
+        """El aviso del formulario: texto si hay deuda, False sin CUIT, sin deuda o con error."""
+        Order = self.env['sale.order']
+        partner = self.env['res.partner'].create({'name': 'Cliente BCRA', 'vat': '20123456789'})
+        deuda = {'status': 200, 'results': {'periodos': [
+            {'periodo': '202609', 'entidades': [{'entidad': 'BANCO A', 'situacion': 2, 'monto': 10}]}]}}
+        sin_registros = urllib.error.HTTPError('u', 404, 'Not found', {}, None)
+        with patch.object(bcra_service.urllib.request, 'urlopen',
+                          side_effect=[FakeResponse(deuda), sin_registros]):
+            aviso = Order.cotizador_bcra_alerta(partner.id)
+        self.assertIn('10.000,00', aviso)
+        self.assertIn('Con Seguimiento Especial', aviso)
+
+        for error in (sin_registros, urllib.error.URLError('sin red')):
+            with patch.object(bcra_service.urllib.request, 'urlopen', side_effect=error):
+                self.assertFalse(Order.cotizador_bcra_alerta(partner.id))
+        partner.vat = False
+        with patch.object(bcra_service.urllib.request, 'urlopen') as urlopen:
+            self.assertFalse(Order.cotizador_bcra_alerta(partner.id))
+        urlopen.assert_not_called()
+
     def test_debts_are_parsed_in_pesos(self):
         """Montos en miles de pesos → pesos; peor situación y cheques."""
         responses = [
@@ -123,3 +144,12 @@ class TestReviewFixes(CotizadorCase):
         sensor_categ.cotizador_qty_attribute_id = other_attribute
         with self.assertRaisesRegex(UserError, "se cotiza por 'Otro'"):
             self.config._get_accessory_offer()
+
+    def test_renaming_a_quantity_value_warns(self):
+        """Renombrar un valor con Cantidad (Cotizador) avisa si el número ya no coincide."""
+        Value = self.env['product.attribute.value']
+        renamed = Value.new({'name': '18 Líneas', 'cotizador_qty': 16})
+        self.assertIn('16', renamed._onchange_name_cotizador_qty()['warning']['message'])
+        for vals in ({'name': '16 Líneas', 'cotizador_qty': 16}, {'name': '18 Líneas'},
+                     {'name': 'Neumático', 'cotizador_qty': 16}):
+            self.assertFalse(Value.new(vals)._onchange_name_cotizador_qty(), vals)

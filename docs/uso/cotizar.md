@@ -60,8 +60,9 @@ Arriba a la derecha:
 - **Planes de Pago**: lista las opciones de las plantillas con el **total simulado** de cada una. *Elegir
   Plan* aplica su recargo o descuento; *Limpiar Plan Seleccionado* lo quita. Va un plan por cotización.
 - **Situación BCRA**: deudas y cheques rechazados del cliente según la Central de Deudores (necesita el CUIT
-  del cliente). Al elegir un cliente con deudas aparece un aviso. Si la consulta falla se muestra el error,
-  nunca "sin deudas".
+  del cliente). Al elegir un cliente con deudas o cheques rechazados aparece un aviso arriba de la
+  cotización; la consulta corre en segundo plano, así que puede tardar unos segundos y se puede seguir
+  trabajando. Con el botón, si la consulta falla se muestra el error, nunca "sin deudas".
 
 ### Cómo se calcula el total
 

@@ -40,6 +40,11 @@
                 <attribute name="string">Confirmar Pedido</attribute>
             </xpath>
 
+            <!-- Aviso del BCRA: se consulta en segundo plano al elegir el cliente -->
+            <xpath expr="//sheet" position="before">
+                <widget name="cotizador_bcra_alerta"/>
+            </xpath>
+
             <!-- Botón Configurar en button_box -->
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_open_config_wizard" 

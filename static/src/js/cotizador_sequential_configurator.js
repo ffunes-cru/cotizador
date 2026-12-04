@@ -6,7 +6,7 @@
  * `#cotizador_config_data` (product.template.get_sequential_configurator_json): los pasos
  * (atributos con sus valores) y las configuraciones válidas con su precio. El visitante elige
  * un valor por paso; solo se ofrecen los que tienen alguna configuración posible, con el rango
- * de precios resultante. Al completar todos los pasos:
+ * de precios resultante. Los valores se muestran con su nombre de Odoo, sin agregarles nada. Al completar todos los pasos:
  *   - sincroniza las variantes nativas de la ficha (`input.js_variant_change`);
  *   - completa `config_id` y el resumen del modal *Solicitar Cotización*;
  *   - habilita el botón de solicitud (y el de carrito, en modo eCommerce).
@@ -113,33 +113,6 @@ export class CotizadorSequentialConfigurator extends Interaction {
         }
 
         this.render();
-    }
-
-    /**
-     * Texto visible de una opción. Agrega unidades según el nombre del paso ("cm",
-     * "Líneas") y expande "PP" en el paso de tecnología.
-     * @param stepIndex Índice del paso.
-     * @param name Nombre del valor.
-     * @returns {string}
-     */
-    formatOptionName(stepIndex, name) {
-        if (!name) return '';
-        const stepName = (this.steps[stepIndex]?.name || '').toLowerCase();
-        const trimmed = String(name).trim();
-
-        if (stepName.includes('distancia')) {
-            return trimmed.toLowerCase().includes('cm') ? trimmed : `${trimmed} cm`;
-        }
-        if (stepName.includes('cantidad') || stepName.includes('líneas') || stepName.includes('lineas')) {
-            return trimmed.toLowerCase().includes('línea') || trimmed.toLowerCase().includes('linea')
-                ? trimmed
-                : `${trimmed} Líneas`;
-        }
-        if (stepName.includes('tecnolog')) {
-            if (trimmed.toUpperCase() === 'PP') return 'Precision Planting (PP)';
-            return trimmed;
-        }
-        return trimmed;
     }
 
     /**
@@ -271,7 +244,7 @@ export class CotizadorSequentialConfigurator extends Interaction {
                 let chipsHtml = '<span class="text-muted small align-self-center me-1 fw-semibold"><i class="fa fa-check-circle text-success me-1"></i>Elegido:</span>';
                 for (let i = 0; i < selectedCount; i++) {
                     const stepName = escapeHtml(this.steps[i]?.name || `Paso ${i + 1}`);
-                    const optLabel = escapeHtml(this.formatOptionName(i, this.selectedNames[i]));
+                    const optLabel = escapeHtml(this.selectedNames[i]);
                     chipsHtml += `
                         <button type="button" class="cotizador-chip" data-step-idx="${i}" title="Haga clic para modificar">
                             <span class="cotizador-chip-label text-muted me-1">${stepName}:</span>
@@ -394,8 +367,6 @@ export class CotizadorSequentialConfigurator extends Interaction {
 
                 let optionsHtml = '';
                 validOptions.forEach(opt => {
-                    const formatted = this.formatOptionName(this.currentStep, opt.name);
-
                     // Calcular rango de precios resultante si el usuario selecciona esta opción
                     const simulatedSelections = { ...this.selectedValues, [this.currentStep]: opt.val_id };
                     const matchingConfigsForOpt = this.getMatchingConfigs(simulatedSelections);
@@ -422,7 +393,7 @@ export class CotizadorSequentialConfigurator extends Interaction {
                                 data-val-id="${opt.val_id}" 
                                 data-ptav-id="${opt.ptav_id}" 
                                 data-val-name="${escapeHtml(opt.name)}">
-                            <span class="cotizador-option-name">${escapeHtml(formatted)}</span>
+                            <span class="cotizador-option-name">${escapeHtml(opt.name)}</span>
                             ${priceStr ? `<span class="cotizador-option-price">${escapeHtml(priceStr)}</span>` : ''}
                         </button>
                     `;

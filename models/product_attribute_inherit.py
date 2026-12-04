@@ -1,6 +1,8 @@
 """@file
 Atributos y valores de atributo: opciones de visualización y cantidad para accesorios."""
-from odoo import fields, models
+from odoo import _, api, fields, models
+
+from .sembradora_import_wizard import first_number
 
 
 class ProductAttributeInherit(models.Model):
@@ -32,3 +34,22 @@ class ProductAttributeValue(models.Model):
         string='Cantidad (Cotizador)',
         help='Multiplicador de los accesorios que se cotizan por este atributo (categoría con '
              'Atributo de Cantidad). El importador lo toma del número del valor: "16 Líneas" → 16.')
+
+    @api.onchange('name')
+    def _onchange_name_cotizador_qty(self):
+        """Avisa si el número del nombre ya no coincide con *Cantidad (Cotizador)*.
+
+        El importador toma la cantidad del número del valor; al renombrarlo a mano
+        ("16 Líneas" → "18 Líneas") la cantidad no cambia sola.
+
+        @return Aviso de Odoo (`{'warning': {...}}`) si no coinciden; si no, None.
+        """
+        number = first_number(self.name)
+        if self.cotizador_qty and number is not None and number != self.cotizador_qty:
+            return {'warning': {
+                'title': _("Revise la Cantidad (Cotizador)"),
+                'message': _(
+                    "El valor \"%(name)s\" tiene Cantidad (Cotizador) %(qty)g. Si la cantidad cambió, "
+                    "corríjala en esta fila: los accesorios que se cotizan por este atributo usan ese número.",
+                    name=self.name, qty=self.cotizador_qty),
+            }}

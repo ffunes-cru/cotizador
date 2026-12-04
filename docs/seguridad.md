@@ -127,7 +127,7 @@ Es la única entrada sin sesión que escribe datos. Protecciones, en orden
 | Campo trampa (honeypot) | Bots que completan todos los campos. | — |
 | Captcha (reCAPTCHA v3 / Turnstile) | Bots. | *Ajustes › Sitio web*. Sin captcha configurado la verificación pasa: los ajustes del cotizador lo avisan. |
 | Token firmado del formulario | Bots sin JavaScript, envíos instantáneos, tokens viejos (más de 2 h). | *Tiempo mínimo para completar el formulario* (`cotizador.quote_min_seconds`). |
-| Validación de datos | Solicitudes sin contacto o con una configuración de otra máquina. | — |
+| Validación de datos | Solicitudes de un producto que no está publicado, sin contacto o con una configuración de otra máquina. | — |
 | Límites por hora (solo anónimos) | Abuso desde una IP o con un mismo email/teléfono. | `cotizador.quote_rate_limit_ip`, `cotizador.quote_rate_limit_contact` (0 = sin límite). |
 | Escape de todo el texto | Inyección de HTML en el lead. | — |
 

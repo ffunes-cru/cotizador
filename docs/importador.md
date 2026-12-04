@@ -154,7 +154,8 @@ Algunos accesorios se cotizan por unidad de un atributo (p. ej. un sensor **por 
 - `Calc_param` debe ser el **nombre exacto de una columna `ATR_`** del archivo, por ejemplo
   `ATR_Cantidad_de_Lineas`.
 - Todos los valores de esa columna deben contener un número. El número se guarda en el valor del
-  atributo (campo *Cantidad (Cotizador)*, editable en la ficha del atributo): `16 Líneas` → 16,
+  atributo (campo *Cantidad (Cotizador)*, editable en la ficha del atributo; al renombrar un valor, Odoo avisa
+  si el número del nombre ya no coincide): `16 Líneas` → 16,
   `52,5 cm` → 52,5.
 - El accesorio va a una subcategoría de *Accesorio* vinculada a ese atributo (campo *Atributo de
   Cantidad* de la categoría). Ese vínculo es lo único que usa el cálculo.

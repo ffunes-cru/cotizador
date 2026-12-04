@@ -1,4 +1,8 @@
+from unittest.mock import patch
+
 from odoo.tests import HttpCase, tagged
+
+from odoo.addons.cotizador.models import sale_order_inherit
 
 from .common import MATRIX_CSV, find_config, import_matrix
 
@@ -18,6 +22,16 @@ class TestTours(HttpCase):
         self.start_tour(f'/odoo/sales/{order.id}', 'cotizador_configurator_tour', login='admin')
         self.assertEqual(order.order_line.filtered('display_type').mapped('cotizador_section'), ['maquina', 'equipamiento'])
         self.assertEqual(sorted(order.order_line.product_id.mapped('name')), ['Kit Grueso', 'Monitor', 'Pionera'])
+
+    def test_bcra_alerta_tour(self):
+        Partner = self.env['res.partner']
+        order = self.env['sale.order'].create({'partner_id': Partner.create({'name': 'Cliente Tour'}).id})
+        Partner.create({'name': 'Deudor Tour', 'vat': '20123456789'})
+        respuesta = {'success': True, 'tiene_deuda': True,
+                     'mensaje_resumen': "El cliente registra una deuda total de $ 10.000,00 (2 - Con Seguimiento Especial)."}
+        with patch.object(sale_order_inherit, 'consultar_bcra_completo', return_value=respuesta) as consulta:
+            self.start_tour(f'/odoo/sales/{order.id}', 'cotizador_bcra_alerta_tour', login='admin')
+        consulta.assert_called_once_with('20123456789')  # no se consulta al abrir, solo al cambiar el cliente
 
     def test_website_quote_tour(self):
         self.template.write({'sale_ok': True, 'is_published': True})

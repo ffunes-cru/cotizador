@@ -130,7 +130,8 @@ Oficial: [sudo](https://www.odoo.com/documentation/19.0/developer/reference/back
 - `@api.depends(...)`: calcula un campo (los totales de la cotización, `is_maquina`).
 - `@api.constrains(...)`: validación al guardar; si falla se cancela todo (reglas coherentes, accesorio del
   mismo modelo, combinación única).
-- `@api.onchange(...)`: ayuda del formulario mientras se edita (alerta BCRA). **No** corre por RPC ni desde la
+- `@api.onchange(...)`: ayuda del formulario mientras se edita (aviso al renombrar un valor de atributo con
+  cantidad). **No** corre por RPC ni desde la
   web: nunca se usa para reglas.
 - `@api.model_create_multi`: `create` que recibe una lista de valores.
 - `@ormcache(...)`: guarda el resultado en memoria; se invalida con `registry.clear_cache()`. Lo usa el índice

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Aviso del BCRA arriba de la cotización (ver bcra_alerta.js) -->
+    <t t-name="cotizador.BcraAlerta">
+        <div t-if="state.mensaje" class="o_cotizador_bcra_alerta alert alert-warning mb-0" role="alert">
+            <i class="fa fa-university me-2" title="BCRA"/>
+            <t t-esc="state.mensaje"/>
+        </div>
+    </t>
+</templates>
