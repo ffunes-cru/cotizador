@@ -15,9 +15,12 @@ Hay dos caminos:
 solo razón social, CUIT, correo, teléfono, localidad y provincia. Si el concesionario ya tiene un cliente con ese
 CUIT, Odoo avisa cuál es: hay que buscarlo y usar ese.
 
-Quien lleva la cotización es el **Vendedor** (pestaña *Otra información*). Con él, Odoo completa solo el equipo de
+Quien lleva la cotización es el **Vendedor** (debajo del cliente, con el *Equipo de ventas*). Con él, Odoo completa solo el equipo de
 ventas y, junto al cliente, el **Concesionario**: el líder de ese equipo. Quién ve y quién edita cada cotización
 depende de esos campos ([Niveles de usuario](index.md#niveles-de-usuario)).
+
+La pestaña *Otra información* (posición fiscal, fecha de entrega, referencia del cliente…) la ven solo los
+administradores de Ventas.
 
 ## 2. Configurar el equipo
 

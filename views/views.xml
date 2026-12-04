@@ -80,6 +80,15 @@
                 <field name="equipo_cotizado_id" options="{'no_create': True}"/>
                 <!-- Concesionario: líder del equipo de ventas del vendedor (el vendedor queda en su lugar estándar) -->
                 <field name="lider_equipo_id" widget="many2one_avatar_user"/>
+                <!-- Vendedor y equipo: con ellos se asigna la cotización. Estaban en "Otra información" (issue #26) -->
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" options="{'no_create': True}"/>
+            </xpath>
+
+            <!-- "Otra información" solo para los administradores de Ventas (issue #26): lo que se usa a diario
+                 (vendedor y equipo) está en la cabecera -->
+            <xpath expr="//page[@name='other_information']" position="attributes">
+                <attribute name="groups">sales_team.group_sale_manager</attribute>
             </xpath>
 
             <!-- Ocultar columna estándar de porcentaje de descuento en líneas para evitar conflictos con los descuentos en cascada -->

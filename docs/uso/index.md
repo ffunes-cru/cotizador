@@ -45,7 +45,7 @@ edita cada uno en cotizaciones y oportunidades del CRM:
 | **Líder de concesionario** | Todo lo de su concesionario | Todo lo de su concesionario, incluido lo de sus vendedores |
 | **Vendedor** | Solo lo suyo | Solo lo suyo |
 
-Para asignar una cotización, el supervisor elige el **Vendedor** (pestaña *Otra información*): el líder o un
+Para asignar una cotización, el supervisor elige el **Vendedor** (debajo del cliente): el líder o un
 vendedor del concesionario. El equipo y el **Concesionario** (el líder del equipo, junto al cliente) se completan
 solos. Las listas de cotizaciones se pueden filtrar y agrupar por *Concesionario*. Los contactos (clientes) no se restringen: los ve cualquier usuario de Ventas.
 
