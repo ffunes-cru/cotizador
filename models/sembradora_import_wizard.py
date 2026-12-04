@@ -97,6 +97,39 @@ def price_currency_codes(price_str):
     return set(re.findall(r'\b[A-Z]{3}\b', price_str or ''))
 
 
+def header_error(header):
+    """Problema de las columnas de un archivo que impide leerlo.
+
+    @param header Columnas del archivo.
+    @return Texto del error (columnas repetidas, desconocidas o faltantes), o None si están bien.
+    """
+    repeated = sorted({c for c in header if c and header.count(c) > 1})
+    if repeated:
+        return (f"columnas repetidas {', '.join(repeated)}. Cada columna va una sola vez "
+                f"(de dos iguales se leería solo la última).")
+    unknown = [c for c in header if c not in FIXED_COLUMNS and not c.startswith(ATTRIBUTE_PREFIX)]
+    if unknown:
+        return (f"columnas desconocidas {', '.join(unknown)}. Las columnas de atributos deben "
+                f"empezar con '{ATTRIBUTE_PREFIX}' (p.ej. {ATTRIBUTE_PREFIX}Cantidad_de_Lineas).")
+    missing = {'Modelo', 'Tipo_Item'} - set(header)
+    if missing:
+        return f"faltan las columnas {', '.join(sorted(missing))}."
+    return None
+
+
+def single_number(price_str):
+    """Los dígitos y separadores de una celda con un solo número no negativo.
+
+    @param price_str Celda de precio (o None).
+    @return P. ej. '248.866,00', o None si no hay número, hay más de uno ('2 x 1500' juntaría los
+            dígitos: 21500) o es negativo.
+    """
+    clean = re.sub(r'[^\d.,\-]', '', price_str or '')
+    if len(re.findall(r'\d[\d.,]*', price_str or '')) != 1 or '-' in clean:
+        return None
+    return clean
+
+
 def parse_price(price_str):
     """Convierte una celda de precio a número; acepta formato argentino e internacional.
 
@@ -110,11 +143,8 @@ def parse_price(price_str):
     @param price_str Celda de precio (o None).
     @return El precio, o None si está vacía, no es un número, trae más de un número o es negativo.
     """
-    clean = re.sub(r'[^\d.,\-]', '', price_str or '')
-    if not re.search(r'\d', clean):
-        return None
-    # Un solo número y no negativo: '2 x 1500' juntaría los dígitos (21500)
-    if len(re.findall(r'\d[\d.,]*', price_str)) > 1 or '-' in clean:
+    clean = single_number(price_str)
+    if clean is None:
         return None
     if ',' in clean and '.' in clean:
         # El último separador que aparece es el decimal
@@ -330,19 +360,9 @@ class SembradoraImportWizard(models.TransientModel):
         @param errors Lista de errores (se agregan los del encabezado).
         @return Columnas de atributo, o None si el archivo no se puede leer.
         """
-        repeated = sorted({c for c in header if c and header.count(c) > 1})
-        if repeated:
-            errors.append(f"{fname}: columnas repetidas {', '.join(repeated)}. Cada columna va una sola vez "
-                          f"(de dos iguales se leería solo la última).")
-            return None
-        unknown = [c for c in header if c not in FIXED_COLUMNS and not c.startswith(ATTRIBUTE_PREFIX)]
-        if unknown:
-            errors.append(f"{fname}: columnas desconocidas {', '.join(unknown)}. Las columnas de atributos deben "
-                          f"empezar con '{ATTRIBUTE_PREFIX}' (p.ej. {ATTRIBUTE_PREFIX}Cantidad_de_Lineas).")
-            return None
-        missing = {'Modelo', 'Tipo_Item'} - set(header)
-        if missing:
-            errors.append(f"{fname}: faltan las columnas {', '.join(sorted(missing))}.")
+        error = header_error(header)
+        if error:
+            errors.append(f"{fname}: {error}")
             return None
         attr_columns = [c for c in header if c.startswith(ATTRIBUTE_PREFIX)]
         for col in attr_columns:
@@ -774,14 +794,17 @@ class SembradoraImportWizard(models.TransientModel):
             if line[field] != csv_line[field]:
                 diffs.append(f"pasa a {label}" if csv_line[field] else f"deja de ser {label}")
         # Las reglas se identifican por (nombre, tipo): un grupo que cambia de tipo es otra regla
-        types = self._rule_type_labels()
         old_rules = sorted((rule.name, rule.rule_type) for rule in line.rule_ids)
         new_rules = sorted((name, rtype) for name, rtype in csv_line['rules'])
         if old_rules != new_rules:
-            old_text, new_text = (', '.join(f"{name} ({types[rtype]})" for name, rtype in rules) or '—'
-                                  for rules in (old_rules, new_rules))
-            diffs.append(f"reglas {old_text} → {new_text}")
+            diffs.append(f"reglas {self._rules_text(old_rules)} → {self._rules_text(new_rules)}")
         return diffs
+
+    def _rules_text(self, rules):
+        """@param rules Lista de (nombre, tipo) de reglas.
+        @return P. ej. "Cuchillas (Exclusión), Monitor (Inclusión)", o "—" si no hay."""
+        types = self._rule_type_labels()
+        return ', '.join(f"{name} ({types[rtype]})" for name, rtype in rules) or '—'
 
     def _plan_accessories(self, modelo, tmpl, data):
         """Accesorios de la máquina que se crean, se archivan (ya no están) o se reactivan.
@@ -796,27 +819,48 @@ class SembradoraImportWizard(models.TransientModel):
         names = sorted(nombre for m, nombre in data['accessories'] if m == modelo)
         found = {nombre: self._find(Product._name, self._xmlid_name('acc', modelo, nombre)) for nombre in names}
         keep = Product.union(*found.values())
-        cat_base = self.env.ref('cotizador.cat_accesorio_base')
-        changed = []
-        for nombre, product in found.items():
-            if not product:
-                continue
-            calc_param = data['accessories'][modelo, nombre]
-            categ = cat_base
-            if calc_param:
-                # La categoría de cantidad puede no existir todavía: se crea al importar
-                categ = self._find('product.category', self._xmlid_name('qty', data['attributes'][calc_param]['name']))
-            if product.categ_id != categ:
-                por = data['attributes'][calc_param]['name'] if calc_param else None
-                changed.append(f"{nombre}: pasa a cotizarse por {por}" if por else f"{nombre}: pasa a cotizarse de a 1")
-            if product.cotizador_currency_id != self.currency_id:
-                changed.append(f"{nombre}: moneda {product.cotizador_currency_id.name or '—'} → {self.currency_id.name}")
         return {
-            'accessories_changed': changed,
+            'accessories_changed': self._accessories_changes(modelo, found, data),
             'accessories_new': [nombre for nombre, product in found.items() if not product],
             'accessories_restored': [nombre for nombre, product in found.items() if product and not product.active],
             'accessories_archived': sorted(self._stale_accessories(tmpl, keep).mapped('name')),
         }
+
+    def _accessories_changes(self, modelo, found, data):
+        """Cambios de los accesorios de una máquina que ya existen (ver _accessory_changes()).
+
+        @param modelo Nombre de la máquina en el CSV.
+        @param found dict {nombre: product.product (vacío si es nuevo)}.
+        @param data Estructura de _parse().
+        @return Lista de textos para la vista previa.
+        """
+        changes = []
+        for nombre, product in found.items():
+            if product:
+                changes += self._accessory_changes(nombre, product, data['accessories'][modelo, nombre], data)
+        return changes
+
+    def _accessory_changes(self, nombre, product, calc_param, data):
+        """Cambios de un accesorio que ya existe: cómo se cuenta (cantidad por atributo) y su moneda.
+
+        @param nombre Nombre del accesorio en el CSV.
+        @param product Accesorio en Odoo.
+        @param calc_param Columna del atributo de cantidad en el CSV (vacío = de a 1).
+        @param data Estructura de _parse().
+        @return Lista de textos para la vista previa.
+        """
+        changes = []
+        atributo = data['attributes'][calc_param]['name'] if calc_param else None
+        categ = self.env.ref('cotizador.cat_accesorio_base')
+        if atributo:
+            # La categoría de cantidad puede no existir todavía: se crea al importar
+            categ = self._find('product.category', self._xmlid_name('qty', atributo))
+        if product.categ_id != categ:
+            changes.append(f"{nombre}: pasa a cotizarse por {atributo}" if atributo
+                           else f"{nombre}: pasa a cotizarse de a 1")
+        if product.cotizador_currency_id != self.currency_id:
+            changes.append(f"{nombre}: moneda {product.cotizador_currency_id.name or '—'} → {self.currency_id.name}")
+        return changes
 
     def _stale_accessories(self, tmpl, keep):
         """Accesorios activos de una máquina que no están en el CSV (también los creados a mano).
