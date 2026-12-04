@@ -155,6 +155,7 @@ class PlanPagoTemplateLine(models.Model):
         payplan = self.env.ref(f'cotizador.product_plan_{self.tipo}')
         groups = order._cotizador_tax_groups()
         sequence = max(order.order_line.mapped('sequence') or [0]) + 1
+        ajuste = order._cotizador_next_ajuste()
         vals_list = [{
             'order_id': order.id,
             'name': f'Información de Pago: {tipo_legible}',
@@ -173,6 +174,7 @@ class PlanPagoTemplateLine(models.Model):
                 'product_uom_qty': 1,
                 'is_plan_pago': True,
                 'cotizador_pct': self.descuento,
+                'cotizador_ajuste': ajuste,
                 'tax_ids': [fields.Command.set(taxes.ids)],
                 'price_unit': 0.0,
                 'sequence': sequence,

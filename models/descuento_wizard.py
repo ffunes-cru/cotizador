@@ -144,6 +144,7 @@ class CotizadorDescuentoWizard(models.TransientModel):
         name = (self.nombre or ('Recargo' if recargo else 'Descuento')).strip()
         pct = self.porcentaje if self.tipo_calculo == 'porcentaje' else 0.0
         remaining = monto
+        ajuste = order._cotizador_next_ajuste()
         items = list(groups.items())
         for index, (taxes, net) in enumerate(items):
             # Monto fijo: reparto proporcional al neto de cada grupo; el último toma el resto
@@ -163,6 +164,8 @@ class CotizadorDescuentoWizard(models.TransientModel):
                 'is_descuento': not recargo,
                 'is_recargo': recargo,
                 'cotizador_pct': pct,
+                'cotizador_ajuste': ajuste,
+                'cotizador_ajuste_nombre': name,
                 'sequence': sequence,
             })
         self.env['sale.order.line'].create(vals_list)

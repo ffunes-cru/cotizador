@@ -60,6 +60,23 @@ class TestCascade(CotizadorCase):
         machine.price_unit = 2000.0  # neto 2150
         self.assertAlmostEqual(order.amount_descuentos, -(215 + 96.75 + 10))
 
+    def test_percentage_discount_covers_tax_groups_added_later(self):
+        """Un producto con otra alícuota agregado después del descuento también lleva su descuento."""
+        order = self._discount(self._quote(), tipo_calculo='porcentaje', porcentaje=10)
+        iva_21 = self.env['account.tax'].create({'name': 'IVA 21', 'amount': 21, 'type_tax_use': 'sale'})
+        repuesto = self.env['product.product'].create({'name': 'Repuesto', 'list_price': 100, 'taxes_id': False})
+        self.env['sale.order.line'].create({
+            'order_id': order.id, 'product_id': repuesto.id, 'price_unit': 100,
+            'tax_ids': [Command.set(iva_21.ids)]})
+        self.assertAlmostEqual(order.amount_subtotal_productos, 1250.0)
+        self.assertAlmostEqual(order.amount_descuentos, -125.0)
+        descuentos = order.order_line.filtered('is_descuento')
+        self.assertEqual({line.tax_ids: line.price_unit for line in descuentos}, {self.tax: -115.0, iva_21: -10.0})
+        # Si el producto se va, su línea de descuento también
+        order.order_line.filtered(lambda l: l.product_id == repuesto).unlink()
+        self.assertAlmostEqual(order.amount_descuentos, -115.0)
+        self.assertEqual(order.order_line.filtered('is_descuento').tax_ids, self.tax)
+
     def test_payment_plan_follows_the_lines_and_simulation_matches(self):
         """El plan se aplica sobre el neto con descuentos, se recalcula y la simulación coincide."""
         template = self.env['cotizador.plan.pago.template'].create({
