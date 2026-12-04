@@ -86,7 +86,8 @@ sus cuentas bancarias y las cotizaciones sin vendedor, como las de la tienda web
 
 **Menú de apps** (`models/ir_ui_menu.py`): a un externo no se le cargan Empleados, Ausencias, Sitio web, Tableros
 ni Aplicaciones; al personal de Crucianelli, Ausencias solo si la gestiona (*Ausencias / Encargado* o más). Es solo
-orden en pantalla: la protección son las reglas.
+orden en pantalla: la protección son las reglas. Se ocultan en los dos lugares donde Odoo arma el menú: el cliente web
+y las páginas del sitio (portal y tienda), que a un usuario interno le muestran el acceso a sus apps.
 
 Lo que queda visible: los nombres y correos de trabajo de los usuarios internos, incluidos los de otros
 concesionarios, y el directorio de empleados (`hr.employee.public`: nombre, puesto, departamento, jefe, celular de
