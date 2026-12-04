@@ -8,7 +8,7 @@
               inherit_id="website_sale.variants">
         <!-- Ocultar lista desordenada nativa de variantes si es máquina -->
         <xpath expr="//ul[contains(@t-attf-class, 'o_wsale_product_page_variants')][1]" position="attributes">
-            <attribute name="t-att-style">'display: none !important;' if product.is_maquina else None</attribute>
+            <attribute name="t-attf-class" add="#{'d-none' if product.is_maquina else ''}" separator=" "/>
         </xpath>
 
         <!-- Insertar el Asistente Secuencial de Pasos para Máquinas -->

@@ -16,7 +16,7 @@
                         <i class="fa fa-check-circle me-1"/> ¡Solicitud de Cotización Recibida!
                     </h5>
                     <p class="mb-0">
-                        Hemos registrado su pedido de cotización para el modelo <strong><span t-field="sale_order.equipo_cotizado_id.name"/></strong>.
+                        Hemos registrado su pedido de cotización<t t-if="sale_order.equipo_cotizado_id"> para el modelo <strong><span t-field="sale_order.equipo_cotizado_id.name"/></strong></t>.
                         Un asesor comercial de Crucianelli se comunicará con usted a la brevedad con la propuesta técnica y comercial definitiva.
                     </p>
                     <div class="mt-3 d-flex gap-2 flex-wrap">

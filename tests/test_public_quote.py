@@ -96,6 +96,9 @@ class TestPublicQuote(HttpCase):
         order = self.env['sale.order'].search([('partner_id', '=', portal.partner_id.id)])
         self.assertEqual(order.opportunity_id.cotizador_config_id, self.config)
         self.assertEqual(sorted(order.order_line.product_id.mapped('name')), ['Kit Fino', 'Monitor', 'Pionera'])
+        # Límite por usuario (2/hora en este test)
+        self._post()
+        self.assertIn('quote_error=rate_limit', self._post().headers['Location'])
 
     def test_quote_only_blocks_checkout(self):
         self.env['ir.config_parameter'].sudo().set_param('cotizador.ecommerce_mode', 'quote_only')
