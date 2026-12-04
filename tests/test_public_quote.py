@@ -82,6 +82,12 @@ class TestPublicQuote(HttpCase):
         self.assertTrue(response.headers['Location'].endswith('/shop'))
         self.assertEqual(self.env['crm.lead'].search_count([]), leads_before)
 
+    def test_malformed_fields_do_not_crash(self):
+        """Un carácter nulo o un id que no es texto se limpian: nunca un error 500."""
+        response = self._post(notes='Con\x00nulo', email='nulo@example.com')
+        self.assertTrue(response.headers['Location'].endswith('/cotizador/solicitud_recibida'))
+        self.assertIn('Connulo', self.env['crm.lead'].search([('email_from', '=', 'nulo@example.com')]).description)
+
     def test_logged_in_customer_gets_quotation(self):
         portal = new_test_user(self.env, 'cliente_portal', groups='base.group_portal')
         self.authenticate('cliente_portal', 'cliente_portal')

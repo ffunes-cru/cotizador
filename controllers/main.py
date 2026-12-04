@@ -52,8 +52,20 @@ def _to_int(value):
     """
     try:
         return int(value or 0)
-    except ValueError:
+    except (TypeError, ValueError):  # TypeError: un archivo en lugar de un texto (POST multipart armado a mano)
         return 0
+
+
+def _to_text(value, max_length):
+    """Texto de un campo del formulario, sin espacios en los extremos y con largo máximo.
+
+    @param value Valor recibido (un archivo o None cuentan como vacío).
+    @param max_length Largo máximo.
+    @return Texto, sin caracteres nulos (PostgreSQL los rechaza).
+    """
+    if not isinstance(value, str):
+        return ''
+    return value.replace('\x00', '').strip()[:max_length]
 
 
 def _text_to_html(text):
@@ -186,12 +198,12 @@ class CotizadorWebsiteController(http.Controller):
             _logger.warning("[Cotizador Security] Envío de bot detectado (honeypot).")
             return request.redirect('/shop')
 
-        contact_name = (post.get('contact_name') or '').strip()[:100]
-        company_name = (post.get('company_name') or '').strip()[:100]
-        phone = (post.get('phone') or '').strip()[:40]
-        email = (post.get('email') or '').strip()[:100]
-        city = (post.get('city') or '').strip()[:100]
-        notes = (post.get('notes') or '').strip()[:1500]
+        contact_name = _to_text(post.get('contact_name'), 100)
+        company_name = _to_text(post.get('company_name'), 100)
+        phone = _to_text(post.get('phone'), 40)
+        email = _to_text(post.get('email'), 100)
+        city = _to_text(post.get('city'), 100)
+        notes = _to_text(post.get('notes'), 1500)
 
         template = request.env['product.template'].sudo().browse(_to_int(post.get('product_template_id'))).exists()
         if not template or not template.sale_ok or not template.is_published:

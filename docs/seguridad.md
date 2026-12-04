@@ -60,6 +60,9 @@ sus cuentas bancarias y las cotizaciones sin vendedor, como las de la tienda web
   solo: con los concesionarios de un externo que crea el cliente, y con el equipo de cada cotización u oportunidad
   en la que aparece (`models/res_partner.py`). Un externo no lo puede cambiar, y solo comparte clientes que ya ve:
   Odoo no verifica la lectura al escribir un many2one (por ejemplo, el cliente de una cotización por RPC).
+  Por eso la cotización controla, **antes de escribir**, que el usuario pueda leer el cliente y la
+  oportunidad que le pone (`sale.order._cotizador_check_enlaces()`): la sincronización con el CRM corre con
+  sudo y, sin el control previo, compartiría el cliente o tomaría una oportunidad ajena.
 - **Alta de clientes:** el formulario de contacto le muestra a un externo solo razón social, CUIT, correo, teléfono,
   localidad y provincia (`view_partner_form_cotizador_externo`; minimización de datos). Es solo la vista: el servidor
   no rechaza otros campos, porque flujos estándar como convertir una oportunidad copian la dirección al cliente.

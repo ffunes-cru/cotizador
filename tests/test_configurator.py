@@ -89,6 +89,18 @@ class TestConfigurator(CotizadorCase):
         tmpl = self.config.modelo_id
         self.assertAlmostEqual(self.pricelist._get_product_price(tmpl, 1.0, currency=self.usd), 900.0)
 
+    def test_pricelist_percentage_is_not_applied_twice(self):
+        """Con *Descuentos* en las líneas activo, el porcentaje de la lista no se aplica otra vez como descuento."""
+        self.env.user.group_ids += self.env.ref('sale.group_discount_per_so_line')
+        self.pricelist.item_ids = [Command.create({'compute_price': 'percentage', 'percent_price': 10})]
+        order = self._order()
+        self.service.confirm_configuration(order.id, self.config.id,
+                                           self.config._get_default_accessory_lines().ids)
+        machine = order.order_line.filtered(lambda l: l.product_id.is_maquina)
+        self.assertEqual((machine.price_unit, machine.discount, machine.price_subtotal), (900.0, 0.0, 900.0))
+        order._recompute_prices()
+        self.assertAlmostEqual(machine.price_subtotal, 900.0)
+
     def test_price_cache_invalidated_on_write(self):
         tmpl = self.config.modelo_id
         self.assertAlmostEqual(self.pricelist._get_product_price(tmpl, 1.0, currency=self.usd), 1000.0)

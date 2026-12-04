@@ -149,12 +149,13 @@ class PlanPagoTemplateLine(models.Model):
             tipo_movimiento = "Recargo" if self.descuento > 0 else "Descuento"
             descripcion_detallada += f"\n• {tipo_movimiento}: {abs(self.descuento)}%"
 
-        if order.order_line.filtered('is_plan_pago'):
+        if order.order_line.filtered(lambda l: l.is_plan_pago and not l.display_type):
             raise ValidationError("Ya existe un Plan de pago seleccionado. Elimine el existente antes de añadir uno nuevo.")
         
         payplan = self.env.ref(f'cotizador.product_plan_{self.tipo}')
         groups = order._cotizador_tax_groups()
         sequence = max(order.order_line.mapped('sequence') or [0]) + 1
+        ajuste = order._cotizador_next_ajuste()
         vals_list = [{
             'order_id': order.id,
             'name': f'Información de Pago: {tipo_legible}',
@@ -173,6 +174,7 @@ class PlanPagoTemplateLine(models.Model):
                 'product_uom_qty': 1,
                 'is_plan_pago': True,
                 'cotizador_pct': self.descuento,
+                'cotizador_ajuste': ajuste,
                 'tax_ids': [fields.Command.set(taxes.ids)],
                 'price_unit': 0.0,
                 'sequence': sequence,

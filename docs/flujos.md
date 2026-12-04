@@ -99,7 +99,9 @@ Ejemplo: 100.000 neto, descuento 6 % → 94.000 neto; IVA 10,5 % → 9.870; TOTA
   porcentaje de la opción, sobre el neto con descuentos. Uno por cotización.
 - **Siempre al día**: los descuentos y recargos en porcentaje y el plan guardan su porcentaje
   (`cotizador_pct`) y se **recalculan solos** cada vez que cambian las líneas o se usa *Actualizar
-  precios* (`_cotizador_update_adjustments`). Los de monto fijo no cambian.
+  precios* (`_cotizador_update_adjustments`). Los de monto fijo no cambian. Si después se agrega un
+  producto con otra alícuota, cada ajuste en porcentaje suma su línea para ese grupo de impuestos, y la
+  pierde si el grupo desaparece (las líneas de un mismo ajuste comparten `cotizador_ajuste`).
 - **Usado**: monto acordado, línea sin producto ni impuestos.
 - **Hoja de planes del PDF**: el total estimado de cada opción es el saldo que quedaría con ese plan
   (`_cotizador_simulate_plan`), con el mismo cálculo.

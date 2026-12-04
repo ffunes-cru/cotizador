@@ -299,7 +299,8 @@ class SembradoraImportWizard(models.TransientModel):
             config = None  # configuración de la última BASE; False si esa BASE tenía errores
             for line, row in rows:
                 where = f"{fname}, línea {line}" if isinstance(line, int) else f"{fname}, {line}"
-                cell = {k: (v or '').strip() for k, v in row.items() if k}
+                # Una fila con más campos que el encabezado trae el sobrante en una lista: se ignora
+                cell = {k: (v or '').strip() for k, v in row.items() if k and isinstance(v, str | None)}
                 tipo = strip_accents(cell.get('Tipo_Item', '')).upper()
                 if tipo not in ITEM_TYPES:
                     errors.append(f"{where}: Tipo_Item '{cell.get('Tipo_Item', '')}' inválido "
@@ -745,10 +746,14 @@ class SembradoraImportWizard(models.TransientModel):
         for field, label in (('is_standard', 'estándar'), ('is_trigger', 'habilitante')):
             if line[field] != csv_line[field]:
                 diffs.append(f"pasa a {label}" if csv_line[field] else f"deja de ser {label}")
-        old_rules = sorted(rule.name for rule in line.rule_ids)
-        new_rules = sorted(name for name, _rtype in csv_line['rules'])
+        # Las reglas se identifican por (nombre, tipo): un grupo que cambia de tipo es otra regla
+        types = self._rule_type_labels()
+        old_rules = sorted((rule.name, rule.rule_type) for rule in line.rule_ids)
+        new_rules = sorted((name, rtype) for name, rtype in csv_line['rules'])
         if old_rules != new_rules:
-            diffs.append(f"reglas {', '.join(old_rules) or '—'} → {', '.join(new_rules) or '—'}")
+            old_text, new_text = (', '.join(f"{name} ({types[rtype]})" for name, rtype in rules) or '—'
+                                  for rules in (old_rules, new_rules))
+            diffs.append(f"reglas {old_text} → {new_text}")
         return diffs
 
     def _plan_accessories(self, modelo, tmpl, data):
@@ -1158,7 +1163,8 @@ class SembradoraImportWizard(models.TransientModel):
         categories = {}
         for col in data['qty_columns']:
             attribute = next(v.attribute_id for (c, _name), v in values.items() if c == col)
-            categ = self._find_or_create('product.category', self._xmlid_name('qty', attribute.name), {
+            # El identificador sale del nombre del CSV: renombrar el atributo en Odoo no crea otra categoría
+            categ = self._find_or_create('product.category', self._xmlid_name('qty', data['attributes'][col]['name']), {
                 'name': attribute.name, 'parent_id': cat_base.id,
             })
             if categ.cotizador_qty_attribute_id != attribute:

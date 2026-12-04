@@ -112,6 +112,8 @@ class ResPartner(models.Model):
 
         Un usuario externo solo comparte contactos que ya puede leer: Odoo no verifica la lectura al escribir un
         many2one (p. ej. el cliente de una cotización por RPC), y sin este control podría quedarse con cualquiera.
+        La cotización lo controla además antes de escribir (sale.order._cotizador_check_enlaces()), porque su
+        sincronización con el CRM comparte el cliente con sudo.
 
         @param equipos crm.team a agregar.
         @throws AccessError Si un usuario externo comparte un contacto que no puede leer.

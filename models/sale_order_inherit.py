@@ -261,6 +261,11 @@ class SaleOrderInherit(models.Model):
             order.amount_usados = round_(usados)
             order.amount_saldo_cancelar = max(0.0, round_(total + usados))
 
+    def _cotizador_next_ajuste(self):
+        """@return Número para un ajuste nuevo de la cotización (`sale.order.line.cotizador_ajuste`)."""
+        self.ensure_one()
+        return max(self.order_line.mapped('cotizador_ajuste') or [0]) + 1
+
     def _cotizador_tax_groups(self, include_discounts=True):
         """Neto de la cotización agrupado por impuestos: la base de descuentos, recargos y planes.
 
@@ -287,12 +292,16 @@ class SaleOrderInherit(models.Model):
         nunca quedan importes viejos. Orden: descuentos y recargos en cascada (por secuencia), cada
         uno sobre el neto de su grupo de impuestos después de los anteriores; al final el plan de
         pago, sobre el neto con todos ellos. Los de monto fijo no cambian.
+        Antes, cada ajuste en porcentaje queda con una línea por grupo de impuestos actual
+        (_cotizador_sync_adjustment_groups()).
         Solo en cotizaciones (borrador o enviada).
         """
         for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
             bases = {}
             for line in order.order_line.filtered(lambda l: not l.display_type and l._is_cotizador_product_line()):
                 bases[line.tax_ids] = bases.get(line.tax_ids, 0.0) + line.price_subtotal
+            order._cotizador_sync_adjustment_groups(
+                [taxes for taxes, net in bases.items() if not order.currency_id.is_zero(net)])
             adjustments = order.order_line.filtered(
                 lambda l: not l.display_type and (l.is_descuento or l.is_recargo or l.is_plan_pago)
             ).sorted(lambda l: (l.is_plan_pago, l.sequence, l.id))
@@ -304,6 +313,35 @@ class SaleOrderInherit(models.Model):
                     if order.currency_id.compare_amounts(price, line.price_unit):
                         line.with_context(cotizador_skip_adjustments=True).price_unit = price
                 bases[line.tax_ids] = base + line.price_unit * line.product_uom_qty
+
+    def _cotizador_sync_adjustment_groups(self, tax_groups):
+        """Deja cada descuento, recargo o plan en porcentaje con una línea por grupo de impuestos actual.
+
+        Las líneas de un ajuste se crean para los grupos de impuestos que la cotización tiene en ese momento.
+        Si después se agrega un producto con otra alícuota, sin su línea ese neto quedaría sin el porcentaje;
+        si un grupo desaparece, su línea quedaría en 0. Las líneas de un mismo ajuste comparten
+        `cotizador_ajuste`; las que no lo tienen (0) no se tocan. Un ajuste conserva siempre una línea.
+
+        @param tax_groups Lista de account.tax (recordsets) de los grupos con neto de productos.
+        """
+        self.ensure_one()
+        Line = self.env['sale.order.line'].with_context(cotizador_skip_adjustments=True, cotizador_skip_config_check=True)
+        pct_lines = self.order_line.filtered(lambda l: not l.display_type and l.cotizador_ajuste and l.cotizador_pct)
+        for lines in pct_lines.grouped('cotizador_ajuste').values():
+            stale = lines.filtered(lambda l: l.tax_ids not in tax_groups)
+            missing = [taxes for taxes in tax_groups if taxes not in lines.mapped('tax_ids')]
+            if not missing and (not stale or stale == lines):
+                continue
+            model = lines.sorted('id')[0]
+            base_name = model.cotizador_ajuste_nombre or model.name
+            for taxes in missing:
+                suffix = f" ({', '.join(taxes.mapped('name'))})" if taxes else ''
+                model.with_env(Line.env).copy({
+                    'order_id': self.id, 'tax_ids': [Command.set(taxes.ids)], 'price_unit': 0.0,
+                    'name': base_name + suffix if not model.is_plan_pago else model.name,
+                })
+            if missing or stale != lines:
+                stale.with_env(Line.env).unlink()
 
     def _recompute_prices(self):
         """*Actualizar precios*: además recalcula descuentos en porcentaje y plan de pago.
@@ -508,8 +546,10 @@ class SaleOrderInherit(models.Model):
         @param vals_list Lista de diccionarios de valores.
         @return Las cotizaciones creadas.
         @throws ValidationError Si las líneas tienen una configuración inválida (issue #19).
+        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
         """
         for vals in vals_list:
+            self._cotizador_check_enlaces(vals)
             if not vals.get('portal_confirmation_mode'):
                 vals['portal_confirmation_mode'] = self.env['ir.config_parameter'].sudo().get_param(
                     'cotizador.portal_confirmation_mode', default='salesman_enables'
@@ -539,7 +579,9 @@ class SaleOrderInherit(models.Model):
         @param vals Valores a escribir.
         @return True.
         @throws ValidationError Si las líneas quedan con una configuración inválida (issue #19).
+        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
         """
+        self._cotizador_check_enlaces(vals)
         res = super(SaleOrderInherit, self.with_context(cotizador_skip_config_check=True)).write(vals)
         if 'order_line' in vals:
             self._cotizador_check_configuraciones()
@@ -548,6 +590,23 @@ class SaleOrderInherit(models.Model):
         if any(f in vals for f in ('partner_id', 'user_id', 'team_id')):
             self._cotizador_compartir_cliente()
         return res
+
+    def _cotizador_check_enlaces(self, vals):
+        """El usuario tiene que poder leer el cliente y la oportunidad que pone en la cotización.
+
+        Odoo no verifica la lectura al escribir un many2one, y la sincronización con el CRM corre con sudo
+        (_sync_with_crm()): sin este control, un concesionario externo podría poner por RPC un cliente ajeno
+        (que pasaría a ser visible para su concesionario) o la oportunidad de otro concesionario (que quedaría
+        a su nombre). Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
+
+        @param vals Valores de create() o write().
+        @throws AccessError Si no puede leer el cliente o la oportunidad.
+        """
+        if self.env.su:
+            return
+        for field in ('partner_id', 'opportunity_id'):
+            if vals.get(field):
+                self.env[self._fields[field].comodel_name].browse(vals[field]).check_access('read')
 
     def _cotizador_compartir_cliente(self):
         """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
@@ -668,7 +727,7 @@ class SaleOrderInherit(models.Model):
         )
         if plan_pago_required == 'True':
             for order in self:
-                tiene_plan_pago = order.order_line.filtered(lambda l: l.is_plan_pago)
+                tiene_plan_pago = order.order_line.filtered(lambda l: l.is_plan_pago and not l.display_type)
                 if not tiene_plan_pago:
                     raise UserError(
                         _("No se puede confirmar la orden '%s' porque no tiene un Plan de Pago seleccionado.\n"
@@ -817,6 +876,9 @@ class SaleOrderInherit(models.Model):
 
         Impuestos: el *Impuesto de Maquinaria* de la compañía o, si no hay, los del producto.
 
+        El precio de cada línea ya tiene aplicada la lista de precios, así que el descuento de la línea va en 0:
+        con *Descuentos* activado en Ventas, Odoo volvería a aplicar el porcentaje de la lista como descuento.
+
         @param config sembradora.config.rel elegida.
         @param acc_lines sembradora.config.accessory.line elegidas (opcional).
         @return sale.order.line creadas.
@@ -849,6 +911,7 @@ class SaleOrderInherit(models.Model):
                 'price_unit': self._cotizador_machine_price(config),
                 'cotizador_matrix_price': config.price,
                 'cotizador_matrix_priced': True,
+                'discount': 0.0,  # price_unit ya trae la lista de precios aplicada
                 **tax_vals,
             },
         ]
@@ -868,6 +931,7 @@ class SaleOrderInherit(models.Model):
                 'price_unit': self._cotizador_accessory_price(item),
                 'cotizador_matrix_price': item['price_unit'],
                 'cotizador_matrix_priced': True,
+                'discount': 0.0,
                 **tax_vals,
             } for item in items]
 
@@ -1021,6 +1085,18 @@ class SaleOrderLineInherit(models.Model):
         copy=True,
         help='Descuento comercial: porcentaje sobre el neto (0 = monto fijo). Plan de pago: recargo (+) o '
              'descuento (−) sobre el neto con descuentos. El importe se recalcula al cambiar las líneas.',
+    )
+
+    cotizador_ajuste = fields.Integer(
+        string='Ajuste (Cotizador)',
+        copy=True,
+        help='Número del descuento, recargo o plan de pago dentro de la cotización: sus líneas (una por grupo '
+             'de impuestos) lo comparten, así se agrega o quita una línea cuando cambian las alícuotas.',
+    )
+    cotizador_ajuste_nombre = fields.Char(
+        string='Descripción del Ajuste',
+        copy=True,
+        help='Descripción del descuento o recargo sin el nombre del impuesto, para sus líneas nuevas.',
     )
 
     def _is_cotizador_product_line(self):
