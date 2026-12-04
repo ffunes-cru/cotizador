@@ -415,7 +415,7 @@ Métodos públicos (invocables por RPC) y quién los llama: botones de vistas, J
 
 | Modelo | Método | Qué hace | Llamado desde |
 |---|---|---|---|
-| `cotizador.configurator.service` | `confirm_configuration` | Agrega a la cotización la máquina configurada y los accesorios elegidos. | JS `static/src/components/configurador/configurador.js` |
+| `cotizador.configurator.service` | `confirm_configuration` | Agrega a la cotización la máquina configurada y los accesorios elegidos, o reemplaza una que ya tiene. | JS `static/src/components/configurador/configurador.js` |
 | `cotizador.configurator.service` | `get_config_accessories` | Accesorios de una configuración, con cantidad y precio como quedarán en la orden. | JS `static/src/components/configurador/configurador.js` |
 | `cotizador.configurator.service` | `get_initial_data` | Datos iniciales: la cotización y el catálogo de máquinas. | JS `static/src/components/configurador/configurador.js` |
 | `cotizador.configurator.service` | `get_model_matrix` | Matriz completa de una máquina, para filtrarla en el navegador sin más llamadas. | JS `static/src/components/configurador/configurador.js` |

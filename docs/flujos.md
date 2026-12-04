@@ -22,6 +22,7 @@ stateDiagram-v2
 | Solicitud web (logueado) | Lo mismo; el límite por hora es por usuario (el personal interno no tiene). | Oportunidad a su nombre y cotización *Enviada* con la máquina y su equipamiento estándar, en la *Lista de Precios de Cotizaciones*. |
 | Crear Cotización (CRM) | El lead tiene configuración y cliente (convertirlo antes). | Cotización con la máquina y su equipamiento estándar; queda vinculada a la oportunidad. |
 | Configurar | Una selección que respete las reglas (ver abajo). | Secciones Máquina / Equipamiento / Accesorios con precios de matriz. Si la cotización no tenía productos, pasa a la *Lista de Precios de Cotizaciones*. |
+| Configurar, con una máquina ya cargada (issue #32) | Lo mismo, y la cotización en borrador o enviada. | La máquina se **reemplaza en su lugar** (`_cotizador_replace_configuration()`): se borra su bloque (máquina, sus secciones y accesorios) y se agrega la configuración nueva con precios de hoy. Si la selección es inválida no se borra nada. |
 | Guardar cambios de la cotización | — | Si tiene máquina y no tiene oportunidad, se crea una. La oportunidad toma cliente, vendedor e ingreso esperado (convertido a la moneda de la compañía). |
 | Imprimir | — | Reporte con hoja de planes de pago (todos, los elegidos o ninguno). Un borrador pasa a *Enviada*. |
 | Confirmar | Plan de pago, si *Plan de Pago Obligatorio* está activo. | Pedido de venta. La oportunidad pasa a la primera etapa ganada. |

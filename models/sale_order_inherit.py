@@ -330,17 +330,25 @@ class SaleOrderInherit(models.Model):
                 bases[line.tax_ids] = bases.get(line.tax_ids, 0.0) + line.price_subtotal
             order._cotizador_sync_adjustment_groups(
                 [taxes for taxes, net in bases.items() if not order.currency_id.is_zero(net)])
-            adjustments = order.order_line.filtered(
-                lambda l: not l.display_type and (l.is_descuento or l.is_recargo or l.is_plan_pago)
-            ).sorted(lambda l: (l.is_plan_pago, l.id))  # orden de carga, no el de pantalla
-            for line in adjustments:
-                base = bases.get(line.tax_ids, 0.0)
-                if line.cotizador_pct:
-                    sign = -1 if line.is_descuento else 1
-                    price = order.currency_id.round(base * sign * line.cotizador_pct / 100)
-                    if order.currency_id.compare_amounts(price, line.price_unit):
-                        line.with_context(cotizador_skip_adjustments=True).price_unit = price
-                bases[line.tax_ids] = base + line.price_unit * line.product_uom_qty
+            order._cotizador_reprice_adjustments(bases)
+
+    def _cotizador_reprice_adjustments(self, bases):
+        """Pone el importe de cada descuento, recargo y plan en porcentaje, en cascada por orden de carga.
+
+        @param bases dict {account.tax (recordset del grupo): neto de productos}; se va actualizando con cada ajuste.
+        """
+        self.ensure_one()
+        adjustments = self.order_line.filtered(
+            lambda l: not l.display_type and (l.is_descuento or l.is_recargo or l.is_plan_pago)
+        ).sorted(lambda l: (l.is_plan_pago, l.id))  # orden de carga, no el de pantalla
+        for line in adjustments:
+            base = bases.get(line.tax_ids, 0.0)
+            if line.cotizador_pct:
+                sign = -1 if line.is_descuento else 1
+                price = self.currency_id.round(base * sign * line.cotizador_pct / 100)
+                if self.currency_id.compare_amounts(price, line.price_unit):
+                    line.with_context(cotizador_skip_adjustments=True).price_unit = price
+            bases[line.tax_ids] = base + line.price_unit * line.product_uom_qty
 
     def _cotizador_sync_adjustment_groups(self, tax_groups):
         """Deja cada descuento, recargo o plan en porcentaje con una línea por grupo de impuestos actual.
@@ -353,23 +361,29 @@ class SaleOrderInherit(models.Model):
         @param tax_groups Lista de account.tax (recordsets) de los grupos con neto de productos.
         """
         self.ensure_one()
-        Line = self.env['sale.order.line'].with_context(cotizador_skip_adjustments=True, cotizador_skip_config_check=True)
         pct_lines = self.order_line.filtered(lambda l: not l.display_type and l.cotizador_ajuste and l.cotizador_pct)
         for lines in pct_lines.grouped('cotizador_ajuste').values():
-            stale = lines.filtered(lambda l: l.tax_ids not in tax_groups)
-            missing = [taxes for taxes in tax_groups if taxes not in lines.mapped('tax_ids')]
-            if not missing and (not stale or stale == lines):
-                continue
-            model = lines.sorted('id')[0]
-            base_name = model.cotizador_ajuste_nombre or model.name
-            for taxes in missing:
-                suffix = f" ({', '.join(taxes.mapped('name'))})" if taxes else ''
-                model.with_env(Line.env).copy({
-                    'order_id': self.id, 'tax_ids': [Command.set(taxes.ids)], 'price_unit': 0.0,
-                    'name': base_name + suffix if not model.is_plan_pago else model.name,
-                })
-            if missing or stale != lines:
-                stale.with_env(Line.env).unlink()
+            self._cotizador_sync_adjustment(lines, tax_groups)
+
+    def _cotizador_sync_adjustment(self, lines, tax_groups):
+        """Agrega a un ajuste las líneas de los grupos de impuestos que le faltan y quita las que sobran.
+
+        @param lines Líneas de un mismo ajuste (comparten `cotizador_ajuste`).
+        @param tax_groups Lista de account.tax (recordsets) de los grupos con neto de productos.
+        """
+        quiet = self.env(context=dict(self.env.context, cotizador_skip_adjustments=True, cotizador_skip_config_check=True))
+        stale = lines.filtered(lambda l: l.tax_ids not in tax_groups)
+        missing = [taxes for taxes in tax_groups if taxes not in lines.mapped('tax_ids')]
+        model = lines.sorted('id')[0]
+        base_name = model.cotizador_ajuste_nombre or model.name
+        for taxes in missing:
+            suffix = f" ({', '.join(taxes.mapped('name'))})" if taxes else ''
+            model.with_env(quiet).copy({
+                'order_id': self.id, 'tax_ids': [Command.set(taxes.ids)], 'price_unit': 0.0,
+                'name': model.name if model.is_plan_pago else base_name + suffix,
+            })
+        if missing or stale != lines:  # el ajuste conserva siempre una línea
+            stale.with_env(quiet).unlink()
 
     def _recompute_prices(self):
         """*Actualizar precios*: además recalcula descuentos en porcentaje y plan de pago.
@@ -587,15 +601,7 @@ class SaleOrderInherit(models.Model):
         """
         for vals in vals_list:
             self._cotizador_check_enlaces(vals)
-            if not vals.get('portal_confirmation_mode'):
-                vals['portal_confirmation_mode'] = self.env['ir.config_parameter'].sudo().get_param(
-                    'cotizador.portal_confirmation_mode', default='salesman_enables'
-                )
-            if vals.get('equipo_cotizado_id') and not vals.get('pricelist_id'):
-                equipo = self.env['product.template'].browse(vals['equipo_cotizado_id'])
-                company = self.env['res.company'].browse(vals.get('company_id')) or self.env.company
-                if equipo.is_maquina and company.cotizador_pricelist_id:
-                    vals['pricelist_id'] = company.cotizador_pricelist_id.id
+            self._cotizador_default_vals(vals)
         con_lineas = any(vals.get('order_line') for vals in vals_list)
         orders = super(SaleOrderInherit, self.with_context(cotizador_skip_config_check=True)).create(vals_list)
         orders = orders.with_env(self.env)
@@ -627,6 +633,21 @@ class SaleOrderInherit(models.Model):
         if any(f in vals for f in ('partner_id', 'user_id', 'team_id')):
             self._cotizador_compartir_cliente()
         return res
+
+    def _cotizador_default_vals(self, vals):
+        """Completa los valores de una cotización nueva: modo de aceptación y lista de precios de máquinas.
+
+        @param vals Valores de create() (se modifican).
+        """
+        if not vals.get('portal_confirmation_mode'):
+            vals['portal_confirmation_mode'] = self.env['ir.config_parameter'].sudo().get_param(
+                'cotizador.portal_confirmation_mode', default='salesman_enables'
+            )
+        if vals.get('equipo_cotizado_id') and not vals.get('pricelist_id'):
+            equipo = self.env['product.template'].browse(vals['equipo_cotizado_id'])
+            company = self.env['res.company'].browse(vals.get('company_id')) or self.env.company
+            if equipo.is_maquina and company.cotizador_pricelist_id:
+                vals['pricelist_id'] = company.cotizador_pricelist_id.id
 
     def _cotizador_check_enlaces(self, vals):
         """El usuario tiene que poder leer el cliente y la oportunidad que pone en la cotización.
@@ -977,6 +998,115 @@ class SaleOrderInherit(models.Model):
             self.opportunity_id._sync_expected_revenue_from_orders()
         return lines
 
+    # --- Edición de una máquina ya configurada (issue #32) ---
+
+    def _cotizador_machine_blocks(self):
+        """Máquinas de la cotización con lo que les pertenece, en el orden de pantalla.
+
+        Un bloque es la línea de la máquina, las secciones del cotizador que la rodean (*Máquina*,
+        *Equipamiento*, *Accesorios*) y los accesorios que tiene debajo, hasta la próxima máquina u otra sección.
+
+        @return Lista de dicts `{'machine': línea, 'accessories': líneas, 'sections': líneas}`.
+        """
+        self.ensure_one()
+        Line = self.env['sale.order.line']
+        blocks, current, opening = [], None, Line
+        for line in self.order_line.sorted(lambda l: (l.sequence, l.id)):
+            role = line._cotizador_block_role()
+            if role == 'machine':
+                current = {'machine': line, 'accessories': Line, 'sections': opening}
+                opening = Line
+                blocks.append(current)
+            elif role == 'opening':
+                current, opening = None, line
+            elif role == 'closing':
+                current, opening = None, Line
+            elif role == 'section' and current:
+                current['sections'] |= line
+            elif role == 'accessory' and current:
+                current['accessories'] |= line
+        return blocks
+
+    def _cotizador_machines_data(self):
+        """Máquinas de la cotización para el configurador, con la selección que se puede reconstruir.
+
+        La línea guarda la variante, no la configuración: se busca la configuración de esa combinación y la
+        línea de accesorio de cada producto. Si la matriz cambió desde que se cotizó, `config_id` queda en False
+        (la combinación ya no existe) o `missing` trae los accesorios que ya no son de esa configuración.
+
+        @return Lista de dicts `{line_id, name, model_id, config_id, value_ids, selected_line_ids, missing}`.
+        """
+        self.ensure_one()
+        machines = []
+        for block in self._cotizador_machine_blocks():
+            variant = block['machine'].product_id
+            value_ids = variant.product_template_attribute_value_ids.product_attribute_value_id.ids
+            config = variant.product_tmpl_id._cotizador_find_config(value_ids)
+            line_of = {line.product_id: line for line in config.accessory_line_ids}
+            products = block['accessories'].product_id
+            machines.append({
+                'line_id': block['machine'].id,
+                'name': variant.display_name,
+                'model_id': variant.product_tmpl_id.id,
+                'config_id': config.id or False,
+                'value_ids': value_ids,
+                'selected_line_ids': [line_of[product].id for product in products if product in line_of],
+                'missing': [product.display_name for product in products if product not in line_of],
+            })
+        return machines
+
+    def _cotizador_replace_configuration(self, machine_line, config, acc_lines=None):
+        """Reemplaza una máquina de la cotización por otra configuración, en el mismo lugar.
+
+        Borra el bloque de la máquina (ver _cotizador_machine_blocks()) y agrega la configuración nueva con
+        _cotizador_add_configuration(): precios de la matriz y la lista de hoy, también para lo que no cambió.
+        El resto de la cotización queda igual; los descuentos, recargos y plan en porcentaje se recalculan.
+
+        @param machine_line sale.order.line de la máquina a reemplazar.
+        @param config sembradora.config.rel nueva (puede ser de otro modelo).
+        @param acc_lines sembradora.config.accessory.line elegidas (opcional).
+        @return sale.order.line creadas.
+        @throws UserError Si la cotización no está en borrador o enviada, la máquina ya no está en ella o la
+                selección viola las reglas (en ese caso no se borra nada).
+        """
+        self.ensure_one()
+        if self.state not in ('draft', 'sent'):
+            raise UserError(_("Solo se puede editar la configuración de una cotización en borrador o enviada."))
+        block = next((b for b in self._cotizador_machine_blocks() if b['machine'] == machine_line), None)
+        if not block:
+            raise UserError(_("La máquina que se quiere editar ya no está en la cotización."))
+        acc_lines = acc_lines or self.env['sembradora.config.accessory.line']
+        config._check_accessory_selection(acc_lines)  # antes de borrar nada
+
+        anterior = machine_line.product_id
+        new = self._cotizador_swap_block(block['machine'] | block['accessories'] | block['sections'], config, acc_lines)
+        if self.equipo_cotizado_id == anterior.product_tmpl_id:
+            self.equipo_cotizado_id = config.modelo_id
+        self.message_post(
+            body=Markup(_("Configuración editada: <strong>%(antes)s</strong> → <strong>%(ahora)s</strong>.")) % {
+                'antes': anterior.display_name, 'ahora': config._get_variant().display_name},
+            message_type='notification', subtype_xmlid='mail.mt_note')
+        return new
+
+    def _cotizador_swap_block(self, old, config, acc_lines):
+        """Borra las líneas de un bloque y pone en su lugar las de una configuración.
+
+        @param old Líneas del bloque a reemplazar.
+        @param config sembradora.config.rel nueva.
+        @param acc_lines sembradora.config.accessory.line elegidas.
+        @return sale.order.line creadas.
+        """
+        ordered = self.order_line.sorted(lambda l: (l.sequence, l.id))
+        first = min(index for index, line in enumerate(ordered) if line in old)
+        before, after = ordered[:first] - old, ordered[first:] - old
+        quiet = dict(cotizador_skip_adjustments=True, cotizador_skip_config_check=True)
+        old.with_context(**quiet).unlink()
+        new = self._cotizador_add_configuration(config, acc_lines)
+        for sequence, line in enumerate(before + new.sorted('id') + after, start=10):
+            if line.sequence != sequence:
+                line.with_context(**quiet).sequence = sequence
+        return new
+
     # --- Acciones y Asistentes ---
 
     def action_open_config_wizard(self):
@@ -1153,6 +1283,22 @@ class SaleOrderLineInherit(models.Model):
         """
         special = self.filtered(lambda l: l.is_descuento or l.is_recargo or l.is_equipo_usado or l.is_plan_pago)
         super(SaleOrderLineInherit, self - special)._compute_price_unit()
+
+    def _cotizador_block_role(self):
+        """Papel de la línea en los bloques de máquinas de la cotización (sale.order._cotizador_machine_blocks()).
+
+        @return `machine`, `accessory`, `opening` (sección *Máquina*: abre el bloque siguiente), `section`
+                (*Equipamiento* o *Accesorios*: es del bloque en curso), `closing` (otra sección: lo cierra) o
+                None (notas y otros productos).
+        """
+        self.ensure_one()
+        if self.display_type == 'line_section':
+            return {'maquina': 'opening', 'equipamiento': 'section', 'accesorios': 'section'}.get(
+                self.cotizador_section, 'closing')
+        if self.display_type:
+            return None
+        tmpl = self.product_id.product_tmpl_id
+        return 'machine' if tmpl.is_maquina else 'accessory' if tmpl.is_accesorio else None
 
     def _cotizador_impuestos_fijos(self):
         """Los impuestos de la línea los fija el cotizador, no el producto.

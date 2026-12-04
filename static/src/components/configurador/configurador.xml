@@ -94,11 +94,38 @@
                 
                 <!-- COLUMNA IZQUIERDA: Área de Pasos Interactivos -->
                 <main class="flex-grow-1 overflow-auto p-3 p-md-4 bg-view">
+
+                    <!-- Editando una máquina de la cotización (issue #32) -->
+                    <div t-if="state.editing" class="o_cotizador_editando alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <span>
+                            <i class="fa fa-pencil me-2" title="Editando"/>
+                            Editando <strong t-esc="state.editing.name"/>: al guardar se reemplaza en la cotización, con los precios de hoy.
+                        </span>
+                        <button class="btn btn-sm btn-outline-primary" t-on-click="addAnotherMachine">
+                            <i class="fa fa-plus me-1"/> Agregar otra máquina
+                        </button>
+                    </div>
                     
                     <!-- ========================================== -->
                     <!-- PASO 1: SELECCIONAR MODELO DE SEMBRADORA   -->
                     <!-- ========================================== -->
                     <div t-if="state.step === 'select_model'" class="step-container">
+                        <!-- Varias máquinas en la cotización: elegir cuál editar, o seguir abajo para agregar otra -->
+                        <div t-if="!state.editing and state.machines.length" class="o_cotizador_maquinas card mb-4">
+                            <div class="card-body">
+                                <h5 class="fw-bold mb-1 text-body">Máquinas de esta cotización</h5>
+                                <p class="text-muted mb-3">Edite una, o elija abajo un modelo para agregar otra.</p>
+                                <div class="d-flex flex-column gap-2">
+                                    <div t-foreach="state.machines" t-as="machine" t-key="machine.line_id"
+                                         class="d-flex align-items-center justify-content-between gap-2">
+                                        <span class="text-body" t-esc="machine.name"/>
+                                        <button class="btn btn-sm btn-primary o_cotizador_editar_maquina" t-on-click="() => this.startEdit(machine)">
+                                            <i class="fa fa-pencil me-1"/> Editar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
                             <div>
                                 <h3 class="fw-bold mb-1 text-body">Seleccione el Modelo</h3>
@@ -538,7 +565,7 @@
                                     t-on-click="confirmConfiguration">
                                 <span t-if="state.saving" class="spinner-border spinner-border-sm" role="status"/>
                                 <i t-else="" class="fa fa-check fs-6"/>
-                                <span>Añadir a la Cotización</span>
+                                <span t-esc="state.editing ? 'Guardar Cambios' : 'Añadir a la Cotización'"/>
                             </button>
 
                             <button t-elif="state.step === 'select_model'"
@@ -670,7 +697,7 @@
                             t-on-click="confirmConfiguration">
                         <span t-if="state.saving" class="spinner-border spinner-border-sm" role="status"/>
                         <i t-else="" class="fa fa-check-circle"/>
-                        <span>Añadir a la Cotización</span>
+                        <span t-esc="state.editing ? 'Guardar Cambios' : 'Añadir a la Cotización'"/>
                     </button>
                 </div>
             </div>

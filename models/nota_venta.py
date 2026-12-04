@@ -26,6 +26,44 @@ NV_FIELDS = {'nv_bonificacion_id', 'nv_ajuste_ids'}
 CONFIRMED_ONLY_FIELDS = NV_FIELDS | {'anexo_tecnico'}
 
 
+def _anexo_opcion(prop, valor):
+    """@param prop Propiedad de tipo lista de opciones.
+    @param valor Clave elegida.
+    @return Texto de la opción."""
+    return dict(prop.get('selection') or []).get(valor, '')
+
+
+def _anexo_etiquetas(prop, valor):
+    """@param prop Propiedad de tipo etiquetas.
+    @param valor Claves elegidas.
+    @return Textos de las etiquetas, separados por coma."""
+    etiquetas = {tag[0]: tag[1] for tag in prop.get('tags') or []}
+    return ', '.join(etiquetas.get(key, '') for key in valor)
+
+
+def _anexo_registro(_prop, valor):
+    """@param _prop Propiedad de tipo many2one (no se usa).
+    @param valor Par (id, nombre).
+    @return Nombre del registro."""
+    return valor[1] if isinstance(valor, (list, tuple)) else ''
+
+
+def _anexo_registros(_prop, valor):
+    """@param _prop Propiedad de tipo many2many (no se usa).
+    @param valor Lista de pares (id, nombre).
+    @return Nombres, separados por coma."""
+    return ', '.join(item[1] for item in valor)
+
+
+## Cómo se imprime el valor de cada tipo de pregunta del anexo (los demás tipos, como texto).
+ANEXO_FORMATOS = {
+    'selection': _anexo_opcion,
+    'tags': _anexo_etiquetas,
+    'many2one': _anexo_registro,
+    'many2many': _anexo_registros,
+}
+
+
 class CotizadorBonificacion(models.Model):
     """Opción de bonificación del concesionario (`cotizador.bonificacion`), cargada por el administrador."""
     _name = 'cotizador.bonificacion'
@@ -269,16 +307,8 @@ class SaleOrderNotaVenta(models.Model):
             return 'Sí' if valor else 'No'
         if valor in (None, False, ''):
             return ''
-        if tipo == 'selection':
-            return dict(prop.get('selection') or []).get(valor, '')
-        if tipo == 'tags':
-            etiquetas = {tag[0]: tag[1] for tag in prop.get('tags') or []}
-            return ', '.join(etiquetas.get(key, '') for key in valor)
-        if tipo == 'many2one':
-            return valor[1] if isinstance(valor, (list, tuple)) else ''
-        if tipo == 'many2many':
-            return ', '.join(item[1] for item in valor)
-        return str(valor)
+        formato = ANEXO_FORMATOS.get(tipo)
+        return formato(prop, valor) if formato else str(valor)
 
     def action_imprimir_nota_venta(self):
         """Botón *Imprimir Nota de Venta*.

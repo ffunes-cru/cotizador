@@ -5,6 +5,8 @@
  * - `cotizador_configurator_tour`: en una cotización abre el configurador, elige la máquina y
  *   sus atributos, cambia la opción de un grupo de opción única, comprueba que una opción que
  *   está en una exclusión se bloquea con la cuchilla (y al revés) y confirma.
+ * - `cotizador_editar_tour`: en una cotización que ya tiene una máquina, *Configurar* la abre para
+ *   editarla con sus accesorios marcados; se cambia una opción y se guarda.
  * - `cotizador_bcra_alerta_tour`: en una cotización cambia el cliente y espera el aviso del BCRA,
  *   que llega en segundo plano.
  * - `cotizador_website_quote_tour`: en la ficha de la máquina completa los pasos del configurador
@@ -38,6 +40,18 @@ registry.category("web_tour.tours").add("cotizador_configurator_tour", {
         { trigger: ".cotizador-summary-panel button:contains('Añadir a la Cotización'):enabled", run: "click" },
         { trigger: ".o_section_and_note_list_view tr.o_is_line_section:nth-child(1)" },
         { trigger: ".o_field_product_label_section_and_note_cell:contains('Kit Grueso')" },
+    ],
+});
+
+// Editar una máquina ya configurada (issue #32): abre en accesorios con lo cotizado y la reemplaza.
+registry.category("web_tour.tours").add("cotizador_editar_tour", {
+    steps: () => [
+        { trigger: ".o_form_view button[name='action_open_config_wizard']", run: "click" },
+        { trigger: ".o_cotizador_editando:contains('Pionera')" },
+        { trigger: ".o_cotizador_choice_option:contains('Kit Grueso') input:checked" },
+        { trigger: ".o_cotizador_choice_option:contains('Kit Mixto') input:enabled", run: "click" },
+        { trigger: ".cotizador-summary-panel button:contains('Guardar Cambios'):enabled", run: "click" },
+        { trigger: ".o_field_product_label_section_and_note_cell:contains('Kit Mixto')" },
     ],
 });
 

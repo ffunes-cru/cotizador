@@ -28,7 +28,8 @@ class CotizadorConfiguratorService(models.AbstractModel):
         @param order_id Id de la cotización (sale.order).
         @return dict `{order: {id, name, partner_id, partner_name, state, currency_symbol,
                 tax_label}, models: [{id, name, default_code, config_count, description,
-                has_image, image_url}], modo_silencioso}`. `modo_silencioso` es el ajuste *Modo
+                has_image, image_url}], machines, modo_silencioso}`. `machines` son las máquinas que la
+                cotización ya tiene, para editarlas (sale.order._cotizador_machines_data()). `modo_silencioso` es el ajuste *Modo
                 Silencioso* (parámetro `cotizador.modo_silencioso`, ver docs/operacion.md): si está
                 activo, el configurador no muestra el precio por unidad ("$ 10 c/u") de los
                 accesorios que van por cantidad, solo su subtotal.
@@ -74,6 +75,7 @@ class CotizadorConfiguratorService(models.AbstractModel):
                 'tax_label': order.company_id.cotizador_tax_id.name or '',
             },
             'models': models_data,
+            'machines': order._cotizador_machines_data(),
             'modo_silencioso': modo_silencioso,
         }
 
@@ -223,17 +225,20 @@ class CotizadorConfiguratorService(models.AbstractModel):
         }
 
     @api.model
-    def confirm_configuration(self, order_id, config_id, selected_line_ids=None):
-        """Agrega a la cotización la máquina configurada y los accesorios elegidos.
+    def confirm_configuration(self, order_id, config_id, selected_line_ids=None, replace_line_id=None):
+        """Agrega a la cotización la máquina configurada y los accesorios elegidos, o reemplaza una que ya tiene.
 
         Valida la selección y recalcula precios y cantidades en el servidor
-        (sale.order._cotizador_add_configuration()).
+        (sale.order._cotizador_add_configuration() o _cotizador_replace_configuration()).
 
         @param order_id Id de la cotización.
         @param config_id Id de la configuración elegida.
         @param selected_line_ids Ids de sembradora.config.accessory.line elegidas.
+        @param replace_line_id Id de la línea de la máquina que se está editando (opcional): se reemplaza
+               en su lugar en vez de agregar otra.
         @return dict `{success: True, order_id, order_name}`.
-        @throws UserError Si la cotización o la configuración no existen, o la selección viola las reglas.
+        @throws UserError Si la cotización, la configuración o la máquina a editar no existen, o la selección
+                viola las reglas.
         """
         order = self.env['sale.order'].browse(order_id)
         if not order.exists():
@@ -244,7 +249,13 @@ class CotizadorConfiguratorService(models.AbstractModel):
             raise UserError(_("La configuración seleccionada no existe."))
 
         acc_lines = self.env['sembradora.config.accessory.line'].browse(selected_line_ids or []).exists()
-        order._cotizador_add_configuration(config, acc_lines)
+        if replace_line_id:
+            machine_line = self.env['sale.order.line'].browse(replace_line_id).exists()
+            if machine_line.order_id != order:
+                raise UserError(_("La máquina que se quiere editar ya no está en la cotización."))
+            order._cotizador_replace_configuration(machine_line, config, acc_lines)
+        else:
+            order._cotizador_add_configuration(config, acc_lines)
 
         return {
             'success': True,
