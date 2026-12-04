@@ -58,7 +58,7 @@ class CrmLeadInherit(models.Model):
         """Recalcula el ingreso esperado y la máquina desde las cotizaciones de la oportunidad.
 
         Toma el último pedido confirmado o, si no hay, la última cotización no cancelada. El
-        monto es el saldo a cancelar (o el total) convertido de la moneda de la orden a la de
+        monto es el saldo a cancelar (el total de la orden, nunca negativo) convertido de la moneda de la orden a la de
         la compañía, con la tasa de la fecha de la orden.
         """
         for lead in self:
@@ -71,7 +71,8 @@ class CrmLeadInherit(models.Model):
                     target_order = active_orders.sorted(lambda o: (o.date_order or o.create_date or fields.Datetime.now()), reverse=True)[0]
 
                 company_currency = lead.company_currency or self.env.company.currency_id
-                monto_origen = target_order.amount_saldo_cancelar or target_order.amount_total
+                # Con usados que cubren todo el total el saldo es 0: no se toma el total negativo de la orden
+                monto_origen = max(target_order.amount_total, 0.0)
                 amount = target_order.currency_id._convert(
                     monto_origen,
                     company_currency,

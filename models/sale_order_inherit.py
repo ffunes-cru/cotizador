@@ -689,7 +689,7 @@ class SaleOrderInherit(models.Model):
         )
         if plan_pago_required == 'True':
             for order in self:
-                tiene_plan_pago = order.order_line.filtered(lambda l: l.is_plan_pago)
+                tiene_plan_pago = order.order_line.filtered(lambda l: l.is_plan_pago and not l.display_type)
                 if not tiene_plan_pago:
                     raise UserError(
                         _("No se puede confirmar la orden '%s' porque no tiene un Plan de Pago seleccionado.\n"

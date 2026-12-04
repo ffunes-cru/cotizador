@@ -149,7 +149,7 @@ class PlanPagoTemplateLine(models.Model):
             tipo_movimiento = "Recargo" if self.descuento > 0 else "Descuento"
             descripcion_detallada += f"\n• {tipo_movimiento}: {abs(self.descuento)}%"
 
-        if order.order_line.filtered('is_plan_pago'):
+        if order.order_line.filtered(lambda l: l.is_plan_pago and not l.display_type):
             raise ValidationError("Ya existe un Plan de pago seleccionado. Elimine el existente antes de añadir uno nuevo.")
         
         payplan = self.env.ref(f'cotizador.product_plan_{self.tipo}')
