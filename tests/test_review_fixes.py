@@ -144,3 +144,12 @@ class TestReviewFixes(CotizadorCase):
         sensor_categ.cotizador_qty_attribute_id = other_attribute
         with self.assertRaisesRegex(UserError, "se cotiza por 'Otro'"):
             self.config._get_accessory_offer()
+
+    def test_renaming_a_quantity_value_warns(self):
+        """Renombrar un valor con Cantidad (Cotizador) avisa si el número ya no coincide."""
+        Value = self.env['product.attribute.value']
+        renamed = Value.new({'name': '18 Líneas', 'cotizador_qty': 16})
+        self.assertIn('16', renamed._onchange_name_cotizador_qty()['warning']['message'])
+        for vals in ({'name': '16 Líneas', 'cotizador_qty': 16}, {'name': '18 Líneas'},
+                     {'name': 'Neumático', 'cotizador_qty': 16}):
+            self.assertFalse(Value.new(vals)._onchange_name_cotizador_qty(), vals)
