@@ -11,19 +11,7 @@ plausible o regla del proyecto incumplida; **baja** = detalle o mejora.
 | # | Gravedad | Tema | Detalle | Propuesta |
 |---|---|---|---|---|
 | 1 | media | Nombres y valores escritos en el código | **Teamcenter**: al cruzar por valores de atributo traduce con una tabla fija (`alias_map`: `0.52` → `52.5`, `PRECISION` → `NEUMATICO`…) y busca la columna del código por palabras sueltas (`CODIGO`, `COD`). La tabla solo conoce los valores del archivo para el que se escribió: un valor nuevo o escrito distinto no cruza, y un alias equivocado cruza con la variante que no es. **Se mantiene** hasta que vuelva la plantilla ya enviada a Ingeniería. | Cuando vuelva la plantilla: cruzar solo por `ID_Odoo` confirmado y la columna exacta, sin tabla de alias. |
-| 7 | media | *Actualizar impuestos* | Al cambiar la posición fiscal, el botón de Odoo recalcula los impuestos de cada línea desde su producto: las líneas de descuento, recargo y plan quedan sin impuesto (el IVA se cobra sobre el neto sin descontar) y la máquina pierde el *Impuesto de Maquinaria*. | Que `_compute_tax_ids` no toque las líneas especiales ni las de precio de matriz, o les aplique la posición fiscal sobre sus impuestos actuales. |
-| 8 | media | Configurador del vendedor: llamadas superpuestas | Elegir un modelo y enseguida otro, o un error al cargar la matriz o los accesorios, deja en pantalla datos de la selección anterior. El servidor rechaza los accesorios de otra configuración, pero si falla la primera carga de accesorios se puede agregar la máquina sin su equipamiento estándar. | Descartar las respuestas viejas (`KeepLast`), vaciar el estado antes de cargar y no dar por terminada la configuración si la carga falló. |
-| 9 | media | Estilos del configurador del vendedor | `configurador.scss` usa variables `var(--bs-*)`, que Odoo no define: en el tema claro no se ve el número del paso activo ni la línea del árbol, y se pierden bordes y el resaltado del modelo elegido. | Usar las variables de Odoo (`--primary`, `--border-color`…) y comparar con capturas. |
-| 10 | media | Solicitud web de usuarios logueados | Los límites por hora valen solo para anónimos y el token del formulario sirve varias veces durante 2 h: una cuenta del portal puede crear oportunidades y cotizaciones en cadena si no hay captcha. | Limitar también por usuario. |
-| 11 | media | Importador: identificadores que chocan | Las partes del identificador se unen con `_`, que también sale de los espacios: el accesorio "Plus Kit" de "Gringa" y el "Kit" de "Gringa Plus" dan el mismo. El análisis no lo ve y la importación falla con un mensaje confuso. Igual entre atributo y valor. | Validar el identificador completo en el análisis. |
-| 12 | media | Importador: encabezados repetidos | Dos columnas con el mismo nombre (un atributo o `Precio_Base` repetido) no dan error: se lee la última. | Rechazarlos en el análisis. |
-| 13 | media | Planilla: fórmula con resultado vacío | Una fórmula que da `""` se informa como "sin valor calculado" y bloquea todo el libro. Falta confirmarlo con un archivo guardado por Excel. | Dar el error solo si ninguna fórmula del libro tiene valor. |
 | 14 | media | Variantes de máquinas grandes | Al final de cada importación, y al tocar una configuración a mano, Odoo recorre todas las combinaciones posibles de los valores de la máquina y las filtra. Con muchos atributos de muchos valores puede no terminar. Sin medir. | Armar las combinaciones desde las configuraciones. |
-| 15 | baja | Orden de las líneas especiales | Un segundo usado cargado después de un descuento queda debajo de la sección *Descuentos* (en pantalla y en el PDF). Los totales están bien. | Insertarlo al final de su sección. |
-| 16 | baja | Configurador del vendedor: reglas en una pasada | Al deseleccionar un habilitante, un accesorio excluido por uno de sus dependientes sigue bloqueado hasta el próximo clic. | Aplicar primero las inclusiones y después las exclusiones. |
-| 17 | baja | Tienda: formulario abierto más de 2 h | El token vence y el envío se rechaza como captcha, perdiendo lo escrito. | Renovar el token al abrir el formulario. |
-| 18 | baja | Importador: detalles | La vista previa no muestra un cambio de `Calc_param` ni de moneda en accesorios que ya existen. En la planilla, una regla cuyo nombre contiene "estándar" se toma como tipo. `parse_price` junta todos los dígitos de la celda ("2 x 1500" → 21500). Una línea de accesorio duplicada a mano sobrevive a la importación. Un atributo que no es "Siempre" agregado a mano impide crear configuraciones. | — |
-| 19 | baja | Portal y estilos | El aviso "Solicitud recibida" sale sin nombre para productos que no son máquina. Clases que no existen en el backend (`bg-opacity-10`, `border-dashed`, `transition`) y un `style` en línea en la ficha de la tienda. | — |
 
 ## Funcionalidad que falta
 
@@ -53,6 +41,24 @@ De la revisión de código de diciembre:
 - Tienda: un campo mal formado ya no da error 500; la solicitud de un producto con variantes lleva la
   variante elegida. Configurador del vendedor: un doble clic en *Añadir a la Cotización* ya no agrega la
   máquina dos veces.
+
+Lo que la revisión había dejado pendiente (antes #7 a #19, salvo el #14):
+
+- *Actualizar impuestos* y el cambio de variante ya no recalculan desde el producto los impuestos que
+  fija el cotizador: descuentos, recargos, plan, usados y las líneas con *Impuesto de Maquinaria*.
+- Configurador del vendedor: una respuesta que llega tarde (otra máquina u otra configuración ya
+  elegida) se descarta; si falla la carga, no queda una máquina a medio configurar. Las reglas se
+  repiten hasta estabilizarse. Los estilos usan las variables de Odoo (antes `--bs-*`, que no existen).
+- Tienda: límite por hora también para los usuarios del portal; el token del formulario se renueva si
+  la página lleva más de una hora abierta.
+- Importador: error por columnas repetidas y por identificadores que chocan entre máquinas o atributos;
+  la vista previa muestra los accesorios que cambian de cantidad por atributo o de moneda; un precio con
+  dos números o negativo es inválido; en la planilla, solo la celda `ESTANDAR` exacta es el tipo; un
+  libro se rechaza por fórmulas sin calcular solo si ninguna tiene valor; un accesorio no puede estar dos
+  veces en una configuración; un atributo que no crea variantes no cuenta para la combinación.
+- Las líneas nuevas de usado, descuento y recargo van al final de su sección. La cascada de descuentos y
+  recargos sigue el orden de carga, no el lugar en pantalla.
+- Portal: el aviso de solicitud recibida ya no deja el nombre del modelo vacío.
 
 De los pendientes anteriores:
 

@@ -19,7 +19,7 @@ stateDiagram-v2
 | Paso | Qué se exige | Qué pasa |
 |---|---|---|
 | Solicitud web (anónima) | Honeypot vacío, producto a la venta y publicado, captcha, token del formulario, nombre y email o teléfono, configuración de esa máquina, límites por hora. | Solo un **lead** con la configuración, el equipamiento estándar, las notas y la IP. Sin contacto ni cotización. |
-| Solicitud web (logueado) | Lo mismo, sin límites por hora. | Oportunidad a su nombre y cotización *Enviada* con la máquina y su equipamiento estándar, en la *Lista de Precios de Cotizaciones*. |
+| Solicitud web (logueado) | Lo mismo; el límite por hora es por usuario (el personal interno no tiene). | Oportunidad a su nombre y cotización *Enviada* con la máquina y su equipamiento estándar, en la *Lista de Precios de Cotizaciones*. |
 | Crear Cotización (CRM) | El lead tiene configuración y cliente (convertirlo antes). | Cotización con la máquina y su equipamiento estándar; queda vinculada a la oportunidad. |
 | Configurar | Una selección que respete las reglas (ver abajo). | Secciones Máquina / Equipamiento / Accesorios con precios de matriz. Si la cotización no tenía productos, pasa a la *Lista de Precios de Cotizaciones*. |
 | Guardar cambios de la cotización | — | Si tiene máquina y no tiene oportunidad, se crea una. La oportunidad toma cliente, vendedor e ingreso esperado (convertido a la moneda de la compañía). |
@@ -94,7 +94,7 @@ Ejemplo: 100.000 neto, descuento 6 % → 94.000 neto; IVA 10,5 % → 9.870; TOTA
   de impuestos de la cotización, con esos impuestos, así cada alícuota baja su propia base de IVA.
 - **Recargo comercial** (asistente *Añadir Recargo*, issue #21): el mismo asistente con `tipo_ajuste = 'recargo'`.
   Precio positivo, línea `is_recargo` en la sección *Recargos*. Descuentos y recargos forman una sola cascada,
-  por orden de carga (secuencia). A diferencia del descuento, un recargo puede superar el neto.
+  por orden de carga (no por su lugar en pantalla). A diferencia del descuento, un recargo puede superar el neto.
 - **Plan de pago**: una línea por grupo de impuestos con el producto del tipo de plan, sus impuestos y el
   porcentaje de la opción, sobre el neto con descuentos. Uno por cotización.
 - **Siempre al día**: los descuentos y recargos en porcentaje y el plan guardan su porcentaje
