@@ -343,6 +343,8 @@ Sin campos propios.
 
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
+| `cotizador_ajuste` | integer | Ajuste (Cotizador) | Número del descuento, recargo o plan de pago dentro de la cotización: sus líneas (una por grupo de impuestos) lo comparten, así se agrega o quita una línea cuando cambian las alícuotas. |
+| `cotizador_ajuste_nombre` | char | Descripción del Ajuste | Descripción del descuento o recargo sin el nombre del impuesto, para sus líneas nuevas. |
 | `cotizador_matrix_price` | float | Precio de Matriz | Precio de matriz (en la Moneda del Cotizador del producto) con que se cotizó la máquina o el accesorio. Si Odoo recalcula el precio de la línea (cambio de cantidad, Actualizar precios), parte de este valor y le aplica la lista de precios y la moneda de la cotización. |
 | `cotizador_matrix_priced` | boolean | Con Precio de Matriz | La línea la creó el cotizador con un precio de matriz (también cuando es 0, sin cargo). |
 | `cotizador_pct` | float | Porcentaje (Cotizador) | Descuento comercial: porcentaje sobre el neto (0 = monto fijo). Plan de pago: recargo (+) o descuento (−) sobre el neto con descuentos. El importe se recalcula al cambiar las líneas. |
