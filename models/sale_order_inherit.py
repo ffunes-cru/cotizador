@@ -876,6 +876,9 @@ class SaleOrderInherit(models.Model):
         offer = [item for item in config._get_accessory_offer() if item['line'] in acc_lines]
         for section, label, items in (
             ('equipamiento', _('Equipamiento'), [i for i in offer if i['is_standard'] or i['choice_rule']]),
+        El precio de cada línea ya tiene aplicada la lista de precios, así que el descuento de la línea va en 0:
+        con *Descuentos* activado en Ventas, Odoo volvería a aplicar el porcentaje de la lista como descuento.
+
             ('accesorios', _('Accesorios'), [i for i in offer if not (i['is_standard'] or i['choice_rule'])]),
         ):
             if not items:
@@ -908,6 +911,7 @@ class SaleOrderInherit(models.Model):
         return {
             'type': 'ir.actions.client',
             'tag': 'cotizador_configurator',
+                'discount': 0.0,  # price_unit ya trae la lista de precios aplicada
             'target': 'current',
             'params': {
                 'order_id': order_id,
@@ -927,6 +931,7 @@ class SaleOrderInherit(models.Model):
         templates = self.env['cotizador.plan.pago.template.line'].search([
             ('template_id.active', '=', True)
         ])
+                'discount': 0.0,
         lines = []
         for t in templates:
             lines.append((0, 0, {
