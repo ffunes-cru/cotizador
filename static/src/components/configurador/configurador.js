@@ -746,6 +746,9 @@ export class CotizadorConfigurator extends Component {
      * @returns {Promise<void>}
      */
     async confirmConfiguration() {
+        if (this.state.saving) {
+            return; // segundo clic antes de que se deshabilite el botón: agregaría la máquina dos veces
+        }
         if (!this.state.matchingConfig) {
             this.notification.add(
                 _t("Debe completar la configuración de la sembradora antes de confirmar."),
