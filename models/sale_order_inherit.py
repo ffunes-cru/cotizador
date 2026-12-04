@@ -379,6 +379,15 @@ class SaleOrderInherit(models.Model):
 
     @api.depends('order_line.product_uom_qty', 'order_line.display_type')
     def _compute_cotizador_muestra_cantidad(self):
+    def _recompute_taxes(self):
+        """*Actualizar impuestos*: los ajustes en porcentaje siguen a los grupos de impuestos nuevos.
+
+        Los impuestos que fija el cotizador no cambian (sale.order.line._compute_tax_ids()); si cambian los de
+        otros productos, descuentos, recargos y plan se reparten de nuevo.
+        """
+        super()._recompute_taxes()
+        self._cotizador_update_adjustments()
+
         """La columna *Cantidad* se ve solo si alguna línea de producto no tiene cantidad 1."""
         for order in self:
             order.cotizador_muestra_cantidad = any(
@@ -1143,6 +1152,31 @@ class SaleOrderLineInherit(models.Model):
             lines.order_id._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check'):
             lines.order_id._cotizador_check_configuraciones()
+    def _cotizador_impuestos_fijos(self):
+        """Los impuestos de la línea los fija el cotizador, no el producto.
+
+        Descuentos, recargos, plan y usados llevan los impuestos de lo que ajustan (o ninguno); las líneas con
+        precio de matriz llevan el *Impuesto de Maquinaria* de la compañía, si está configurado.
+
+        @return True si Odoo no debe recalcular los impuestos de la línea desde su producto.
+        """
+        self.ensure_one()
+        return bool(
+            self.is_descuento or self.is_recargo or self.is_plan_pago or self.is_equipo_usado
+            or (self.cotizador_matrix_priced and self.order_id.company_id.cotizador_tax_id))
+
+    def _compute_tax_ids(self):
+        """Odoo no recalcula desde el producto los impuestos que fija el cotizador.
+
+        Sin esto, *Actualizar impuestos* (al cambiar la posición fiscal) o un cambio de variante dejaban sin
+        impuesto las líneas de descuento, recargo y plan (el IVA se calculaba sobre el neto sin descontar) y
+        le sacaban a la máquina el *Impuesto de Maquinaria*.
+        """
+        fijos = self.filtered(lambda l: l._cotizador_impuestos_fijos())
+        for line in fijos:
+            line.tax_ids = line.tax_ids
+        super(SaleOrderLineInherit, self - fijos)._compute_tax_ids()
+
         return lines
 
     def write(self, vals):
