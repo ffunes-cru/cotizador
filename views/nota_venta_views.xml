@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Nota de Venta (issue #27): solapas del pedido confirmado, bonificaciones y plantillas del anexo técnico -->
+
+    <record id="view_order_form_nota_venta" model="ir.ui.view">
+        <field name="name">sale.order.form.nota.venta</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <!-- Solo el personal de Crucianelli; se completa con el pedido confirmado -->
+                <page string="Información Nota de Venta" name="cotizador_nota_venta"
+                      invisible="state != 'sale'" groups="!cotizador.group_usuario_externo">
+                    <group>
+                        <group string="Condición de Pago">
+                            <field name="nv_plan" nolabel="1" colspan="2" placeholder="Sin plan de pago elegido"/>
+                            <div colspan="2">
+                                <button name="action_open_plan_pago_wizard" type="object" string="Elegir Plan de Pago"
+                                        class="btn-secondary" icon="fa-money" invisible="nv_plan"/>
+                                <button name="action_nv_quitar_plan" type="object" string="Quitar Plan"
+                                        class="btn-secondary" icon="fa-times" invisible="not nv_plan"
+                                        confirm="Se quita el plan de pago del pedido para elegir otro. ¿Continuar?"/>
+                            </div>
+                        </group>
+                        <group string="Bonificación">
+                            <field name="nv_bonificacion_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <separator string="Descuentos y Recargos de la Operación"/>
+                    <p class="text-muted">
+                        Sobre el precio de lista de la cotización. No cambian el pedido del cliente.
+                    </p>
+                    <field name="nv_ajuste_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="tipo"/>
+                            <field name="tipo_calculo"/>
+                            <field name="porcentaje" invisible="tipo_calculo != 'porcentaje'"/>
+                            <field name="monto" invisible="tipo_calculo != 'monto'"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="importe" sum="Total"/>
+                        </list>
+                    </field>
+                    <group class="oe_subtotal_footer oe_right" name="cotizador_nv_totales">
+                        <field name="nv_precio_lista"/>
+                        <field name="nv_importe_bonificacion"/>
+                        <field name="nv_importe_ajustes"/>
+                        <field name="nv_neto" class="oe_subtotal_footer_separator"/>
+                        <field name="nv_iva"/>
+                        <field name="nv_total" class="oe_subtotal_footer_separator"/>
+                        <field name="nv_total_plan" invisible="not nv_plan"/>
+                    </group>
+                    <div class="oe_clear"/>
+                    <button name="action_imprimir_nota_venta" type="object" string="Imprimir Nota de Venta"
+                            class="btn-primary" icon="fa-print"/>
+                </page>
+                <page string="Anexo Técnico" name="cotizador_anexo_tecnico" invisible="state != 'sale'">
+                    <group>
+                        <field name="cotizador_anexo_plantilla_id" options="{'no_create': True}"
+                               groups="cotizador.group_cotizador_manager"/>
+                    </group>
+                    <div invisible="cotizador_anexo_plantilla_id" class="text-muted">
+                        <p>Este pedido no tiene anexo técnico: la máquina no tenía plantilla al confirmarlo.</p>
+                        <button name="action_nv_cargar_anexo" type="object" string="Cargar Anexo Técnico"
+                                class="btn-secondary" icon="fa-refresh"/>
+                    </div>
+                    <field name="anexo_tecnico" columns="2" nolabel="1" invisible="not cotizador_anexo_plantilla_id"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Bonificaciones: los porcentajes se cargan acá, no vienen con el módulo -->
+    <record id="view_cotizador_bonificacion_list" model="ir.ui.view">
+        <field name="name">cotizador.bonificacion.list</field>
+        <field name="model">cotizador.bonificacion</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="porcentaje"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_cotizador_bonificacion" model="ir.actions.act_window">
+        <field name="name">Bonificaciones de Concesionarios</field>
+        <field name="res_model">cotizador.bonificacion</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <menuitem id="menu_cotizador_bonificacion"
+              groups="cotizador.group_cotizador_manager"
+              name="Bonificaciones de Concesionarios"
+              parent="menu_sembradora_config_root"
+              sequence="60"
+              action="action_cotizador_bonificacion"/>
+
+    <!-- Plantillas del anexo técnico -->
+    <record id="view_cotizador_anexo_plantilla_form" model="ir.ui.view">
+        <field name="name">cotizador.anexo.plantilla.form</field>
+        <field name="model">cotizador.anexo.plantilla</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="active" widget="boolean_toggle"/>
+                    </group>
+                    <p class="text-muted">
+                        Las preguntas se agregan desde el anexo técnico de un pedido confirmado de una de estas máquinas
+                        (ícono de engranaje, <em>Agregar una propiedad</em>): quedan para todos los pedidos de la plantilla.
+                    </p>
+                    <field name="modelo_ids" widget="many2many" domain="[('is_maquina', '=', True)]">
+                        <list>
+                            <field name="name"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_cotizador_anexo_plantilla_list" model="ir.ui.view">
+        <field name="name">cotizador.anexo.plantilla.list</field>
+        <field name="model">cotizador.anexo.plantilla</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="modelo_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_cotizador_anexo_plantilla" model="ir.actions.act_window">
+        <field name="name">Plantillas del Anexo Técnico</field>
+        <field name="res_model">cotizador.anexo.plantilla</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_cotizador_anexo_plantilla"
+              groups="cotizador.group_cotizador_manager"
+              name="Plantillas del Anexo Técnico"
+              parent="menu_sembradora_config_root"
+              sequence="61"
+              action="action_cotizador_anexo_plantilla"/>
+
+    <!-- Ficha de la máquina: su plantilla de anexo -->
+    <record id="product_template_form_view_anexo" model="ir.ui.view">
+        <field name="name">product.template.form.anexo</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="cotizador.product_template_form_view_inherit_cotizador"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='cotizador_modelo_id']" position="after">
+                <field name="cotizador_anexo_plantilla_id" options="{'no_create': True}" invisible="not is_maquina"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

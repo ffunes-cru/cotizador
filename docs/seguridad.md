@@ -106,6 +106,15 @@ agrupar, abrir por id, chatter, análisis de ventas) y verifica que no aparezca 
 estén escritas las reglas: si un cambio deja un hueco en alguna de esas vías, falla. También prueba canales, reuniones,
 ausencias (si está instalada) y el menú de apps, con control del lado del personal.
 
+### Nota de Venta
+
+La pestaña *Información Nota de Venta* y su impresión son del personal de Crucianelli. Para un usuario externo:
+la pestaña no está en la vista, las reglas `rule_externo_cotizador_bonificacion` y
+`rule_externo_cotizador_nv_ajuste` no le devuelven ninguna bonificación ni ajuste, los totales de la Nota de
+Venta le dan 0, y escribir esos campos o imprimirla da error de acceso. El anexo técnico sí lo puede completar
+en los pedidos que edita. Los porcentajes de bonificación son datos de cada base: no van en el código, en los
+datos del módulo ni en los tests.
+
 ## Las tres capas
 
 1. **Permisos de acceso** (`security/ir.model.access.csv`): los usuarios internos tienen solo lectura de la

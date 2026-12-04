@@ -223,4 +223,15 @@
         <field name="model_id" ref="account.model_account_move_line"/>
         <field name="domain_force">[(1, '=', 1)] if not user.has_group('cotizador.group_usuario_externo') else [('move_id.invoice_user_id', '!=', False)]</field>
     </record>
+    <!-- Nota de Venta (issue #27): los externos no ven las bonificaciones ni los ajustes de la operación -->
+    <record id="rule_externo_cotizador_bonificacion" model="ir.rule">
+        <field name="name">Cotizador: los externos no ven las bonificaciones</field>
+        <field name="model_id" ref="model_cotizador_bonificacion"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('cotizador.group_usuario_externo') else [(0, '=', 1)]</field>
+    </record>
+    <record id="rule_externo_cotizador_nv_ajuste" model="ir.rule">
+        <field name="name">Cotizador: los externos no ven los ajustes de la Nota de Venta</field>
+        <field name="model_id" ref="model_cotizador_nv_ajuste"/>
+        <field name="domain_force">[(1, '=', 1)] if not user.has_group('cotizador.group_usuario_externo') else [(0, '=', 1)]</field>
+    </record>
 </odoo>

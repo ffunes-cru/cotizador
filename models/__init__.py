@@ -25,3 +25,4 @@ from . import res_users
 from . import sale_report
 from . import ir_rule
 from . import ir_ui_menu
+from . import nota_venta

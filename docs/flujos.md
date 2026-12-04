@@ -116,6 +116,23 @@ Ajuste *Aceptación de Cotizaciones en el Portal*; cada cotización guarda su mo
 | Habilitado por el vendedor (por defecto) | Solo después de que el vendedor usa *Habilitar Firma del Cliente* en el menú de acciones ⚙ (queda una nota en el chatter). |
 | Solo el vendedor | Nunca: el cliente solo ve la propuesta. |
 
+## Nota de Venta
+
+Con el pedido confirmado (`models/nota_venta.py`):
+
+- **Cálculo aparte.** `sale.order._compute_nv_totales()` parte del subtotal de productos (el precio de lista de
+  la cotización), resta la bonificación (`cotizador.bonificacion`) y aplica los ajustes de la operación
+  (`cotizador.nv.ajuste`, cada uno sobre la lista, sin cascada). El IVA es el de los productos en la misma
+  proporción que el neto. No crea líneas ni cambia los totales del pedido.
+- **Plan de pago.** Es el del pedido. Elegirlo o quitarlo con el pedido confirmado es lo único que recalcula
+  importes de un pedido confirmado (contexto `cotizador_ajustar_confirmada`); sus líneas son las únicas que se
+  pueden borrar en ese estado (`sale.order.line._check_line_unlink()`).
+- **Anexo técnico.** `sale.order.anexo_tecnico` es un campo de propiedades cuya definición está en la plantilla
+  de la máquina (`cotizador.anexo.plantilla.anexo_definicion`). Al confirmar, el pedido toma la plantilla.
+- **Impresión.** `action_imprimir_nota_venta()` exige plan y bonificación. El reporte es el de la cotización con
+  la variable `nota_venta`: solo productos, el cálculo de la Nota de Venta, el plan elegido y el anexo.
+- Todo se escribe solo con el pedido confirmado (`sale.order.write()`).
+
 ## Tienda: "Solo cotización" y "eCommerce"
 
 | Modo | Ficha de máquina | Otros productos | Checkout y pago |

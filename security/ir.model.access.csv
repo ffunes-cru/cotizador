@@ -21,3 +21,8 @@ access_cotizador_bcra_wizard_cheque,access.cotizador.bcra.wizard.cheque,model_co
 access_equipo_usado_wizard,access.equipo.usado.wizard,model_equipo_usado_wizard,base.group_user,1,1,1,1
 access_cotizador_descuento_wizard,access.cotizador.descuento.wizard,model_cotizador_descuento_wizard,base.group_user,1,1,1,1
 access_sembradora_import_sheet,access.sembradora.import.sheet,model_sembradora_import_sheet,group_cotizador_manager,1,1,1,1
+access_cotizador_bonificacion_user,access.cotizador.bonificacion.user,model_cotizador_bonificacion,base.group_user,1,0,0,0
+access_cotizador_bonificacion_manager,access.cotizador.bonificacion.manager,model_cotizador_bonificacion,group_cotizador_manager,1,1,1,1
+access_cotizador_nv_ajuste_user,access.cotizador.nv.ajuste.user,model_cotizador_nv_ajuste,sales_team.group_sale_salesman,1,1,1,1
+access_cotizador_anexo_plantilla_user,access.cotizador.anexo.plantilla.user,model_cotizador_anexo_plantilla,base.group_user,1,0,0,0
+access_cotizador_anexo_plantilla_manager,access.cotizador.anexo.plantilla.manager,model_cotizador_anexo_plantilla,group_cotizador_manager,1,1,1,1
