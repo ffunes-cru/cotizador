@@ -61,6 +61,18 @@
         <field name="binding_type">report</field>
     </record>
 
+    <!-- Nota de Venta: sin entrada en el menú Imprimir; la pide el botón de la solapa, que valida lo obligatorio
+         (sale.order.action_imprimir_nota_venta) -->
+    <record id="action_report_nota_venta" model="ir.actions.report">
+        <field name="name">Nota de Venta</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cotizador.report_nota_venta_document</field>
+        <field name="report_file">cotizador.report_nota_venta_document</field>
+        <field name="print_report_name">'Nota de Venta - %s' % (object.nv_numero)</field>
+        <field name="paperformat_id" ref="paperformat_cotizacion_compacta"/>
+    </record>
+
     <!-- Redirección del reporte nativo de Odoo sale.action_report_saleorder a nuestro diseño con planes -->
     <record id="sale.action_report_saleorder" model="ir.actions.report">
         <field name="report_name">cotizador.report_cotizacion_planes_document</field>
@@ -228,7 +240,8 @@
                         <!-- TÍTULO DE COTIZACIÓN (EN ROJO CRUCIANELLI) -->
                         <div style="margin-top: 6px; margin-bottom: 12px; clear: both;">
                             <h2 style="color: #c0282d; font-size: 24px; font-weight: 700; margin: 0; padding: 0; letter-spacing: -0.5px;">
-                                Número de cotización <span t-field="doc.name"/>
+                                <t t-if="nota_venta">Nota de Venta <span t-out="doc.nv_numero"/></t>
+                                <t t-else="">Número de cotización <span t-field="doc.name"/></t>
                             </h2>
                         </div>
 
@@ -293,6 +306,8 @@
 
                         <!-- TABLA DE LÍNEAS DE LA COTIZACIÓN (CON TAMAÑO DE FUENTE MÁS GRANDE) -->
                         <t t-set="lines_to_report" t-value="doc.order_line.filtered(lambda l: not l.is_plan_pago)"/>
+                        <!-- Nota de Venta: solo los productos; sus ajustes son un cálculo aparte (models/nota_venta.py) -->
+                        <t t-if="nota_venta" t-set="lines_to_report" t-value="lines_to_report.filtered(lambda l: (l.cotizador_section not in ('descuentos', 'recargos', 'usados')) if l.display_type else l._is_cotizador_product_line())"/>
                         <!-- Cantidad (issue #10), como en el formulario: la columna aparece solo si alguna línea no va
                              de a 1 (p. ej. un sensor por línea), y en ella solo esas cantidades. -->
                         <t t-set="mostrar_cantidad" t-value="any(not l.display_type and l.product_uom_qty != 1 for l in lines_to_report)"/>
@@ -346,6 +361,30 @@
                                         </td>
                                     </tr>
                                 </t>
+                                <t t-if="nota_venta">
+                                    <tr t-if="doc.nv_ajuste_ids" class="o_line_section">
+                                        <td t-att-colspan="columnas" class="fw-bold py-2 px-2">Descuentos y Recargos</td>
+                                    </tr>
+                                    <tr t-foreach="doc.nv_ajuste_ids" t-as="ajuste" style="border-bottom: 1px solid #e9ecef;">
+                                        <td t-att-colspan="columnas - 1" class="py-2 px-2" style="font-weight: 700; font-size: 16px; color: #111111;">
+                                            <span t-field="ajuste.name"/>
+                                        </td>
+                                        <td class="text-end fw-bold py-2 px-2" style="color: #111111; font-size: 15.5px;">
+                                            <span t-field="ajuste.importe" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                    <tr class="o_line_section">
+                                        <td t-att-colspan="columnas" class="fw-bold py-2 px-2">Bonificación Concesionario</td>
+                                    </tr>
+                                    <tr style="border-bottom: 1px solid #e9ecef;">
+                                        <td t-att-colspan="columnas - 1" class="py-2 px-2" style="font-weight: 700; font-size: 16px; color: #111111;">
+                                            <span t-field="doc.nv_bonificacion_id.name"/>
+                                        </td>
+                                        <td class="text-end fw-bold py-2 px-2" style="color: #111111; font-size: 15.5px;">
+                                            <span t-field="doc.nv_importe_bonificacion" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                        </td>
+                                    </tr>
+                                </t>
                             </tbody>
                         </table>
 
@@ -371,7 +410,57 @@
 
                             <!-- Derecha: Cascada de Totales integrada con el estilo del reporte -->
                             <div style="float: right; width: 50%;">
-                                <table class="table table-sm table-borderless" style="width: 100%; margin: 0; font-size: 13.5px; border-collapse: collapse;">
+                                <!-- Nota de Venta: cálculo aparte del pedido (sale.order._compute_nv_totales) -->
+                                <table t-if="nota_venta" class="table table-sm table-borderless" style="width: 100%; margin: 0; font-size: 13.5px; border-collapse: collapse;">
+                                    <tbody>
+                                        <tr>
+                                            <td class="text-start py-1" style="color: #111111; font-weight: 700;">SUB TOTAL</td>
+                                            <td class="text-end py-1 text-muted" style="font-weight: 600; width: 25px;">$</td>
+                                            <td class="text-end py-1 fw-bold" style="color: #111111; width: 130px;">
+                                                <span t-out="'{:,.2f}'.format(doc.nv_precio_lista).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            </td>
+                                        </tr>
+                                        <tr t-foreach="doc.nv_ajuste_ids" t-as="ajuste">
+                                            <td class="text-start py-1 ps-2" style="color: #495057;"><span t-field="ajuste.name"/></td>
+                                            <td class="text-end py-1" style="font-weight: 600;" t-out="'-$' if ajuste.importe &lt; 0 else '$'"/>
+                                            <td class="text-end py-1 fw-bold"><span t-out="'{:,.2f}'.format(abs(ajuste.importe)).replace(',', 'X').replace('.', ',').replace('X', '.')"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-start py-1 ps-2" style="color: #495057;">Bonificación Concesionario</td>
+                                            <td class="text-end py-1" style="font-weight: 600;">-$</td>
+                                            <td class="text-end py-1 fw-bold"><span t-out="'{:,.2f}'.format(abs(doc.nv_importe_bonificacion)).replace(',', 'X').replace('.', ',').replace('X', '.')"/></td>
+                                        </tr>
+                                        <tr style="border-top: 1px solid #dee2e6;">
+                                            <td class="text-start py-1" style="color: #111111; font-weight: 700;">SUB TOTAL NETO</td>
+                                            <td class="text-end py-1 text-muted" style="font-weight: 600; width: 25px;">$</td>
+                                            <td class="text-end py-1 fw-bold" style="color: #111111; width: 130px;">
+                                                <span t-out="'{:,.2f}'.format(doc.nv_neto).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-start py-1" style="color: #111111; font-weight: 700;">IVA</td>
+                                            <td class="text-end py-1 text-muted" style="font-weight: 600; width: 25px;">$</td>
+                                            <td class="text-end py-1 fw-bold" style="color: #111111; width: 130px;">
+                                                <span t-out="'{:,.2f}'.format(doc.nv_iva).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            </td>
+                                        </tr>
+                                        <tr style="border-top: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6;">
+                                            <td class="text-start py-1" style="color: #111111; font-weight: 700;">TOTAL</td>
+                                            <td class="text-end py-1 text-muted" style="font-weight: 600; width: 25px;">$</td>
+                                            <td class="text-end py-1 fw-bold" style="color: #111111; width: 130px;">
+                                                <span t-out="'{:,.2f}'.format(doc.nv_total).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            </td>
+                                        </tr>
+                                        <tr style="border-top: 2px solid #212529;">
+                                            <td class="text-end py-2 pe-2" style="color: #111111; font-weight: 800; font-size: 15px;">SALDO A CANCELAR</td>
+                                            <td class="text-end py-2 align-middle text-muted" style="font-weight: 800; font-size: 15px;">$</td>
+                                            <td class="text-end py-2 align-middle fw-bold" style="color: #111111; font-size: 16px;">
+                                                <span t-out="'{:,.2f}'.format(doc.nv_total).replace(',', 'X').replace('.', ',').replace('X', '.')"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table t-if="not nota_venta" class="table table-sm table-borderless" style="width: 100%; margin: 0; font-size: 13.5px; border-collapse: collapse;">
                                     <tbody>
                                         <!-- Cascada: ver sale.order._compute_totales_cotizador -->
                                         <tr>
@@ -499,7 +588,8 @@
                                             </h3>
                                         </div>
                                         <div style="float: right; color: #6c757d; font-size: 12px; line-height: 22px;">
-                                            Cotización <span t-field="doc.name"/>
+                                            <t t-if="nota_venta" t-out="doc.nv_numero"/>
+                                            <t t-else="">Cotización <span t-field="doc.name"/></t>
                                         </div>
                                     </div>
                                     <div class="config-rich-description">
@@ -513,6 +603,55 @@
                         <!-- HOJA COMPLETA DEDICADA: PLANES DE PAGO        -->
                         <!-- ============================================= -->
                         <t t-set="current_planes_mode" t-value="override_planes_mode or env.context.get('print_planes_mode') or ('filtered' if doc.plan_pago_line_ids else 'none')"/>
+                        <!-- Nota de Venta: en lugar del catálogo de planes, el plan elegido y el anexo técnico -->
+                        <t t-if="nota_venta">
+                            <t t-set="current_planes_mode" t-value="'none'"/>
+                            <div style="page-break-inside: avoid; clear: both;" class="pt-3">
+                                <div style="width: 100%; border-bottom: 2px solid #c0282d; margin-bottom: 8px; padding-bottom: 4px;">
+                                    <h3 class="fw-bold mb-0" style="color: #c0282d; font-size: 22px; margin: 0;">Plan de Pago Seleccionado</h3>
+                                </div>
+                                <table class="table table-sm table-borderless mb-2" style="font-size: 13px; width: 100%;">
+                                    <thead style="border-bottom: 2px solid #495057;">
+                                        <tr>
+                                            <th class="text-start" style="font-weight: 700; font-size: 12px; padding: 4px 6px;">PLAN</th>
+                                            <th class="text-end" style="font-weight: 700; font-size: 12px; padding: 4px 6px;">DESC. / REC.</th>
+                                            <th class="text-end" style="font-weight: 700; font-size: 12px; padding: 4px 6px;">TOTAL ESTIMADO</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="border-bottom: 1px solid #dee2e6; color: #212529;">
+                                            <td class="text-start" style="padding: 4px 6px; white-space: pre-line;"><span t-out="doc.nv_plan"/></td>
+                                            <td class="text-end fw-semibold" style="padding: 4px 6px;"><span t-out="doc.nv_plan_pct"/>%</td>
+                                            <td class="text-end fw-bold" style="color: #111111; padding: 4px 6px;">
+                                                <span t-out="doc.nv_total_plan" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <t t-set="anexo_filas" t-value="doc._cotizador_anexo_filas()"/>
+                            <div t-if="anexo_filas" style="page-break-before: always; clear: both;" class="pt-2">
+                                <div style="width: 100%; border-bottom: 2px solid #c0282d; margin-bottom: 8px; padding-bottom: 4px; overflow: hidden;">
+                                    <div style="float: left;">
+                                        <h3 class="fw-bold mb-0" style="color: #c0282d; font-size: 22px; margin: 0;">Anexo Técnico</h3>
+                                    </div>
+                                    <div style="float: right; color: #6c757d; font-size: 13px; line-height: 28px;"><span t-out="doc.nv_numero"/></div>
+                                </div>
+                                <table class="table table-sm" style="font-size: 13px; width: 100%;">
+                                    <tbody>
+                                        <t t-foreach="anexo_filas" t-as="fila">
+                                            <tr t-if="fila['seccion']" class="o_line_section">
+                                                <td colspan="2" class="fw-bold text-center"><span t-out="fila['label']"/></td>
+                                            </tr>
+                                            <tr t-else="" style="border-bottom: 1px solid #dee2e6;">
+                                                <td style="width: 45%; font-weight: 700; padding: 4px 6px;"><span t-out="fila['label']"/></td>
+                                                <td style="padding: 4px 6px;"><span t-out="fila['valor']"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
                         <t t-if="current_planes_mode != 'none'">
                             <t t-set="all_plan_templates" t-value="doc.env['cotizador.plan.pago.template'].search([('active', '=', True)])"/>
                             <t t-set="selected_line_ids" t-value="doc.plan_pago_line_ids.ids if current_planes_mode == 'filtered' and doc.plan_pago_line_ids else False"/>
@@ -675,6 +814,12 @@
     <!-- Templates de Reporte Especializados -->
     <template id="report_cotizacion_planes_todos_document">
         <t t-set="override_planes_mode" t-value="'all'"/>
+        <t t-call="cotizador.report_cotizacion_planes_document"/>
+    </template>
+
+    <!-- Nota de Venta (issue #27): el mismo diseño con el cálculo de la Nota de Venta, el plan elegido y el anexo -->
+    <template id="report_nota_venta_document">
+        <t t-set="nota_venta" t-value="True"/>
         <t t-call="cotizador.report_cotizacion_planes_document"/>
     </template>
 

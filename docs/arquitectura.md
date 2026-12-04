@@ -68,6 +68,7 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 | `static/src/js/cotizador_quote_form.js` | Completa el token firmado del formulario *Solicitar Cotización*. |
 | `static/src/scss/cotizador_frontend.scss` | Estilos de la tienda y el portal (ver [Mantenibilidad › Estilos](mantenibilidad.md#estilos)). |
 | `static/src/components/configurador/` | Configurador del vendedor (OWL + plantilla + estilos). |
+| `models/nota_venta.py`, `views/nota_venta_views.xml` | **Nota de Venta** del pedido confirmado: bonificaciones, ajustes de la operación, cálculo aparte del pedido, plantillas del anexo técnico (propiedades de Odoo) e impresión. |
 | `static/src/components/bcra_alerta/` | Aviso del BCRA del formulario de la cotización: consulta en segundo plano al elegir el cliente. |
 | `static/src/scss/cotizador_backend.scss` | Estilos propios del formulario de la cotización (botones verdes debajo de las líneas). |
 | `static/tests/tours/` | Tours de navegador de los tests. |

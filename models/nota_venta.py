@@ -1,0 +1,315 @@
+"""@file
+Nota de Venta (issue #27): lo que se completa en un pedido después de que el cliente lo confirma.
+
+- **Cálculo de la Nota de Venta**: un cálculo aparte del pedido del cliente, que no cambia. Parte del
+  precio de lista de la cotización (el subtotal de productos), le resta la bonificación del
+  concesionario y le suma o resta los descuentos y recargos de la operación; el IVA se reduce en la
+  misma proporción. El plan de pago es el mismo de la cotización: su porcentaje se aplica al total.
+- **Bonificaciones** (`cotizador.bonificacion`): la lista de opciones la carga el administrador. Los
+  porcentajes son datos comerciales: van en la base, nunca en el código ni en los datos del módulo.
+- **Anexo técnico**: datos de la máquina y del tractor que se piden según el modelo. Cada máquina tiene
+  una plantilla (`cotizador.anexo.plantilla`) con sus preguntas, guardadas como propiedades de Odoo
+  (`fields.Properties`): se agregan y cambian desde la pantalla, sin programar.
+
+La solapa y la impresión son para el personal de Crucianelli: los usuarios externos (concesionarios) no
+ven la solapa ni la lista de bonificaciones, y no pueden escribir esos campos. El anexo técnico lo puede
+completar quien edita el pedido. Nada de esto sale en la cotización del cliente ni en el portal.
+"""
+import re
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError, ValidationError
+
+## Campos de la Nota de Venta que solo escribe el personal de Crucianelli, con el pedido confirmado.
+NV_FIELDS = {'nv_bonificacion_id', 'nv_ajuste_ids'}
+## Campos que se completan solo con el pedido confirmado.
+CONFIRMED_ONLY_FIELDS = NV_FIELDS | {'anexo_tecnico'}
+
+
+class CotizadorBonificacion(models.Model):
+    """Opción de bonificación del concesionario (`cotizador.bonificacion`), cargada por el administrador."""
+    _name = 'cotizador.bonificacion'
+    _description = 'Bonificación del Concesionario'
+    _order = 'sequence, id'
+
+    name = fields.Char(string='Nombre', required=True)
+    sequence = fields.Integer(default=10)
+    porcentaje = fields.Float(string='Porcentaje', required=True,
+                              help='Porcentaje del precio de lista que se le bonifica al concesionario.')
+    active = fields.Boolean(default=True)
+
+    @api.constrains('porcentaje')
+    def _check_porcentaje(self):
+        """El porcentaje va entre 0 y 100.
+
+        @throws ValidationError Si está fuera de ese rango.
+        """
+        for bonificacion in self:
+            if not 0 <= bonificacion.porcentaje <= 100:
+                raise ValidationError(_("El porcentaje de la bonificación va entre 0 y 100."))
+
+
+class CotizadorNvAjuste(models.Model):
+    """Descuento o recargo de la operación en la Nota de Venta (`cotizador.nv.ajuste`).
+
+    Siempre sobre el precio de lista de la cotización (no en cascada). No es una línea del pedido: no
+    cambia lo que confirmó el cliente.
+    """
+    _name = 'cotizador.nv.ajuste'
+    _description = 'Descuento o Recargo de la Nota de Venta'
+    _order = 'sequence, id'
+
+    order_id = fields.Many2one('sale.order', string='Pedido', required=True, ondelete='cascade', index=True)
+    sequence = fields.Integer(default=10)
+    name = fields.Char(string='Descripción', required=True)
+    tipo = fields.Selection([('descuento', 'Descuento'), ('recargo', 'Recargo')], string='Tipo',
+                            required=True, default='descuento')
+    tipo_calculo = fields.Selection([('porcentaje', 'Porcentaje'), ('monto', 'Monto fijo')], string='Cálculo',
+                                    required=True, default='porcentaje')
+    porcentaje = fields.Float(string='Porcentaje', help='Sobre el precio de lista de la cotización.')
+    monto = fields.Monetary(string='Monto fijo', currency_field='currency_id')
+    currency_id = fields.Many2one(related='order_id.currency_id')
+    importe = fields.Monetary(string='Importe', compute='_compute_importe', currency_field='currency_id',
+                              help='Importe del ajuste: negativo si es un descuento.')
+
+    @api.depends('tipo', 'tipo_calculo', 'porcentaje', 'monto', 'order_id.amount_subtotal_productos')
+    def _compute_importe(self):
+        """Importe con signo: porcentaje del precio de lista o el monto fijo."""
+        for ajuste in self:
+            if ajuste.tipo_calculo == 'porcentaje':
+                valor = ajuste.order_id.amount_subtotal_productos * ajuste.porcentaje / 100
+            else:
+                valor = ajuste.monto
+            valor = abs(ajuste.currency_id.round(valor)) if ajuste.currency_id else abs(valor)
+            ajuste.importe = -valor if ajuste.tipo == 'descuento' else valor
+
+    @api.constrains('order_id')
+    def _check_pedido_confirmado(self):
+        """Los ajustes de la Nota de Venta se cargan con el pedido confirmado.
+
+        @throws ValidationError Si el pedido no está confirmado.
+        """
+        for ajuste in self:
+            if ajuste.order_id.state != 'sale':
+                raise ValidationError(_("La Nota de Venta se completa después de confirmar el pedido."))
+
+
+class CotizadorAnexoPlantilla(models.Model):
+    """Plantilla del anexo técnico (`cotizador.anexo.plantilla`): las preguntas de uno o más modelos.
+
+    Las preguntas son la definición de propiedades `anexo_definicion`; los pedidos de las máquinas que usan
+    la plantilla las muestran en `sale.order.anexo_tecnico`. Se editan desde un pedido confirmado (ícono de
+    engranaje del anexo), con permiso de escritura sobre la plantilla.
+    """
+    _name = 'cotizador.anexo.plantilla'
+    _description = 'Plantilla del Anexo Técnico'
+    _order = 'name'
+
+    name = fields.Char(string='Nombre', required=True)
+    active = fields.Boolean(default=True)
+    anexo_definicion = fields.PropertiesDefinition(string='Preguntas del Anexo')
+    modelo_ids = fields.One2many('product.template', 'cotizador_anexo_plantilla_id', string='Máquinas')
+
+
+class ProductTemplateAnexo(models.Model):
+    """Máquina (`product.template`): su plantilla de anexo técnico."""
+    _inherit = 'product.template'
+
+    cotizador_anexo_plantilla_id = fields.Many2one(
+        'cotizador.anexo.plantilla', string='Anexo Técnico', ondelete='restrict',
+        help='Preguntas del anexo técnico que se completan en el pedido confirmado de esta máquina.')
+
+
+class SaleOrderNotaVenta(models.Model):
+    """Pedido (`sale.order`): cálculo de la Nota de Venta y anexo técnico."""
+    _inherit = 'sale.order'
+
+    nv_numero = fields.Char(string='Número de Nota de Venta', compute='_compute_nv_numero')
+    nv_bonificacion_id = fields.Many2one(
+        'cotizador.bonificacion', string='Bonificación del Concesionario', copy=False, ondelete='restrict',
+        help='La que le corresponde al concesionario en esta operación. Obligatoria para imprimir la Nota de Venta.')
+    nv_ajuste_ids = fields.One2many('cotizador.nv.ajuste', 'order_id', string='Descuentos y Recargos de la Operación',
+                                    copy=False)
+    nv_plan = fields.Text(string='Condición de Pago', compute='_compute_nv_plan',
+                          help='El plan de pago elegido en la cotización o en el pedido.')
+    nv_plan_pct = fields.Float(string='Recargo o Descuento del Plan (%)', compute='_compute_nv_plan')
+    nv_precio_lista = fields.Monetary(string='Precio de Lista', compute='_compute_nv_totales',
+                                      help='Subtotal de productos de la cotización, sin descuentos.')
+    nv_importe_bonificacion = fields.Monetary(string='Bonificación', compute='_compute_nv_totales')
+    nv_importe_ajustes = fields.Monetary(string='Descuentos y Recargos', compute='_compute_nv_totales')
+    nv_neto = fields.Monetary(string='Neto de la Nota de Venta', compute='_compute_nv_totales')
+    nv_iva = fields.Monetary(string='IVA de la Nota de Venta', compute='_compute_nv_totales')
+    nv_total = fields.Monetary(string='Total de la Nota de Venta', compute='_compute_nv_totales')
+    nv_total_plan = fields.Monetary(string='Total con el Plan de Pago', compute='_compute_nv_totales')
+
+    cotizador_anexo_plantilla_id = fields.Many2one(
+        'cotizador.anexo.plantilla', string='Plantilla del Anexo', copy=False, ondelete='restrict',
+        help='Se toma de la máquina al confirmar el pedido.')
+    anexo_tecnico = fields.Properties(string='Anexo Técnico', definition='cotizador_anexo_plantilla_id.anexo_definicion',
+                                      copy=False)
+
+    @api.depends('name')
+    def _compute_nv_numero(self):
+        """Número de la Nota de Venta: `NV` y los dígitos del pedido (S00324 → NV 00324)."""
+        for order in self:
+            order.nv_numero = f"NV {re.sub(r'[^0-9]', '', order.name or '')}"
+
+    @api.depends('order_line.is_plan_pago', 'order_line.name', 'order_line.cotizador_pct', 'order_line.display_type')
+    def _compute_nv_plan(self):
+        """Plan de pago del pedido: el texto de su sección y de su línea, y su porcentaje."""
+        for order in self:
+            plan = order.order_line.filtered('is_plan_pago').sorted(lambda l: (l.sequence, l.id))
+            lineas = plan.filtered(lambda l: not l.display_type)
+            textos = plan.filtered('display_type').mapped('name') + lineas[:1].mapped('name')
+            order.nv_plan = '\n'.join(textos) if lineas else False
+            order.nv_plan_pct = lineas[:1].cotizador_pct
+
+    @api.depends('amount_subtotal_productos', 'nv_bonificacion_id.porcentaje', 'nv_ajuste_ids.importe',
+                 'order_line.price_tax', 'nv_plan_pct')
+    def _compute_nv_totales(self):
+        """Cálculo de la Nota de Venta (ver el encabezado del archivo). No modifica el pedido."""
+        externo = self.env['res.partner']._cotizador_es_externo()
+        for order in self:
+            if externo:  # no ven las bonificaciones ni los ajustes: tampoco su resultado
+                order.nv_precio_lista = order.nv_importe_bonificacion = order.nv_importe_ajustes = 0.0
+                order.nv_neto = order.nv_iva = order.nv_total = order.nv_total_plan = 0.0
+                continue
+            round_ = order.currency_id.round
+            lista = order.amount_subtotal_productos
+            bonificacion = -round_(lista * order.nv_bonificacion_id.porcentaje / 100)
+            ajustes = sum(order.nv_ajuste_ids.mapped('importe'))
+            neto = lista + bonificacion + ajustes
+            iva_lista = sum(order.order_line.filtered(
+                lambda l: not l.display_type and l._is_cotizador_product_line()).mapped('price_tax'))
+            iva = round_(iva_lista * neto / lista) if lista else 0.0
+            order.nv_precio_lista = lista
+            order.nv_importe_bonificacion = bonificacion
+            order.nv_importe_ajustes = ajustes
+            order.nv_neto = neto
+            order.nv_iva = iva
+            order.nv_total = neto + iva
+            order.nv_total_plan = round_((neto + iva) * (1 + order.nv_plan_pct / 100))
+
+    def write(self, vals):
+        """Escribe; la Nota de Venta y el anexo se completan solo con el pedido confirmado.
+
+        @param vals Valores a escribir.
+        @return True.
+        @throws AccessError Si un usuario externo escribe los datos de la Nota de Venta.
+        @throws UserError Si el pedido no está confirmado.
+        """
+        if CONFIRMED_ONLY_FIELDS & vals.keys():
+            if NV_FIELDS & vals.keys() and self.env['res.partner']._cotizador_es_externo():
+                raise AccessError(_("La Nota de Venta la completa el personal de Crucianelli."))
+            if any(order.state != 'sale' for order in self):
+                raise UserError(_("La Nota de Venta y el anexo técnico se completan después de confirmar el pedido."))
+        return super().write(vals)
+
+    def action_confirm(self):
+        """Confirma y deja lista la plantilla del anexo técnico de la máquina.
+
+        @return Resultado estándar de la confirmación.
+        """
+        res = super().action_confirm()
+        for order in self.filtered(lambda o: o.state == 'sale' and not o.cotizador_anexo_plantilla_id):
+            order.cotizador_anexo_plantilla_id = order._get_maquina_template().cotizador_anexo_plantilla_id
+        return res
+
+    def action_nv_cargar_anexo(self):
+        """Botón *Cargar anexo técnico*: toma la plantilla de la máquina del pedido.
+
+        Sirve para los pedidos confirmados antes de que la máquina tuviera plantilla.
+
+        @return True.
+        @throws UserError Si el pedido no está confirmado o la máquina no tiene plantilla.
+        """
+        self.ensure_one()
+        plantilla = self._get_maquina_template().cotizador_anexo_plantilla_id
+        if self.state != 'sale':
+            raise UserError(_("El anexo técnico se completa después de confirmar el pedido."))
+        if not plantilla:
+            raise UserError(_("La máquina del pedido no tiene una plantilla de anexo técnico. "
+                              "Se elige en la ficha de la máquina."))
+        self.cotizador_anexo_plantilla_id = plantilla
+        return True
+
+    def action_nv_quitar_plan(self):
+        """Botón *Quitar plan*: borra el plan de pago del pedido para poder elegir otro.
+
+        @return True.
+        """
+        self.ensure_one()
+        self.order_line.filtered('is_plan_pago').with_context(cotizador_ajustar_confirmada=True).unlink()
+        return True
+
+    def _cotizador_anexo_filas(self):
+        """Anexo técnico listo para imprimir.
+
+        @return Lista de dicts `{'seccion': bool, 'label': texto, 'valor': texto}` en el orden de la plantilla;
+                las filas con `seccion` son los títulos (separadores).
+        """
+        self.ensure_one()
+        filas = []
+        for prop in self.read(['anexo_tecnico'])[0]['anexo_tecnico'] or []:
+            if prop.get('type') == 'separator':
+                filas.append({'seccion': True, 'label': prop.get('string') or '', 'valor': ''})
+                continue
+            filas.append({'seccion': False, 'label': prop.get('string') or '', 'valor': self._cotizador_anexo_valor(prop)})
+        return filas
+
+    @staticmethod
+    def _cotizador_anexo_valor(prop):
+        """Valor de una pregunta del anexo como texto.
+
+        @param prop Propiedad con su valor (formato de `read()` de un campo de propiedades).
+        @return Texto para imprimir ('' si está sin completar).
+        """
+        valor, tipo = prop.get('value'), prop.get('type')
+        if tipo == 'boolean':
+            return 'Sí' if valor else 'No'
+        if valor in (None, False, ''):
+            return ''
+        if tipo == 'selection':
+            return dict(prop.get('selection') or []).get(valor, '')
+        if tipo == 'tags':
+            etiquetas = {tag[0]: tag[1] for tag in prop.get('tags') or []}
+            return ', '.join(etiquetas.get(key, '') for key in valor)
+        if tipo == 'many2one':
+            return valor[1] if isinstance(valor, (list, tuple)) else ''
+        if tipo == 'many2many':
+            return ', '.join(item[1] for item in valor)
+        return str(valor)
+
+    def action_imprimir_nota_venta(self):
+        """Botón *Imprimir Nota de Venta*.
+
+        @return Acción del reporte de la Nota de Venta.
+        @throws AccessError Si la pide un usuario externo.
+        @throws UserError Si el pedido no está confirmado o le falta la condición de pago o la bonificación.
+        """
+        self.ensure_one()
+        if self.env['res.partner']._cotizador_es_externo():
+            raise AccessError(_("La Nota de Venta la imprime el personal de Crucianelli."))
+        if self.state != 'sale':
+            raise UserError(_("La Nota de Venta se imprime después de confirmar el pedido."))
+        faltan = [texto for falta, texto in (
+            (not self.nv_plan, _("la condición de pago (plan de pago)")),
+            (not self.nv_bonificacion_id, _("la bonificación del concesionario")),
+        ) if falta]
+        if faltan:
+            raise UserError(_("Para imprimir la Nota de Venta falta elegir %s.", _(" y ").join(faltan)))
+        return self.env.ref('cotizador.action_report_nota_venta').report_action(self)
+
+
+class SaleOrderLineNotaVenta(models.Model):
+    """Línea de pedido: el plan de pago se puede cambiar con el pedido confirmado."""
+    _inherit = 'sale.order.line'
+
+    def _check_line_unlink(self):
+        """Odoo no deja borrar líneas de un pedido confirmado; las del plan de pago sin facturar, sí.
+
+        La condición de pago de la Nota de Venta se elige (y se puede cambiar) después de confirmar.
+
+        @return Líneas que no se pueden borrar.
+        """
+        return super()._check_line_unlink().filtered(lambda line: not line.is_plan_pago or line.invoice_lines)

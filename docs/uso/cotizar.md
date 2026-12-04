@@ -115,6 +115,27 @@ El cliente ve la cotización en el portal (`/my`). Si la puede firmar depende de
 Al **confirmar** (el vendedor, o el cliente al firmar) la cotización pasa a pedido de venta y la oportunidad,
 a ganada. Si el administrador activó *Plan de Pago Obligatorio*, no se puede confirmar sin plan.
 
+## 6. Nota de Venta y anexo técnico
+
+Con el pedido **confirmado** aparecen dos pestañas.
+
+**Información Nota de Venta** (solo el personal de Crucianelli):
+
+- **Condición de Pago**: el plan de pago del pedido. Si no se eligió en la cotización, *Elegir Plan de Pago*;
+  *Quitar Plan* permite cambiarlo. Es el mismo plan de la cotización: su recargo o descuento se aplica al pedido.
+- **Bonificación**: la que le corresponde al concesionario, de la lista que carga el administrador.
+- **Descuentos y Recargos de la Operación**: en porcentaje o monto fijo, siempre sobre el precio de lista de la
+  cotización.
+- Abajo, el cálculo: precio de lista − bonificación ± descuentos y recargos = neto; IVA en la misma proporción;
+  total, y total con el plan de pago.
+- **Imprimir Nota de Venta**: pide que estén elegidos el plan de pago y la bonificación.
+
+Es un cálculo aparte: **no cambia el pedido del cliente** ni aparece en su cotización o en el portal.
+
+**Anexo Técnico**: los datos de la máquina y del tractor que se piden para ese modelo. Lo completa quien edita el
+pedido y sale impreso con la Nota de Venta. Si el pedido se confirmó antes de que la máquina tuviera plantilla,
+*Cargar Anexo Técnico* la toma.
+
 ## Problemas frecuentes
 
 | Qué pasa | Por qué | Qué hacer |

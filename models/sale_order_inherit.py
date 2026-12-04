@@ -320,9 +320,11 @@ class SaleOrderInherit(models.Model):
         pago, sobre el neto con todos ellos. Los de monto fijo no cambian.
         Antes, cada ajuste en porcentaje queda con una línea por grupo de impuestos actual
         (_cotizador_sync_adjustment_groups()).
-        Solo en cotizaciones (borrador o enviada).
+        Solo en cotizaciones (borrador o enviada); en un pedido confirmado, solo al elegir o quitar su plan de
+        pago desde la Nota de Venta (contexto `cotizador_ajustar_confirmada`, models/nota_venta.py).
         """
-        for order in self.filtered(lambda o: o.state in ('draft', 'sent')):
+        confirmadas = self.env.context.get('cotizador_ajustar_confirmada')
+        for order in self.filtered(lambda o: o.state in ('draft', 'sent') or (confirmadas and o.state == 'sale')):
             bases = {}
             for line in order.order_line.filtered(lambda l: not l.display_type and l._is_cotizador_product_line()):
                 bases[line.tax_ids] = bases.get(line.tax_ids, 0.0) + line.price_subtotal

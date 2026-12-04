@@ -76,6 +76,19 @@ En cada producto:
 | *Modelo de Máquina* | Ficha de accesorios | Máquina a la que pertenece el accesorio. |
 | *Atributo de Cantidad* | Categoría de producto | Los accesorios de la categoría van por cantidad, según ese atributo. |
 | *Cantidad (Cotizador)* | Valor de atributo | El número de ese valor (`16 Líneas` → 16). |
+| *Anexo Técnico* | Ficha de la máquina | Plantilla con las preguntas del anexo de sus pedidos. |
+
+## Nota de Venta
+
+En *Ventas › Configuración › Configurador Sembradoras*, con el usuario *Administrador del Configurador*:
+
+- **Bonificaciones de Concesionarios**: las opciones que se pueden elegir en la Nota de Venta, con su porcentaje.
+  Se cargan a mano en cada base: el módulo no trae ninguna, porque son datos comerciales. Los usuarios externos
+  no las ven.
+- **Plantillas del Anexo Técnico**: una por grupo de máquinas con las mismas preguntas. Se crea la plantilla, se le
+  asignan sus máquinas y las preguntas se agregan desde la pestaña *Anexo Técnico* de un pedido confirmado de una
+  de ellas (ícono de engranaje, *Agregar una propiedad*): texto, número, lista de opciones, sí/no o un separador
+  para los títulos ("Info SEMBRADORA", "Info TRACTOR"). Valen para todos los pedidos de la plantilla.
 
 ## Problemas frecuentes
 

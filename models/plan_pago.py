@@ -179,7 +179,8 @@ class PlanPagoTemplateLine(models.Model):
                 'price_unit': 0.0,
                 'sequence': sequence,
             })
-        self.env['sale.order.line'].create(vals_list)
+        # En un pedido confirmado (condición de pago de la Nota de Venta) el importe también se calcula
+        self.env['sale.order.line'].with_context(cotizador_ajustar_confirmada=order.state == 'sale').create(vals_list)
         return {'type': 'ir.actions.act_window_close'}
 
 

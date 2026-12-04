@@ -43,6 +43,7 @@
         'views/crm_team_view.xml',
         'views/res_partner_view.xml',
         'views/sale_report_view.xml',
+        'views/nota_venta_views.xml',
     ],
     'assets': {
         'web.assets_backend': [

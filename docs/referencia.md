@@ -8,6 +8,7 @@ Relaciones de los modelos propios (sin los asistentes). `}o--||` = muchos a uno 
 
 ```mermaid
 erDiagram
+    cotizador_nv_ajuste }o--|| sale_order : order_id
     cotizador_plan_pago_template_line }o--|| cotizador_plan_pago_template : template_id
     product_template_description_line }o--|| product_template : product_tmpl_id
     product_template_description_line }o--o{ product_attribute_value : value_ids
@@ -19,6 +20,15 @@ erDiagram
 ```
 
 ## Modelos propios
+
+### `cotizador.anexo.plantilla` — Plantilla del Anexo Técnico
+
+| Campo | Tipo | Etiqueta | Detalle |
+|---|---|---|---|
+| `active` | boolean | Active |  |
+| `anexo_definicion` | properties_definition | Preguntas del Anexo |  |
+| `modelo_ids` | one2many | Máquinas | → `product.template` |
+| `name` | char | Nombre | obligatorio |
 
 ### `cotizador.bcra.wizard` — Consulta Situación Crediticia BCRA (asistente)
 
@@ -61,6 +71,15 @@ erDiagram
 | `situacion` | selection | Situación | valores: `1`, `2`, `3`, `4`, `5`, `6` |
 | `wizard_id` | many2one | Wizard | → `cotizador.bcra.wizard` |
 
+### `cotizador.bonificacion` — Bonificación del Concesionario
+
+| Campo | Tipo | Etiqueta | Detalle |
+|---|---|---|---|
+| `active` | boolean | Active |  |
+| `name` | char | Nombre | obligatorio |
+| `porcentaje` | float | Porcentaje | obligatorio; Porcentaje del precio de lista que se le bonifica al concesionario. |
+| `sequence` | integer | Sequence |  |
+
 ### `cotizador.configurator.service` — Servicio RPC para el Configurador Visual de Sembradoras (servicio RPC)
 
 Sin campos propios.
@@ -78,6 +97,20 @@ Sin campos propios.
 | `sale_order_id` | many2one | Cotización / Pedido | → `sale.order`; obligatorio |
 | `tipo_ajuste` | selection | Ajuste | valores: `descuento`, `recargo`; obligatorio |
 | `tipo_calculo` | selection | Tipo de Cálculo | valores: `porcentaje`, `monto`; obligatorio |
+
+### `cotizador.nv.ajuste` — Descuento o Recargo de la Nota de Venta
+
+| Campo | Tipo | Etiqueta | Detalle |
+|---|---|---|---|
+| `currency_id` | many2one | Currency | → `res.currency`; related `order_id.currency_id` |
+| `importe` | monetary | Importe | calculado; Importe del ajuste: negativo si es un descuento. |
+| `monto` | monetary | Monto fijo |  |
+| `name` | char | Descripción | obligatorio |
+| `order_id` | many2one | Pedido | → `sale.order`; obligatorio |
+| `porcentaje` | float | Porcentaje | Sobre el precio de lista de la cotización. |
+| `sequence` | integer | Sequence |  |
+| `tipo` | selection | Tipo | valores: `descuento`, `recargo`; obligatorio |
+| `tipo_calculo` | selection | Cálculo | valores: `porcentaje`, `monto`; obligatorio |
 
 ### `cotizador.plan.pago.template` — Plantilla de Plan de Pago
 
@@ -262,6 +295,7 @@ Sin campos propios.
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `available_attribute_value_ids` | many2many | Valores de Atributos Disponibles | → `product.attribute.value`; related `product_tmpl_id.available_attribute_value_ids`; Todos los valores de atributo disponibles para configurar en esta máquina. |
+| `cotizador_anexo_plantilla_id` | many2one | Anexo Técnico | → `cotizador.anexo.plantilla`; related `product_tmpl_id.cotizador_anexo_plantilla_id`; Preguntas del anexo técnico que se completan en el pedido confirmado de esta máquina. |
 | `cotizador_currency_id` | many2one | Moneda del Cotizador | → `res.currency`; obligatorio; related `product_tmpl_id.cotizador_currency_id`; Moneda de los precios de la matriz de este producto: los de sus configuraciones (máquina) o los de sus líneas de accesorio (accesorio). El importador la fija con la moneda elegida al importar. |
 | `cotizador_modelo_id` | many2one | Modelo de Máquina | → `product.template`; related `product_tmpl_id.cotizador_modelo_id`; Máquina a la que pertenece este accesorio. Cada accesorio es de un único modelo: solo puede usarse en configuraciones de esa máquina. |
 | `description_default` | html | Descripción por Defecto | related `product_tmpl_id.description_default`; Descripción general de respaldo si la combinación configurada no coincide con ninguna regla específica. |
@@ -274,6 +308,7 @@ Sin campos propios.
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
 | `available_attribute_value_ids` | many2many | Valores de Atributos Disponibles | → `product.attribute.value`; calculado; Todos los valores de atributo disponibles para configurar en esta máquina. |
+| `cotizador_anexo_plantilla_id` | many2one | Anexo Técnico | → `cotizador.anexo.plantilla`; Preguntas del anexo técnico que se completan en el pedido confirmado de esta máquina. |
 | `cotizador_currency_id` | many2one | Moneda del Cotizador | → `res.currency`; obligatorio; Moneda de los precios de la matriz de este producto: los de sus configuraciones (máquina) o los de sus líneas de accesorio (accesorio). El importador la fija con la moneda elegida al importar. |
 | `cotizador_modelo_id` | many2one | Modelo de Máquina | → `product.template`; Máquina a la que pertenece este accesorio. Cada accesorio es de un único modelo: solo puede usarse en configuraciones de esa máquina. |
 | `description_default` | html | Descripción por Defecto | Descripción general de respaldo si la combinación configurada no coincide con ninguna regla específica. |
@@ -329,11 +364,25 @@ Sin campos propios.
 | `amount_subtotal_productos` | monetary | SUB TOTAL | calculado (guardado); Neto de las líneas de producto (máquina, accesorios y otros productos), sin impuestos. |
 | `amount_total_base` | monetary | TOTAL | calculado (guardado); SUB TOTAL NETO + IVA. |
 | `amount_usados` | monetary | Medios de pago (Usados) | calculado (guardado); Equipos usados tomados como parte de pago (importe negativo, sin IVA). |
+| `anexo_tecnico` | properties | Anexo Técnico | calculado (guardado) |
 | `condiciones_generales` | text | Condiciones Generales | Condiciones comerciales constantes preconfiguradas que se imprimen al pie de la cotización. |
+| `cotizador_anexo_plantilla_id` | many2one | Plantilla del Anexo | → `cotizador.anexo.plantilla`; Se toma de la máquina al confirmar el pedido. |
 | `cotizador_muestra_cantidad` | boolean | Mostrar Cantidad | calculado; Alguna línea tiene una cantidad distinta de 1 (p. ej. un accesorio por línea): solo entonces la lista de líneas muestra la columna Cantidad. |
 | `descuento_line_ids` | one2many | Descuentos Aplicados | → `sale.order.line`; calculado |
 | `equipo_cotizado_id` | many2one | Equipo Cotizado | → `product.template`; calculado (guardado); Modelo de máquina cotizada (categoría Máquina). |
 | `lider_equipo_id` | many2one | Concesionario | → `res.users`; related `team_id.user_id`; Líder del equipo de ventas del vendedor: el usuario del concesionario. Odoo calcula el equipo a partir del vendedor, así que cambia solo al cambiar el vendedor. |
+| `nv_ajuste_ids` | one2many | Descuentos y Recargos de la Operación | → `cotizador.nv.ajuste` |
+| `nv_bonificacion_id` | many2one | Bonificación del Concesionario | → `cotizador.bonificacion`; La que le corresponde al concesionario en esta operación. Obligatoria para imprimir la Nota de Venta. |
+| `nv_importe_ajustes` | monetary | Descuentos y Recargos | calculado |
+| `nv_importe_bonificacion` | monetary | Bonificación | calculado |
+| `nv_iva` | monetary | IVA de la Nota de Venta | calculado |
+| `nv_neto` | monetary | Neto de la Nota de Venta | calculado |
+| `nv_numero` | char | Número de Nota de Venta | calculado |
+| `nv_plan` | text | Condición de Pago | calculado; El plan de pago elegido en la cotización o en el pedido. |
+| `nv_plan_pct` | float | Recargo o Descuento del Plan (%) | calculado |
+| `nv_precio_lista` | monetary | Precio de Lista | calculado; Subtotal de productos de la cotización, sin descuentos. |
+| `nv_total` | monetary | Total de la Nota de Venta | calculado |
+| `nv_total_plan` | monetary | Total con el Plan de Pago | calculado |
 | `plan_pago_line_ids` | many2many | Planes de Pago a Imprimir | → `cotizador.plan.pago.template.line`; Planes que van en la hoja de planes de pago del PDF. Sin ninguno, el PDF no lleva esa hoja. |
 | `portal_confirmation_allowed` | boolean | Firma del Cliente Habilitada | Si el modo es "Habilitado por el Vendedor", active esta casilla para que el cliente pueda ver el botón "Aceptar y Firmar" en el portal web. |
 | `portal_confirmation_mode` | selection | Modo de Aceptación Portal | valores: `standard`, `salesman_enables`, `salesman_only`; obligatorio; Determina si el cliente puede firmar/aceptar esta cotización desde el portal web o si requiere habilitación del comercial. |
@@ -370,14 +419,14 @@ Métodos públicos (invocables por RPC) y quién los llama: botones de vistas, J
 | `cotizador.configurator.service` | `get_config_accessories` | Accesorios de una configuración, con cantidad y precio como quedarán en la orden. | JS `static/src/components/configurador/configurador.js` |
 | `cotizador.configurator.service` | `get_initial_data` | Datos iniciales: la cotización y el catálogo de máquinas. | JS `static/src/components/configurador/configurador.js` |
 | `cotizador.configurator.service` | `get_model_matrix` | Matriz completa de una máquina, para filtrarla en el navegador sin más llamadas. | JS `static/src/components/configurador/configurador.js` |
-| `cotizador.descuento.wizard` | `action_confirm` | Crea las líneas de descuento o recargo (y su sección si falta) y actualiza la oportunidad. | `models/sale_order_inherit.py`; botón en `cotizador.descuento.wizard.form` |
+| `cotizador.descuento.wizard` | `action_confirm` | Crea las líneas de descuento o recargo (y su sección si falta) y actualiza la oportunidad. | `models/nota_venta.py`; `models/sale_order_inherit.py`; botón en `cotizador.descuento.wizard.form` |
 | `cotizador.plan.pago.template.line` | `action_select_line` | Agrega esta opción a la cotización del contexto (`default_sale_order_id` o `active_id`). | `models/plan_pago.py` |
 | `cotizador.plan.pago.wizard.line` | `action_select_line` | Elige esta opción: delega en cotizador.plan.pago.template.line.action_select_line(). | `models/plan_pago.py`; botón en `cotizador.plan.pago.wizard.form` |
 | `engineering.code.wizard` | `action_analyze_file` | Paso 2: cruza las filas del archivo con las variantes y configuraciones del modelo. | botón en `engineering.code.wizard.form` |
 | `engineering.code.wizard` | `action_apply_codes` | Paso 3: escribe los códigos simulados. | botón en `engineering.code.wizard.form` |
 | `engineering.code.wizard` | `action_back_to_upload` | Vuelve al paso 1 descartando el archivo y la simulación. | botón en `engineering.code.wizard.form` |
 | `engineering.code.wizard` | `action_generate_template` | Paso 1: genera la plantilla espejo para que Ingeniería complete los códigos. | botón en `engineering.code.wizard.form` |
-| `equipo.usado.wizard` | `action_confirm` | Crea la línea del usado (y la sección si falta) y actualiza la oportunidad. | `models/sale_order_inherit.py`; botón en `equipo.usado.wizard.form` |
+| `equipo.usado.wizard` | `action_confirm` | Crea la línea del usado (y la sección si falta) y actualiza la oportunidad. | `models/nota_venta.py`; `models/sale_order_inherit.py`; botón en `equipo.usado.wizard.form` |
 | `sembradora.import.wizard` | `action_analyze` | Paso 1: valida los archivos y resume lo que se creará o actualizará. No escribe datos. | botón en `sembradora.import.wizard.form` |
 | `sembradora.import.wizard` | `action_back_to_upload` | Vuelve a la carga de archivos descartando el análisis. | botón en `sembradora.import.wizard.form` |
 | `sembradora.import.wizard` | `action_import` | Paso 2: deja cada máquina del CSV igual al archivo, en una sola transacción. | botón en `sembradora.import.wizard.form` |
@@ -387,14 +436,17 @@ Métodos públicos (invocables por RPC) y quién los llama: botones de vistas, J
 | `product.template` | `get_sequential_configurator_json` | Datos del configurador paso a paso de la ficha de producto en la tienda. | QWeb `views/website_sale_templates.xml` |
 | `res.config.settings` | `get_values` | Lee además las condiciones generales (texto por defecto si no se configuraron). | `models/res_config_settings.py` |
 | `res.config.settings` | `set_values` | Guarda además las condiciones generales: un campo Text no admite `config_parameter`. | `models/res_config_settings.py` |
-| `sale.order` | `action_confirm` | Confirma exigiendo plan de pago si está configurado, y marca ganada la oportunidad. | `models/sale_order_inherit.py` |
+| `sale.order` | `action_confirm` | Confirma y deja lista la plantilla del anexo técnico de la máquina. | `models/nota_venta.py`; `models/sale_order_inherit.py` |
 | `sale.order` | `action_disable_portal_confirmation` | Acción del vendedor: deshabilita la aceptación y firma del cliente en el portal (con nota en el chatter). | QWeb `views/views.xml` |
 | `sale.order` | `action_enable_portal_confirmation` | Acción del vendedor: habilita la aceptación y firma del cliente en el portal (con nota en el chatter). | QWeb `views/views.xml` |
+| `sale.order` | `action_imprimir_nota_venta` | Botón *Imprimir Nota de Venta*. | botón en `sale.order.form.nota.venta` |
+| `sale.order` | `action_nv_cargar_anexo` | Botón *Cargar anexo técnico*: toma la plantilla de la máquina del pedido. | botón en `sale.order.form.nota.venta` |
+| `sale.order` | `action_nv_quitar_plan` | Botón *Quitar plan*: borra el plan de pago del pedido para poder elegir otro. | botón en `sale.order.form.nota.venta` |
 | `sale.order` | `action_open_config_wizard` | Botón *Configurar*: abre el configurador visual sobre esta cotización. | `models/sale_order_inherit.py`; botón en `sale.order.form.inherit.cotizador` |
 | `sale.order` | `action_open_descuento_wizard` | Abre el asistente de descuento comercial. | `models/sale_order_inherit.py`; botón en `sale.order.form.inherit.cotizador` |
 | `sale.order` | `action_open_discount_wizard` | El botón nativo de descuento de Odoo abre el descuento del cotizador. | — |
 | `sale.order` | `action_open_equipo_usado_wizard` | Abre el asistente para tomar un equipo usado como parte de pago. | `models/sale_order_inherit.py`; botón en `sale.order.form.inherit.cotizador` |
-| `sale.order` | `action_open_plan_pago_wizard` | Botón de plan de pago: abre la selección con todas las opciones activas. | `models/plan_pago.py`; botón en `sale.order.form.inherit.cotizador` |
+| `sale.order` | `action_open_plan_pago_wizard` | Botón de plan de pago: abre la selección con todas las opciones activas. | `models/plan_pago.py`; botón en `sale.order.form.inherit.cotizador`; botón en `sale.order.form.nota.venta` |
 | `sale.order` | `action_open_recargo_wizard` | Abre el asistente de descuento en modo recargo (issue #21). | `models/sale_order_inherit.py`; botón en `sale.order.form.inherit.cotizador` |
 | `sale.order` | `action_ver_bcra_wizard` | Botón *Situación BCRA*: consulta el BCRA y abre el informe. | `models/bcra_wizard.py`; botón en `sale.order.form.inherit.cotizador` |
 | `sale.order` | `cotizador_bcra_alerta` | Aviso del BCRA de un cliente, para el widget `cotizador_bcra_alerta` del formulario. | — |
@@ -411,10 +463,15 @@ L = leer, E = escribir, C = crear, B = borrar. Sin fila: el grupo no accede al m
 
 | Modelo | Grupo | Permisos |
 |---|---|---|
+| `cotizador.anexo.plantilla` | Administrador del Configurador | `LECB` |
+| `cotizador.anexo.plantilla` | Role / User | `L---` |
 | `cotizador.bcra.wizard` | Role / User | `LECB` |
 | `cotizador.bcra.wizard.cheque` | Role / User | `LECB` |
 | `cotizador.bcra.wizard.deuda` | Role / User | `LECB` |
+| `cotizador.bonificacion` | Administrador del Configurador | `LECB` |
+| `cotizador.bonificacion` | Role / User | `L---` |
 | `cotizador.descuento.wizard` | Role / User | `LECB` |
+| `cotizador.nv.ajuste` | User: Own Documents Only | `LECB` |
 | `cotizador.plan.pago.template` | Administrador del Configurador | `LECB` |
 | `cotizador.plan.pago.template` | Role / User | `L---` |
 | `cotizador.plan.pago.template.line` | Administrador del Configurador | `LECB` |
