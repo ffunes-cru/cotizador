@@ -159,9 +159,14 @@ class TestExternosRpc(HttpCase):
         self.assertFalse(apps & ocultas_externos)
         self.assertIn('crm.crm_menu_root', apps)
 
+        # Las páginas del sitio le arman el menú de apps a un usuario interno: con una app oculta daban error 500
+        for pagina in ('/my', '/shop'):
+            self.assertEqual(self.url_open(pagina).status_code, 200, f'un externo abre {pagina}')
+
         self.authenticate(self.interno.login, self.interno.login)
         apps = self._apps()
         self.assertIn('website.menu_website_configuration', apps)
+        self.assertEqual(self.url_open('/my').status_code, 200)
         if self.con_ausencias:
             self.assertIn('hr.menu_hr_root', apps)
             self.assertNotIn('hr_holidays.menu_hr_holidays_root', apps, 'Ausencias, solo para quien la gestiona')
