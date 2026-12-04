@@ -241,7 +241,7 @@ def _column_metadata(grid, header_row, col, attributes):
             tipo = 'ESTANDAR' if is_standard else 'OPCIONAL'
         elif 'CALC' in tag or 'PARAM' in tag:
             raw_calc = text
-        elif is_standard:
+        elif _upper_plain(text).strip() == 'ESTANDAR':  # exacto: "Rodado estándar:u" es una regla
             tipo = 'ESTANDAR'
         elif ('REGLA' in tag or not tag) and text.lower() in attribute_names:
             raw_calc = text
@@ -350,7 +350,7 @@ def grids_from_xlsx(content, sheet_names):
     @param content Bytes del archivo.
     @param sheet_names Hojas a leer (las demás no se abren).
     @return Lista de dicts de grilla, en el orden de `sheet_names`.
-    @throws MatrixError Si falta openpyxl o una fórmula no tiene valor calculado (archivo generado por un
+    @throws MatrixError Si falta openpyxl o ninguna fórmula tiene valor calculado (archivo generado por un
             programa que no calcula, p. ej. openpyxl): hay que abrirlo y guardarlo en Excel, LibreOffice o
             Google Sheets.
     """
@@ -359,6 +359,9 @@ def grids_from_xlsx(content, sheet_names):
     values_wb = openpyxl.load_workbook(io.BytesIO(content), data_only=True)
     formulas_wb = openpyxl.load_workbook(io.BytesIO(content), data_only=False)
     grids = []
+    # Una fórmula que da "" se lee igual que una sin calcular (sin valor). El archivo se rechaza solo si
+    # ninguna fórmula tiene valor: ahí seguro no pasó por una planilla.
+    uncalculated, calculated = None, False
     for ws in (values_wb[name] for name in sheet_names if name in values_wb.sheetnames):
         max_row, max_col = ws.max_row, ws.max_column
         values = [list(row) for row in ws.iter_rows(min_row=1, min_col=1, max_row=max_row, max_col=max_col,
@@ -367,10 +370,11 @@ def grids_from_xlsx(content, sheet_names):
         for r, row in enumerate(values):
             for c, value in enumerate(row):
                 source = formulas.cell(row=r + 1, column=c + 1).value
-                if value is None and isinstance(source, str) and source.startswith('='):
-                    raise MatrixError(
-                        f"hoja '{ws.title}', celda {column_letter(c)}{r + 1}: la fórmula no tiene valor calculado. "
-                        f"Abra el archivo en Excel, LibreOffice o Google Sheets y vuelva a guardarlo.")
+                if isinstance(source, str) and source.startswith('='):
+                    if value is None:
+                        uncalculated = uncalculated or f"hoja '{ws.title}', celda {column_letter(c)}{r + 1}"
+                    else:
+                        calculated = True
         hidden = {c - 1 for dim in ws.column_dimensions.values() if dim.hidden and dim.min
                   for c in range(dim.min, (dim.max or dim.min) + 1)}
         grids.append({
@@ -381,6 +385,10 @@ def grids_from_xlsx(content, sheet_names):
             'merges': [[m.min_row - 1, m.min_col - 1, m.max_row - 1, m.max_col - 1] for m in ws.merged_cells.ranges],
             'hidden': ws.sheet_state != 'visible',
         })
+    if uncalculated and not calculated:
+        raise MatrixError(
+            f"{uncalculated}: la fórmula no tiene valor calculado. "
+            f"Abra el archivo en Excel, LibreOffice o Google Sheets y vuelva a guardarlo.")
     return grids
 
 

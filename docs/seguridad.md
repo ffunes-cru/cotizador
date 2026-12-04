@@ -131,6 +131,7 @@ Es la única entrada sin sesión que escribe datos. Protecciones, en orden
 | Captcha (reCAPTCHA v3 / Turnstile) | Bots. | *Ajustes › Sitio web*. Sin captcha configurado la verificación pasa: los ajustes del cotizador lo avisan. |
 | Token firmado del formulario | Bots sin JavaScript, envíos instantáneos, tokens viejos (más de 2 h). | *Tiempo mínimo para completar el formulario* (`cotizador.quote_min_seconds`). |
 | Validación de datos | Solicitudes de un producto que no está publicado, sin contacto o con una configuración de otra máquina. | — |
+| Límite por hora por usuario (portal) | Una cuenta del portal que pide cotizaciones en cadena. El personal interno no tiene límite. | `cotizador.quote_rate_limit_contact` (0 = sin límite). |
 | Límites por hora (solo anónimos) | Abuso desde una IP o con un mismo email/teléfono. | `cotizador.quote_rate_limit_ip`, `cotizador.quote_rate_limit_contact` (0 = sin límite). |
 | Escape de todo el texto | Inyección de HTML en el lead. | — |
 

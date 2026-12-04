@@ -77,6 +77,38 @@ class TestCascade(CotizadorCase):
         self.assertAlmostEqual(order.amount_descuentos, -115.0)
         self.assertEqual(order.order_line.filtered('is_descuento').tax_ids, self.tax)
 
+    def test_update_taxes_keeps_cotizador_taxes(self):
+        """*Actualizar impuestos* no le saca el impuesto a la máquina ni a su descuento."""
+        order = self._discount(self._quote(), tipo_calculo='porcentaje', porcentaje=10)
+        iva = order.amount_iva_productos
+        order._recompute_taxes()
+        self.assertEqual(order.order_line.filtered(lambda l: not l.display_type).mapped('tax_ids'), self.tax)
+        self.assertAlmostEqual(order.amount_iva_productos, iva)
+        self.assertAlmostEqual(order.amount_descuentos, -115.0)
+
+    def test_new_lines_go_to_the_end_of_their_section(self):
+        """Un segundo usado cargado después de un descuento queda en *Equipo Usado*, no debajo de *Descuentos*."""
+        order = self._quote()
+
+        def usado(nombre):
+            self.env['equipo.usado.wizard'].create({
+                'sale_order_id': order.id, 'descripcion': nombre, 'monto': 100}).action_confirm()
+
+        usado('Usado 1')
+        self._discount(order, tipo_calculo='porcentaje', porcentaje=10)
+        usado('Usado 2')
+        self._discount(order, tipo_calculo='monto', monto_fijo=10)
+        secciones, actual = {}, None
+        for line in order.order_line.sorted(lambda l: (l.sequence, l.id)):
+            if line.display_type:
+                actual = line.cotizador_section
+            else:
+                secciones.setdefault(actual, []).append(line)
+        self.assertEqual([l.name for l in secciones['usados']], ['Usado 1', 'Usado 2'])
+        self.assertEqual(len(secciones['descuentos']), 2)
+        self.assertTrue(all(l.is_descuento for l in secciones['descuentos']))
+        self.assertAlmostEqual(order.amount_descuentos, -125.0)  # 10 % de 1150 y 10 fijo, en orden de carga
+
     def test_payment_plan_follows_the_lines_and_simulation_matches(self):
         """El plan se aplica sobre el neto con descuentos, se recalcula y la simulación coincide."""
         template = self.env['cotizador.plan.pago.template'].create({

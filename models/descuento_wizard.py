@@ -132,7 +132,8 @@ class CotizadorDescuentoWizard(models.TransientModel):
             raise ValidationError(_("El descuento supera el neto de la cotización."))
 
         section = 'recargos' if recargo else 'descuentos'
-        sequence = max(order.order_line.mapped('sequence') or [0])
+        # Al final de su sección (o de la cotización, si todavía no existe)
+        sequence = order._cotizador_sequence_in_section(section, len(groups)) - 1
         producto = self.env.ref('cotizador.product_ajuste_recargo' if recargo else 'cotizador.product_ajuste_descuento')
         vals_list = []
         if not order.order_line.filtered(lambda l: l.cotizador_section == section):

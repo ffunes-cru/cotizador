@@ -108,10 +108,13 @@ def parse_price(price_str):
     | '248866.00' / '248,866.00' | 248866.0 |
 
     @param price_str Celda de precio (o None).
-    @return El precio, o None si está vacía o no es un número.
+    @return El precio, o None si está vacía, no es un número, trae más de un número o es negativo.
     """
     clean = re.sub(r'[^\d.,\-]', '', price_str or '')
     if not re.search(r'\d', clean):
+        return None
+    # Un solo número y no negativo: '2 x 1500' juntaría los dígitos (21500)
+    if len(re.findall(r'\d[\d.,]*', price_str)) > 1 or '-' in clean:
         return None
     if ',' in clean and '.' in clean:
         # El último separador que aparece es el decimal
@@ -327,6 +330,11 @@ class SembradoraImportWizard(models.TransientModel):
         @param errors Lista de errores (se agregan los del encabezado).
         @return Columnas de atributo, o None si el archivo no se puede leer.
         """
+        repeated = sorted({c for c in header if c and header.count(c) > 1})
+        if repeated:
+            errors.append(f"{fname}: columnas repetidas {', '.join(repeated)}. Cada columna va una sola vez "
+                          f"(de dos iguales se leería solo la última).")
+            return None
         unknown = [c for c in header if c not in FIXED_COLUMNS and not c.startswith(ATTRIBUTE_PREFIX)]
         if unknown:
             errors.append(f"{fname}: columnas desconocidas {', '.join(unknown)}. Las columnas de atributos deben "
@@ -500,6 +508,25 @@ class SembradoraImportWizard(models.TransientModel):
             check_slugs(f"Valor de {attr['name']}", attr['values'])
         for rtype, _trigger in set(RULE_SUFFIXES.values()):
             check_slugs('Regla', [name for name, t in data['rules'] if t == rtype])
+
+        def check_ids(kind, pairs):
+            """Dos (grupo, nombre) distintos no pueden dar el mismo identificador completo.
+
+            Las partes se unen con `_`, que también sale de los espacios: "Gringa" + "Plus Kit" y
+            "Gringa Plus" + "Kit" dan `gringa_plus_kit`.
+
+            @param kind Qué se compara, para el mensaje.
+            @param pairs Tuplas (grupo, nombre) del CSV.
+            """
+            seen = {}
+            for group, name in pairs:
+                slugs = (slugify(group), slugify(name))
+                other = seen.setdefault('_'.join(slugs), (slugs, group, name))
+                if other[0] != slugs:
+                    errors.append(f"{kind} '{name}' de '{group}' y '{other[2]}' de '{other[1]}' quedan con el mismo "
+                                  f"identificador para el importador: cambie uno de los nombres.")
+        check_ids('Accesorio', data['accessories'])
+        check_ids('Valor', [(a['name'], value) for a in data['attributes'].values() for value in a['values']])
         return errors
 
     # =========================================================================
@@ -649,7 +676,7 @@ class SembradoraImportWizard(models.TransientModel):
         @param data Estructura de _parse().
         @param matches Salida de _match_configs().
         @return dict `{modelo, new, configs_new: [textos], configs_changed: [(id, [cambios])],
-                configs_unchanged: int, configs_deleted: [textos], accessories_new: [nombres],
+                configs_unchanged: int, configs_deleted: [textos], accessories_new: [nombres], accessories_changed: [textos],
                 accessories_archived: [nombres], accessories_restored: [nombres], attributes: [textos]}`.
         """
         tmpl = tmpl or self.env['product.template']
@@ -762,13 +789,30 @@ class SembradoraImportWizard(models.TransientModel):
         @param modelo Nombre de la máquina en el CSV.
         @param tmpl Máquina en Odoo (vacía si es nueva).
         @param data Estructura de _parse().
-        @return dict con `accessories_new`, `accessories_archived` y `accessories_restored`.
+        @return dict con `accessories_new`, `accessories_changed` (cantidad por atributo o moneda),
+                `accessories_archived` y `accessories_restored`.
         """
         Product = self.env['product.product']
         names = sorted(nombre for m, nombre in data['accessories'] if m == modelo)
         found = {nombre: self._find(Product._name, self._xmlid_name('acc', modelo, nombre)) for nombre in names}
         keep = Product.union(*found.values())
+        cat_base = self.env.ref('cotizador.cat_accesorio_base')
+        changed = []
+        for nombre, product in found.items():
+            if not product:
+                continue
+            calc_param = data['accessories'][modelo, nombre]
+            categ = cat_base
+            if calc_param:
+                # La categoría de cantidad puede no existir todavía: se crea al importar
+                categ = self._find('product.category', self._xmlid_name('qty', data['attributes'][calc_param]['name']))
+            if product.categ_id != categ:
+                por = data['attributes'][calc_param]['name'] if calc_param else None
+                changed.append(f"{nombre}: pasa a cotizarse por {por}" if por else f"{nombre}: pasa a cotizarse de a 1")
+            if product.cotizador_currency_id != self.currency_id:
+                changed.append(f"{nombre}: moneda {product.cotizador_currency_id.name or '—'} → {self.currency_id.name}")
         return {
+            'accessories_changed': changed,
             'accessories_new': [nombre for nombre, product in found.items() if not product],
             'accessories_restored': [nombre for nombre, product in found.items() if product and not product.active],
             'accessories_archived': sorted(self._stale_accessories(tmpl, keep).mapped('name')),
@@ -995,6 +1039,7 @@ class SembradoraImportWizard(models.TransientModel):
             ('Configuraciones modificadas', changed),
             ('Configuraciones que se borran', machine['configs_deleted']),
             ('Accesorios nuevos', machine['accessories_new']),
+            ('Accesorios que cambian', machine['accessories_changed']),
             ('Accesorios que se archivan (ya no están en el CSV)', machine['accessories_archived']),
             ('Accesorios que se reactivan', machine['accessories_restored']),
             ('Valores de atributo', machine['attributes']),

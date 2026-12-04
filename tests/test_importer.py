@@ -193,3 +193,24 @@ class TestImporter(CotizadorCase):
         self.assertFalse(wizard.has_errors, wizard.analysis_summary)
         wizard.action_import()
         self.assertEqual(self._config('Pionera', '18 Lineas', '52 cm').price, 2000.0)
+
+    def test_repeated_header_is_an_error(self):
+        """Dos columnas con el mismo nombre: de dos iguales se leería solo la última."""
+        wizard = self._wizard(MATRIX_CSV.replace('ATR_Lineas,ATR_Distancia', 'ATR_Lineas,ATR_Lineas'))
+        self.assertTrue(wizard.has_errors)
+        self.assertIn('columnas repetidas ATR_Lineas', wizard.analysis_summary)
+
+    def test_identifier_collision_across_models_is_an_error(self):
+        """"Gringa" + "Plus Kit" y "Gringa Plus" + "Kit" darían el mismo identificador."""
+        wizard = self._wizard(
+            HEADER
+            + 'Gringa,BASE,1000,,,,,,16 Lineas,52 cm\nGringa,OPCIONAL,,Plus Kit,10,,,,,\n'
+            + 'Gringa Plus,BASE,2000,,,,,,16 Lineas,52 cm\nGringa Plus,OPCIONAL,,Kit,10,,,,,\n')
+        self.assertTrue(wizard.has_errors)
+        self.assertIn('mismo identificador', wizard.analysis_summary)
+
+    def test_price_with_two_numbers_or_negative_is_invalid(self):
+        for cell in ('2 x 1500', '-100'):
+            self.assertIsNone(parse_price(cell), cell)
+        self.assertEqual(parse_price('USD $248.866,00'), 248866.0)
+

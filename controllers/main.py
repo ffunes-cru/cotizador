@@ -8,7 +8,7 @@ Solicitud de cotización (`POST /cotizador/solicitar_cotizacion`), validaciones 
 4. token del formulario: firmado, ni muy rápido ni vencido (ver form_token());
 5. nombre y email o teléfono;
 6. para máquinas, una configuración de esa máquina;
-7. para visitantes anónimos, límites por hora por IP y por email/teléfono.
+7. límites por hora: por IP y por email/teléfono (anónimos) o por usuario (portal).
 
 Después:
 - **visitante anónimo**: solo un lead del CRM (sin contacto ni cotización) y la página de
@@ -158,6 +158,22 @@ class CotizadorWebsiteController(http.Controller):
             recent + self._contact_domain(email, phone), limit=max_contact,
         ) >= max_contact
 
+    def _is_user_rate_limited(self, partner):
+        """Límite de solicitudes por hora de un usuario del portal (0 = sin límite).
+
+        Sin esto una cuenta del portal podría crear oportunidades y cotizaciones en cadena: los límites por IP
+        y por contacto valen solo para anónimos.
+
+        @param partner Contacto del usuario logueado.
+        @return True si alcanzó `cotizador.quote_rate_limit_contact` solicitudes en la última hora.
+        """
+        max_contact = int(request.env['ir.config_parameter'].sudo().get_param(
+            'cotizador.quote_rate_limit_contact', 3) or 0)
+        return bool(max_contact) and request.env['crm.lead'].sudo().with_context(active_test=False).search_count([
+            ('cotizador_request_ip', '!=', False), ('partner_id', '=', partner.id),
+            ('create_date', '>=', fields.Datetime.now() - RATE_LIMIT_WINDOW),
+        ], limit=max_contact) >= max_contact
+
     def _quote_error_redirect(self, template, code):
         """Vuelve a la ficha del producto con el motivo del rechazo.
 
@@ -230,7 +246,12 @@ class CotizadorWebsiteController(http.Controller):
 
         is_public = request.env.user._is_public()
         ip_addr = request.httprequest.remote_addr
-        if is_public and self._is_rate_limited(ip_addr, email, phone):
+        user = request.env.user
+        if is_public:
+            limited = self._is_rate_limited(ip_addr, email, phone)
+        else:  # el personal interno no tiene límite
+            limited = not user._is_internal() and self._is_user_rate_limited(user.partner_id)
+        if limited:
             _logger.warning("[Cotizador Security] Límite de solicitudes web alcanzado: ip=%s", ip_addr)
             return self._quote_error_redirect(template, 'rate_limit')
 
