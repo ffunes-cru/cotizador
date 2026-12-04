@@ -17,7 +17,7 @@ plausible o regla del proyecto incumplida; **baja** = detalle o mejora.
 
 | # | Tema | Detalle |
 |---|---|---|
-| 6 | Accesorios en la tienda | La solicitud web incluye la máquina y su equipamiento estándar; los opcionales se agregan al armar la cotización desde el CRM. |
+| 32 | Editar una máquina ya configurada | *Configurar* siempre agrega otra máquina: no abre la que ya está en la cotización para cambiarla (issue #32). En la tienda no se eligen opcionales, por decisión: la solicitud web lleva la máquina con su equipamiento estándar y los opcionales se agregan al editar la configuración. |
 
 ## Resueltos en diciembre de 2026
 
