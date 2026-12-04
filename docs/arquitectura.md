@@ -68,6 +68,7 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 | `static/src/js/cotizador_quote_form.js` | Completa el token firmado del formulario *Solicitar Cotización*. |
 | `static/src/scss/cotizador_frontend.scss` | Estilos de la tienda y el portal (ver [Mantenibilidad › Estilos](mantenibilidad.md#estilos)). |
 | `static/src/components/configurador/` | Configurador del vendedor (OWL + plantilla + estilos). |
+| `static/src/components/bcra_alerta/` | Aviso del BCRA del formulario de la cotización: consulta en segundo plano al elegir el cliente. |
 | `static/src/scss/cotizador_backend.scss` | Estilos propios del formulario de la cotización (botones verdes debajo de las líneas). |
 | `static/tests/tours/` | Tours de navegador de los tests. |
 | `views/website_sale_templates.xml` | Ficha de producto de la tienda: configurador, modal *Solicitar Cotización*, errores, página de confirmación. |

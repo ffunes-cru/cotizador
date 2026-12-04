@@ -18,7 +18,7 @@ stateDiagram-v2
 
 | Paso | Qué se exige | Qué pasa |
 |---|---|---|
-| Solicitud web (anónima) | Honeypot vacío, captcha, token del formulario, nombre y email o teléfono, configuración de esa máquina, límites por hora. | Solo un **lead** con la configuración, el equipamiento estándar, las notas y la IP. Sin contacto ni cotización. |
+| Solicitud web (anónima) | Honeypot vacío, producto a la venta y publicado, captcha, token del formulario, nombre y email o teléfono, configuración de esa máquina, límites por hora. | Solo un **lead** con la configuración, el equipamiento estándar, las notas y la IP. Sin contacto ni cotización. |
 | Solicitud web (logueado) | Lo mismo, sin límites por hora. | Oportunidad a su nombre y cotización *Enviada* con la máquina y su equipamiento estándar, en la *Lista de Precios de Cotizaciones*. |
 | Crear Cotización (CRM) | El lead tiene configuración y cliente (convertirlo antes). | Cotización con la máquina y su equipamiento estándar; queda vinculada a la oportunidad. |
 | Configurar | Una selección que respete las reglas (ver abajo). | Secciones Máquina / Equipamiento / Accesorios con precios de matriz. Si la cotización no tenía productos, pasa a la *Lista de Precios de Cotizaciones*. |
@@ -156,8 +156,10 @@ stateDiagram-v2
 
 ## Consulta BCRA
 
-- Al elegir un cliente con CUIT en la cotización se consulta la Central de Deudores; si tiene deudas o
-  cheques rechazados aparece un aviso.
+- Al elegir un cliente con CUIT en la cotización se consulta la Central de Deudores **en segundo plano**
+  (widget `cotizador_bcra_alerta` → `sale.order.cotizador_bcra_alerta()`): el formulario no espera la
+  respuesta. Si tiene deudas o cheques rechazados aparece un aviso arriba de la cotización; si la consulta
+  falla no se avisa nada. Al abrir una cotización guardada no se consulta.
 - *Situación BCRA* abre el informe completo. Si la API no responde se muestra el error (nunca "sin
   deudas").
 

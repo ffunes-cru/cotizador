@@ -5,6 +5,8 @@
  * - `cotizador_configurator_tour`: en una cotización abre el configurador, elige la máquina y
  *   sus atributos, cambia la opción de un grupo de opción única, comprueba que una opción que
  *   está en una exclusión se bloquea con la cuchilla (y al revés) y confirma.
+ * - `cotizador_bcra_alerta_tour`: en una cotización cambia el cliente y espera el aviso del BCRA,
+ *   que llega en segundo plano.
  * - `cotizador_website_quote_tour`: en la ficha de la máquina completa los pasos del configurador
  *   de la tienda y envía *Solicitar Cotización* como visitante.
  */
@@ -36,6 +38,18 @@ registry.category("web_tour.tours").add("cotizador_configurator_tour", {
         { trigger: ".cotizador-summary-panel button:contains('Añadir a la Cotización'):enabled", run: "click" },
         { trigger: ".o_section_and_note_list_view tr.o_is_line_section:nth-child(1)" },
         { trigger: ".o_field_product_label_section_and_note_cell:contains('Kit Grueso')" },
+    ],
+});
+
+// Aviso del BCRA: al cambiar el cliente aparece arriba de la cotización sin bloquear el formulario.
+registry.category("web_tour.tours").add("cotizador_bcra_alerta_tour", {
+    steps: () => [
+        { trigger: ".o_form_view:not(:has(.o_cotizador_bcra_alerta))" },
+        { trigger: ".o_field_widget[name='partner_id'] input", run: "edit Deudor Tour" },
+        { trigger: ".o_field_widget[name='partner_id'] .dropdown-item:contains('Deudor Tour')", run: "click" },
+        { trigger: ".o_cotizador_bcra_alerta:contains('deuda total')" },
+        { trigger: ".o_form_button_save", run: "click" },
+        { trigger: ".o_form_saved .o_cotizador_bcra_alerta" },
     ],
 });
 

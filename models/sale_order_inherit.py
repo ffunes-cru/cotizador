@@ -7,7 +7,7 @@ Cotización (`sale.order`) y sus líneas: el núcleo comercial del cotizador.
   usados → SALDO A CANCELAR.
 - **CRM**: crea o actualiza la oportunidad y su ingreso esperado; ganada al confirmar.
 - **Portal**: modos de aceptación (estándar, habilitada por el vendedor, solo el vendedor).
-- **BCRA**: alerta al elegir cliente y botón *Situación BCRA*.
+- **BCRA**: aviso en segundo plano al elegir cliente y botón *Situación BCRA*.
 - **Impresión**: reporte con hoja de planes de pago; el menú *Imprimir* ofrece todos los planes,
   los elegidos o ninguno (un reporte por modo).
 """
@@ -16,7 +16,7 @@ from markupsafe import Markup
 from odoo import Command, _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-from .bcra_service import SITUACION_LABELS, consultar_bcra_completo, format_pesos
+from .bcra_service import consultar_bcra_completo
 
 ## Campos de línea que cambian el neto: al escribirlos se recalculan descuentos y plan de pago.
 AFFECTS_ADJUSTMENTS = {
@@ -355,30 +355,27 @@ class SaleOrderInherit(models.Model):
 
     # --- BCRA Service ---
 
-    @api.onchange('partner_id')
-    def _onchange_partner_id_bcra(self):
-        """Al elegir un cliente con CUIT, consulta el BCRA y avisa si tiene deudas.
+    @api.model
+    def cotizador_bcra_alerta(self, partner_id):
+        """Aviso del BCRA de un cliente, para el widget `cotizador_bcra_alerta` del formulario.
 
-        Si la consulta falla no avisa nada (el detalle está en el botón *Situación BCRA*).
+        El widget lo llama en segundo plano al elegir el cliente, así el vendedor no espera las
+        consultas HTTP. Si la consulta falla no avisa nada (el detalle está en el botón
+        *Situación BCRA*).
 
-        @return Aviso de Odoo (`{'warning': {...}}`) si tiene deudas; si no, None.
+        @param partner_id Id del cliente elegido (res.partner).
+        @return Texto del aviso si el cliente tiene deudas o cheques rechazados; si no, False.
+        @throws AccessError Si el usuario no puede leer ese cliente.
         """
-        if self.partner_id and self.partner_id.vat:
-            data = consultar_bcra_completo(self.partner_id.vat)
-            if data and data.get('success') and data.get('tiene_deuda') and data.get('monto_total_deuda', 0.0) > 0:
-                monto_total = data.get('monto_total_deuda', 0.0)
-                peor_sit = data.get('peor_situacion') or '1'
-                monto_fmt = format_pesos(monto_total)
-                peor_desc = SITUACION_LABELS.get(int(peor_sit), f"Situación {peor_sit}")
-                return {
-                    'warning': {
-                        'title': _("⚠️ Alerta Crediticia - Central de Deudores BCRA"),
-                        'message': _(
-                            "El cliente '%s' (CUIT: %s) registra deudas informadas en el BCRA por un monto total de $ %s (%s).\n\n"
-                            "Puede consultar el detalle completo haciendo clic en el botón 'Situación BCRA'."
-                        ) % (self.partner_id.name, self.partner_id.vat or '', monto_fmt, peor_desc)
-                    }
-                }
+        partner = self.env['res.partner'].browse(partner_id).exists()
+        partner.check_access('read')
+        if not partner.vat:
+            return False
+        data = consultar_bcra_completo(partner.vat)
+        if not data['success'] or not data['tiene_deuda']:
+            return False
+        return _("Central de Deudores del BCRA: %(resumen)s El detalle está en el botón Situación BCRA.",
+                 resumen=data['mensaje_resumen'])
 
     def action_ver_bcra_wizard(self):
         """Botón *Situación BCRA*: consulta el BCRA y abre el informe.
