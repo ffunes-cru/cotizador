@@ -435,4 +435,4 @@ se trabaja directamente en Odoo y se importa sin exportar nada.
 
 - [Conceptos](conceptos.md): configuración, accesorio, reglas y cantidad dinámica.
 - [Recetas › Agregar una columna al importador](recetas.md#agregar-una-columna-al-importador).
-- Código: `models/sembradora_import_wizard.py` (documentado en formato Doxygen).
+- Código: [models/sembradora_import_wizard.py](../models/sembradora_import_wizard.py).

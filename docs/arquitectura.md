@@ -83,8 +83,7 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 | `tests/` | Tests (Python, HTTP y tours). `common.py` tiene el CSV de ejemplo. |
 | `tools/documentacion.py` | Verificador de documentación y generador de [la referencia](referencia.md). |
 | `tools/complejidad.py` | Mide la complejidad ciclomática de cada función y genera la parte automática de [Mantenibilidad](mantenibilidad.md). No lo carga Odoo. |
-| `docs/Doxyfile` | Configuración de Doxygen para la documentación del código. |
-| `mkdocs.yml`, `docs/index.md`, `tools/mkdocs_hooks.py` | Sitio de la documentación con buscador (MkDocs Material). La portada es este README; los enlaces al código abren GitHub. |
+| `docs/conf.py`, `docs/index.md`, `docs/_ext/odoo_codigo.py` | Sitio de la documentación (Sphinx): configuración, portada y menú, y la extensión que arma las páginas de código con sus grafos de llamadas. Ver [Operación técnica](operacion.md#sitio-de-documentación-sphinx). |
 
 La lista completa de modelos, campos, permisos y quién llama a cada método está en la
 [referencia generada](referencia.md). La documentación de cada función está en el código (ver

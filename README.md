@@ -18,7 +18,7 @@ Módulo de Odoo 19 para cotizar maquinaria agrícola configurable de Crucianelli
 
 **Sitio con buscador**: <https://ffunes-cru.github.io/cotizador/>. Se publica solo con cada push a `main`
 (`.github/workflows/docs.yml`); para armarlo en local, ver
-[Operación técnica › Comandos frecuentes](docs/operacion.md#comandos-frecuentes). Los diagramas son
+[Operación técnica › Sitio de documentación](docs/operacion.md#sitio-de-documentación-sphinx). Los diagramas son
 [Mermaid](https://mermaid.js.org/): GitHub, VS Code (con *Markdown Preview Mermaid Support*) y el sitio los
 dibujan solos.
 
@@ -52,7 +52,7 @@ Para quien cambia el código o lo opera en el servidor.
 | [Pendientes](docs/pendientes.md) | Problemas conocidos y decisiones abiertas, con su gravedad. |
 | [Mantenibilidad](docs/mantenibilidad.md) | Complejidad ciclomática de cada función (generada), puntos críticos, mejoras priorizadas y reglas para el código nuevo. |
 | [Referencia](docs/referencia.md) | **Generada** desde Odoo: modelos, campos, permisos, parámetros y quién llama a cada método. |
-| Código (Doxygen) | Cada clase, función y parámetro documentado en el código. HTML navegable: `doxygen docs/Doxyfile` → `docs/api/html/index.html`. |
+| Código | Solo en el sitio: una página por archivo Python, con el docstring, el código y un grafo de llamadas de cada función. |
 
 ## Ramas y despliegue
 
@@ -78,8 +78,8 @@ Después de instalar: activar la moneda de la matriz, elegir la *Lista de Precio
 importar la matriz (ver [Puesta en marcha y ajustes](docs/uso/administracion.md#puesta-en-marcha)).
 
 Opcional: `openpyxl` (plantilla Excel de Teamcenter, sin él se usa CSV; e importar .xlsx), Chrome y `websocket-client` para
-los tours de navegador, `doxygen` para el HTML de la documentación del código.
+los tours de navegador. Para generar el sitio de documentación, Graphviz y los paquetes de `docs/requirements.txt`.
 
 ## Licencia
 
-AGPL-3.0 o posterior: software libre. Ver [`LICENSE`](LICENSE).
+AGPL-3.0 o posterior: software libre. Ver [`LICENSE`](https://github.com/ffunes-cru/cotizador/blob/main/LICENSE).

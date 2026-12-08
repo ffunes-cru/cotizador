@@ -38,14 +38,6 @@ Desde la carpeta de Odoo (`odoo_sv/odoo`), con el entorno virtual:
 # Regenerar docs/referencia.md (el test test_documentacion falla si quedó desactualizado)
 .venv/bin/python odoo-bin shell -d <base_de_prueba> --no-http <<< "from odoo.addons.cotizador.tools.documentacion import escribir; escribir(env)"
 
-# Documentación del código (HTML en docs/api/html/index.html), desde la carpeta del módulo
-doxygen docs/Doxyfile
-
-# Sitio de la documentación con buscador (site/index.html), desde la carpeta del módulo; no necesita Odoo.
-# Primero Doxygen, así el sitio incluye el código. Con `mkdocs serve` en vez de `build` se recarga solo.
-doxygen docs/Doxyfile
-uvx --with mkdocs-material==9.6.14 --with mkdocs-include-markdown-plugin==7.1.5 mkdocs build
-
 # Complejidad ciclomática (regenera docs/mantenibilidad.md), desde la carpeta del módulo; no necesita Odoo
 uv run --no-project --with lizard==1.25.0 python tools/complejidad.py
 ```
@@ -53,6 +45,19 @@ uv run --no-project --with lizard==1.25.0 python tools/complejidad.py
 - Los tours de navegador necesitan Chrome y el paquete `websocket-client` en el entorno virtual
   (`uv pip install --python .venv/bin/python websocket-client`); si faltan, Odoo los omite sin fallar.
 - `-i` sobre un módulo ya instalado **no** lo actualiza: para código nuevo usar `-u`.
+
+## Sitio de documentación (Sphinx)
+
+[Sphinx](https://www.sphinx-doc.org/) es la herramienta con la que Odoo arma su propia documentación. Acá genera
+un sitio web navegable, con buscador, que junta estos documentos y la **referencia del código**: una página por
+archivo Python, con un grafo de llamadas por función. No se guarda en git ni necesita Odoo instalado.
+
+```bash
+# Una vez: instalar Graphviz, que dibuja los grafos (Arch: pacman -S graphviz; Debian/Ubuntu: apt install graphviz)
+# Desde la carpeta del módulo:
+uv run --no-project --with-requirements docs/requirements.txt sphinx-build -W --keep-going docs docs/_build/html
+# Abrir docs/_build/html/index.html en el navegador
+```
 
 ## Problemas comunes
 

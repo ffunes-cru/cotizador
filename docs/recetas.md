@@ -80,7 +80,7 @@ precios en el JavaScript ni en el controller: el servidor los recalcula al confi
 
 ## Documentar código
 
-El código se documenta en formato **Doxygen**, en español. `tests/test_documentacion.py` falla si falta
+El código se documenta en español, con las etiquetas `@file`, `@param` y `@return`. `tests/test_documentacion.py` falla si falta
 algo (lo verifica `tools/documentacion.py`, que también dice exactamente qué falta).
 
 **Python**: el archivo empieza con un docstring `@file`; cada clase y función tiene docstring; cada
@@ -115,8 +115,8 @@ formatCurrency(amount) {
 Qué escribir: **qué hace y por qué**, no cómo (eso lo dice el código). Mencionar quién lo llama si no es
 obvio, las unidades y monedas de los importes, y las reglas de negocio que aplica.
 
-HTML navegable de todo el código: `doxygen docs/Doxyfile` desde la carpeta del módulo, y abrir
-`docs/api/html/index.html` (no se versiona).
+El sitio de documentación muestra cada docstring en la página de código de su archivo, junto al grafo de
+llamadas de la función (ver [Operación técnica](operacion.md#sitio-de-documentación-sphinx)).
 
 ## Actualizar la documentación
 

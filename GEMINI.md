@@ -24,7 +24,7 @@ La documentación del módulo está en `README.md` y `docs/`. Leer antes de camb
   precios, nunca del JavaScript.
 - Las reglas de accesorios están en tres lugares que deben coincidir (`docs/recetas.md#cambiar-una-regla-de-accesorios`).
 - Texto del usuario hacia HTML: `markupsafe.escape` / `Markup`; en JS del sitio, `escapeHtml`.
-- **Documentar todo en formato Doxygen** (`docs/recetas.md#documentar-código`): `@file`, docstring o bloque
+- **Documentar todo el código** (`docs/recetas.md#documentar-código`): `@file`, docstring o bloque
   `/** */` en cada clase y función, `@param` por parámetro, `@return` si devuelve algo.
 - **Complejidad ciclomática ≤ 10** en funciones nuevas y no hacer crecer las que ya pasan de 10
   (`docs/mantenibilidad.md#reglas-para-el-código-nuevo`).
