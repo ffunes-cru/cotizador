@@ -20,9 +20,11 @@ Usuarios › Configurador de Sembradoras*. La matriz de permisos completa está 
 
 Pedido en el issue #1. Se apoya en el estándar de Ventas y agrega solo lo que falta:
 
-- **Concesionario = equipo de ventas** (`crm.team`): el líder estándar (`user_id`) es el usuario del concesionario
-  y los miembros, sus vendedores. Se agrega `cotizador_supervisor_id` (*Supervisor de Zona*,
-  [`models/crm_team.py`](../models/crm_team.py)): la zona son los equipos con el mismo supervisor.
+- **El concesionario es la empresa** (`res.partner` con `es_concesionario`, módulo `concesionarios`), con su
+  **equipo de ventas** (`crm.team`). Las reglas del cotizador miran el equipo: el líder estándar (`user_id`) es
+  el usuario administrador del concesionario y los miembros, sus vendedores. `cotizador_supervisor_id`
+  (*Supervisor de Zona*, [`models/crm_team.py`](../models/crm_team.py)) se lee de la empresa en los equipos de
+  concesionarios y es propio en los equipos internos: la zona son los equipos con el mismo supervisor.
 - **Grupos**: los estándar de Ventas (*solo sus documentos*, *todos los documentos*, *administrador*) más el
   privilegio *Nivel Comercial (Cotizador)* con dos grupos, que implican *solo sus documentos*:
   `cotizador.group_lider_concesionario` y `cotizador.group_supervisor_zona`.

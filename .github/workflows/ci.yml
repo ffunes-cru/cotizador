@@ -31,6 +31,12 @@ jobs:
         with:
           path: cotizador
 
+      # Dependencia: el concesionario es la empresa (módulo concesionarios, repo propio)
+      - uses: actions/checkout@v4
+        with:
+          repository: ffunes-cru/concesionarios
+          path: concesionarios
+
       # Odoo y PostgreSQL con la red del runner (--network host), y por lo tanto con su DNS: con la red propia
       # de los contenedores de Actions, apt a veces no resolvía los espejos de Ubuntu.
       - name: PostgreSQL
@@ -42,7 +48,8 @@ jobs:
       - name: Instalar el cotizador y correr sus tests
         run: |
           docker run --rm --network host --user root -e DB_PORT -e HTTP_PORT \
-            -v "$GITHUB_WORKSPACE/cotizador:/src:ro" --entrypoint bash odoo:19.0 -ec '
+            -v "$GITHUB_WORKSPACE/cotizador:/src:ro" -v "$GITHUB_WORKSPACE/concesionarios:/dep/concesionarios:ro" \
+            --entrypoint bash odoo:19.0 -ec '
               # Cada etapa avisa en el log: si algo se cuelga, se ve dónde
               echo "== Espejos de Ubuntu"
               # Prueba espejos de Ubuntu de a uno: a veces el DNS de los runners no resuelve algún dominio
@@ -60,7 +67,8 @@ jobs:
               # Sin Chrome y websocket-client, Odoo saltea los tests de navegador sin avisar
               timeout 600 apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 \
                 install -y -qq /tmp/chrome.deb python3-websocket > /dev/null
-              mkdir -p /ws/addons && cp -r /src /ws/addons/cotizador && chown -R odoo /ws
+              mkdir -p /ws/addons && cp -r /src /ws/addons/cotizador \
+                && cp -r /dep/concesionarios /ws/addons/concesionarios && chown -R odoo /ws
               # Ausencias (hr_holidays) puede estar instalada en el servidor (payroll depende de ella): con ella corren
               # los tests de lo que no ven los concesionarios (issue #23)
               # sale_management (la app Ventas) está en staging y producción y cambia vistas que cotizador

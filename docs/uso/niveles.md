@@ -5,8 +5,8 @@ administrador: ver [Configurar concesionarios y niveles](../administracion/usuar
 
 ## Qué ve cada nivel
 
-Cada concesionario es un equipo de ventas: su líder es el usuario del concesionario y sus miembros, los
-vendedores. Varios concesionarios forman una zona, a cargo de un supervisor.
+Cada concesionario es una empresa con su equipo de ventas: el líder del equipo es el usuario administrador del
+concesionario y sus miembros, los vendedores. Varios concesionarios forman una zona, a cargo de un supervisor.
 
 | Nivel | Ve | Edita |
 |---|---|---|

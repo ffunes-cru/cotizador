@@ -121,3 +121,59 @@ class TestNivelesUsuario(CotizadorCase):
     def test_gerencia_ve_todo(self):
         self.assertEqual(self._ve(self.gerente, self.todas), self.todas)
         self.cot_vendedor_b.with_user(self.gerente).write({'client_order_ref': 'GERENCIA'})
+
+    # --- El concesionario es la empresa (módulo concesionarios) ---------------------------------------------
+
+    def test_el_supervisor_es_un_dato_del_concesionario(self):
+        """El equipo del concesionario lee el supervisor de la empresa, y las reglas siguen mirando el equipo."""
+        empresa = self.env['res.partner'].create({
+            'name': 'Concesionario C', 'is_company': True, 'es_concesionario': True})
+        equipo = empresa.concesionario_equipo_id
+        self.assertFalse(equipo.cotizador_supervisor_id)
+        empresa.concesionario_supervisor_id = self.supervisor
+        self.assertEqual(equipo.cotizador_supervisor_id, self.supervisor)
+        cotizacion = self.env['sale.order'].create({
+            'partner_id': self.partner.id, 'pricelist_id': self.pricelist.id,
+            'user_id': self.vendedor_b.id, 'team_id': equipo.id})
+        self.assertTrue(cotizacion.with_user(self.supervisor).search_count([('id', '=', cotizacion.id)]))
+        # Cambiarlo desde el equipo lo cambia en la empresa
+        equipo.cotizador_supervisor_id = False
+        self.assertFalse(empresa.concesionario_supervisor_id)
+        self.assertFalse(cotizacion.with_user(self.supervisor).search_count([('id', '=', cotizacion.id)]))
+        # Un equipo interno guarda el suyo
+        self.assertEqual(self.conc_a.cotizador_supervisor_id, self.supervisor)
+        self.assertFalse(self.conc_a.concesionario_id)
+
+    def test_migracion_enlaza_los_equipos_con_su_empresa(self):
+        """Los equipos que ya existían quedan enlazados con la empresa del contacto de su líder."""
+        Partner = self.env['res.partner']
+        empresa_a = Partner.create({'name': 'Concesionario A SA', 'is_company': True})
+        self.lider_a.partner_id.parent_id = empresa_a
+        self.vendedor_a.partner_id.parent_id = empresa_a
+        # La empresa de B ya la marcó posventa: tiene un equipo automático, con el líder sumado como miembro
+        empresa_b = Partner.create({'name': 'Concesionario B SA', 'is_company': True})
+        self.lider_b.partner_id.parent_id = empresa_b
+        empresa_b.es_concesionario = True
+        automatico = empresa_b.concesionario_equipo_id
+        self.assertIn(self.lider_b, automatico.member_ids)
+
+        self.assertEqual(self.env['crm.team']._cotizador_enlazar_concesionarios(), 2)
+        self.assertEqual(self.conc_a.concesionario_id, empresa_a)
+        self.assertTrue(empresa_a.es_concesionario)
+        self.assertEqual(empresa_a.concesionario_supervisor_id, self.supervisor)
+        self.assertEqual(empresa_a.concesionario_equipo_ids, self.conc_a)
+        self.assertEqual(self.conc_b.concesionario_id, empresa_b)
+        self.assertFalse(automatico.exists())
+        self.assertEqual(self.vendedor_a._concesionarios(), empresa_a)
+        # Volver a correrla no cambia nada
+        self.assertEqual(self.env['crm.team']._cotizador_enlazar_concesionarios(), 0)
+
+    def test_migracion_no_toca_equipos_internos_ni_en_uso(self):
+        """Un líder sin empresa deja el equipo como interno; una empresa con un equipo en uso no se pisa."""
+        self.assertEqual(self.env['crm.team']._cotizador_enlazar_concesionarios(), 0)
+        empresa = self.env['res.partner'].create({'name': 'Concesionario A SA', 'is_company': True, 'es_concesionario': True})
+        empresa.concesionario_equipo_id.user_id = self.vendedor_b
+        self.lider_a.partner_id.parent_id = empresa
+        self.assertEqual(self.env['crm.team']._cotizador_enlazar_concesionarios(), 0)
+        self.assertFalse(self.conc_a.concesionario_id)
+

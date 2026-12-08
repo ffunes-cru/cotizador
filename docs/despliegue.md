@@ -37,7 +37,8 @@ environments `staging` y `produccion` del repo.
 
 ## Primera vez en un entorno
 
-- **Orden**: primero `cotizador` y después `cotizador_spreadsheet`, que depende de él y de `spreadsheet_oca`.
+- **Orden**: primero `concesionarios` (el concesionario es la empresa; repo propio, también lo usa posventa),
+  después `cotizador` y al final `cotizador_spreadsheet`, que depende de él y de `spreadsheet_oca`.
 - `spreadsheet_oca` es de [OCA/spreadsheet](https://github.com/OCA/spreadsheet/tree/19.0): alcanza con instalar ese
   módulo del repositorio.
 - Después de instalar: moneda de la matriz, *Lista de Precios de Cotizaciones* e importar la matriz (ver

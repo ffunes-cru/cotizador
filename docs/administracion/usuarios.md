@@ -1,15 +1,19 @@
 # Configurar concesionarios y niveles
 
-Cada concesionario es un equipo de ventas, y cada usuario tiene un nivel que define qué cotizaciones y
+Cada concesionario es una empresa con su equipo de ventas, y cada usuario tiene un nivel que define qué cotizaciones y
 oportunidades ve y edita. Lo configura un administrador de Odoo. Qué ve cada nivel está en
 [Niveles de usuario](../uso/niveles.md).
 
 ## Crear un concesionario
 
-1. Entrar a **Ventas ‣ Configuración ‣ Equipos de ventas** y crear un equipo por concesionario.
-2. En el líder del equipo, elegir el usuario del concesionario.
-3. En los miembros, agregar a sus vendedores.
-4. En **Supervisor de Zona**, elegir al supervisor de la zona del concesionario.
+1. Entrar a **Ventas ‣ Configuración ‣ Configurador Sembradoras ‣ Concesionarios** y crear la empresa del
+   concesionario. Odoo arma su equipo de ventas. El mismo concesionario vale para posventa.
+2. En **Supervisor de Zona**, elegir al supervisor de la zona del concesionario.
+3. Abrir su **Equipo de Ventas** y, en el líder del equipo, elegir el usuario administrador del concesionario.
+4. En los miembros, agregar a sus vendedores. Un usuario interno cuyo contacto depende de la empresa del
+   concesionario queda solo de miembro.
+
+Un equipo de ventas sin concesionario es un equipo interno: el supervisor se le carga en el mismo equipo.
 
 Los equipos con el mismo supervisor forman su zona. La lista de equipos se puede agrupar por
 **Supervisor de Zona**.
