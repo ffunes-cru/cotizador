@@ -2,15 +2,15 @@
 
 Referencia completa de lo que lee el importador de la **matriz**: configuraciones válidas de cada máquina y
 su precio, accesorios compatibles con su precio, reglas entre accesorios y equipamiento estándar. El paso a paso
-para importar está en [Mantener la matriz](uso/matriz.md); acá, el detalle de cada columna, fila y mensaje.
+para importar está en [Importar la matriz](administracion/matriz-importar.md); acá, el detalle de cada columna,
+fila y mensaje.
 
 Lee **CSV** con el formato de este documento (§2) y **planillas** (§11): archivos Excel (`.xlsx`) y,
 con el módulo `cotizador_spreadsheet`, planillas de Odoo. Las planillas tienen el diseño de la
 **planilla de configuraciones** (la que se trabaja a mano, §11.1), que el importador convierte a este CSV.
 
-**Menú:** *Ventas › Configuración › Configurador Sembradoras › Importar Configuraciones*
-**Permisos:** grupo *Configurador de Sembradoras / Administrador del Configurador*.
-**Código:** asistente `sembradora.import.wizard` (`models/sembradora_import_wizard.py`).
+Se importa desde **Ventas ‣ Configuración ‣ Configurador Sembradoras ‣ Importar Configuraciones**, con el
+permiso **Administrador del Configurador**.
 
 ---
 
@@ -355,7 +355,7 @@ revisarlas antes de importar.
 
 Es la planilla de configuraciones tal como se trabaja: una fila por configuración (o varias, si suma
 variantes de un accesorio) y una columna por accesorio. Reemplaza al script de Google Sheets que la
-convertía al CSV. Código: `models/config_sheet.py`.
+convertía al CSV.
 
 ```text
       A            B          C           D (oculta)  E        F            G          H              I            J       K
@@ -435,4 +435,5 @@ se trabaja directamente en Odoo y se importa sin exportar nada.
 
 - [Conceptos](conceptos.md): configuración, accesorio, reglas y cantidad dinámica.
 - [Recetas › Agregar una columna al importador](recetas.md#agregar-una-columna-al-importador).
-- Código: `models/sembradora_import_wizard.py` (documentado en formato Doxygen).
+- Código: [models/sembradora_import_wizard.py](../models/sembradora_import_wizard.py) (asistente
+  `sembradora.import.wizard`) y [models/config_sheet.py](../models/config_sheet.py) (planilla de configuraciones).

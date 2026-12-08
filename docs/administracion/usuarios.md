@@ -1,0 +1,66 @@
+# Configurar concesionarios y niveles
+
+Cada concesionario es un equipo de ventas, y cada usuario tiene un nivel que define qué cotizaciones y
+oportunidades ve y edita. Lo configura un administrador de Odoo. Qué ve cada nivel está en
+[Niveles de usuario](../uso/niveles.md).
+
+## Crear un concesionario
+
+1. Entrar a **Ventas ‣ Configuración ‣ Equipos de ventas** y crear un equipo por concesionario.
+2. En el líder del equipo, elegir el usuario del concesionario.
+3. En los miembros, agregar a sus vendedores.
+4. En **Supervisor de Zona**, elegir al supervisor de la zona del concesionario.
+
+Los equipos con el mismo supervisor forman su zona. La lista de equipos se puede agrupar por
+**Supervisor de Zona**.
+
+## Asignar el nivel de un usuario
+
+1. Entrar a **Ajustes ‣ Usuarios** y abrir el usuario.
+2. En la sección de Ventas, completar el permiso de Ventas y **Nivel Comercial (Cotizador)** según la tabla.
+
+| Nivel | Permiso de Ventas | Nivel Comercial (Cotizador) |
+|---|---|---|
+| Vendedor | Solo sus documentos. | Sin elegir: **Vendedor (solo lo suyo)**. |
+| Líder de concesionario | Solo sus documentos. | **Líder de Concesionario**. |
+| Supervisor de zona | Solo sus documentos. | **Supervisor de Zona**. |
+| Gerencia | Todos los documentos, o administrador. | Sin elegir. |
+
+Un líder ve lo de todos los equipos que lidera, y un supervisor, lo de todos los que supervisa: no hace falta un
+usuario por zona.
+
+## Usuarios externos
+
+Al crear un usuario interno con un correo que no es de Crucianelli, queda marcado solo como
+**Usuario externo (concesionario)**, en **Origen del Usuario (Cotizador)**. Un usuario externo:
+
+- ve solo los clientes de su concesionario: los que cargan él o sus compañeros, y los de las cotizaciones de su
+  concesionario;
+- no ve ninguna cuenta bancaria;
+- no ve lo que no tiene vendedor y no es de su concesionario, por ejemplo las solicitudes de la tienda web;
+- al cargar un cliente, completa solo razón social, CUIT, correo, teléfono, localidad y provincia, y no puede
+  repetir un CUIT de su concesionario.
+
+:::{note}
+Si un empleado de Crucianelli quedó marcado como externo, quitarle **Usuario externo (concesionario)** en su
+usuario. Los dominios de correo del personal se definen en un parámetro del sistema: ver
+[Operación técnica](../operacion.md#parámetros-del-sistema).
+:::
+
+## Compartir un cliente con un concesionario
+
+Sirve para que un concesionario vea un cliente de la base de Crucianelli.
+
+1. Abrir el cliente.
+2. En la pestaña de ventas y compras, agregar el concesionario en **Concesionarios**.
+
+También se comparte solo al crear una cotización con ese cliente y ese concesionario.
+
+:::{tip}
+Si el mismo cliente trabaja con dos concesionarios, cada uno tiene su ficha. Para verlo unificado, agrupar el
+análisis de ventas por **CUIT**.
+:::
+
+:::{seealso}
+[Seguridad](../seguridad.md#usuarios-externos-concesionarios): cómo se controla lo que ve un usuario externo.
+:::

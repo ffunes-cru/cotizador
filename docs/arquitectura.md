@@ -41,53 +41,53 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 
 | Archivo | Contenido |
 |---|---|
-| `sembradora_config.py` | **Matriz**: `sembradora.config.rel` (configuración: combinación, precio, accesorios). Restricciones de combinación única y de reglas; oferta de accesorios (`_get_accessory_offer`), validación de una selección y creación de la variante. `validate_rule_set()` es la validación de reglas que comparten la restricción y el importador. |
-| `sembradora_config_acc_line.py` | Línea de accesorio de una configuración: precio, reglas, estándar, habilitante. Exige que el accesorio sea del mismo modelo. |
-| `sembradora_accessory_rule.py` | Reglas: exclusión, inclusión y opción única. |
-| `product_template_inherit.py` | Máquinas y accesorios (`is_maquina`, `is_accesorio`, *Moneda del Cotizador*, *Modelo de Máquina*); **precios de matriz** (`_price_compute`); combinaciones posibles e índice en caché de configuraciones; JSON del configurador de la tienda; descripción paramétrica. |
-| `product_category_inherit.py` | *Atributo de Cantidad* de una categoría (accesorios por línea, por metro…). |
-| `product_attribute_inherit.py` | Opciones de visualización del atributo; `cotizador_qty` del valor. |
-| `sale_order_inherit.py` | **Cotización**: alta de una configuración, cascada de totales, sincronización con el CRM, modos de aceptación en el portal, BCRA, impresión. Líneas: `cotizador_section` y marcas de descuento, usado y plan de pago. |
-| `crm_lead_inherit.py` | Oportunidad: configuración pedida en la web, IP, *Crear Cotización*, ingreso esperado en moneda de la compañía. |
-| `res_partner.py`, `res_users.py` | Usuarios externos (concesionarios) y de qué concesionarios es cada cliente: ver [Seguridad](seguridad.md#usuarios-externos-concesionarios). |
-| `crm_team.py` | Equipo de ventas = concesionario: *Supervisor de Zona* para los niveles de usuario (reglas en `security/`, ver [Seguridad](seguridad.md#niveles-comerciales-concesionario-zona-gerencia)). |
-| `configurator_service.py` | RPC del configurador del vendedor. |
-| `sembradora_import_wizard.py` | Importador CSV (ver [importador](importador.md)). |
-| `engineering_code_wizard.py` | Códigos Teamcenter: plantilla, simulación y aplicación por SQL. |
-| `plan_pago.py` | Plantillas de planes de pago y su asistente de selección. |
-| `descuento_wizard.py`, `equipo_usado_wizard.py` | Asistentes de descuento o recargo comercial y toma de usado. |
-| `bcra_service.py`, `bcra_wizard.py` | Cliente de la API del BCRA (funciones puras) y el informe. |
-| `res_company.py`, `res_config_settings.py` | Ajustes (compañía y parámetros). |
+| [`sembradora_config.py`](../models/sembradora_config.py) | **Matriz**: `sembradora.config.rel` (configuración: combinación, precio, accesorios). Restricciones de combinación única y de reglas; oferta de accesorios (`_get_accessory_offer`), validación de una selección y creación de la variante. `validate_rule_set()` es la validación de reglas que comparten la restricción y el importador. |
+| [`sembradora_config_acc_line.py`](../models/sembradora_config_acc_line.py) | Línea de accesorio de una configuración: precio, reglas, estándar, habilitante. Exige que el accesorio sea del mismo modelo. |
+| [`sembradora_accessory_rule.py`](../models/sembradora_accessory_rule.py) | Reglas: exclusión, inclusión y opción única. |
+| [`product_template_inherit.py`](../models/product_template_inherit.py) | Máquinas y accesorios (`is_maquina`, `is_accesorio`, *Moneda del Cotizador*, *Modelo de Máquina*); **precios de matriz** (`_price_compute`); combinaciones posibles e índice en caché de configuraciones; JSON del configurador de la tienda; descripción paramétrica. |
+| [`product_category_inherit.py`](../models/product_category_inherit.py) | *Atributo de Cantidad* de una categoría (accesorios por línea, por metro…). |
+| [`product_attribute_inherit.py`](../models/product_attribute_inherit.py) | Opciones de visualización del atributo; `cotizador_qty` del valor. |
+| [`sale_order_inherit.py`](../models/sale_order_inherit.py) | **Cotización**: alta de una configuración, cascada de totales, sincronización con el CRM, modos de aceptación en el portal, BCRA, impresión. Líneas: `cotizador_section` y marcas de descuento, usado y plan de pago. |
+| [`crm_lead_inherit.py`](../models/crm_lead_inherit.py) | Oportunidad: configuración pedida en la web, IP, *Crear Cotización*, ingreso esperado en moneda de la compañía. |
+| [`res_partner.py`](../models/res_partner.py), [`res_users.py`](../models/res_users.py) | Usuarios externos (concesionarios) y de qué concesionarios es cada cliente: ver [Seguridad](seguridad.md#usuarios-externos-concesionarios). |
+| [`crm_team.py`](../models/crm_team.py) | Equipo de ventas = concesionario: *Supervisor de Zona* para los niveles de usuario (reglas en `security/`, ver [Seguridad](seguridad.md#niveles-comerciales-concesionario-zona-gerencia)). |
+| [`configurator_service.py`](../models/configurator_service.py) | RPC del configurador del vendedor. |
+| [`sembradora_import_wizard.py`](../models/sembradora_import_wizard.py) | Importador CSV (ver [importador](importador.md)). |
+| [`engineering_code_wizard.py`](../models/engineering_code_wizard.py) | Códigos Teamcenter: plantilla, simulación y aplicación por SQL. |
+| [`plan_pago.py`](../models/plan_pago.py) | Plantillas de planes de pago y su asistente de selección. |
+| [`descuento_wizard.py`](../models/descuento_wizard.py), [`equipo_usado_wizard.py`](../models/equipo_usado_wizard.py) | Asistentes de descuento o recargo comercial y toma de usado. |
+| [`bcra_service.py`](../models/bcra_service.py), [`bcra_wizard.py`](../models/bcra_wizard.py) | Cliente de la API del BCRA (funciones puras) y el informe. |
+| [`res_company.py`](../models/res_company.py), [`res_config_settings.py`](../models/res_config_settings.py) | Ajustes (compañía y parámetros). |
 
 ### Web, vistas y datos
 
 | Archivo / carpeta | Contenido |
 |---|---|
-| `controllers/main.py` | Token del formulario, solicitud de cotización (lead u oportunidad + cotización) y bloqueo de checkout, express checkout y transacción de pago en modo "Solo cotización". |
-| `static/src/js/cotizador_sequential_configurator.js` | Configurador paso a paso de la ficha de la máquina en la tienda. |
-| `static/src/js/cotizador_quote_form.js` | Completa el token firmado del formulario *Solicitar Cotización*. |
-| `static/src/scss/cotizador_frontend.scss` | Estilos de la tienda y el portal (ver [Mantenibilidad › Estilos](mantenibilidad.md#estilos)). |
+| [`controllers/main.py`](../controllers/main.py) | Token del formulario, solicitud de cotización (lead u oportunidad + cotización) y bloqueo de checkout, express checkout y transacción de pago en modo "Solo cotización". |
+| [`static/src/js/cotizador_sequential_configurator.js`](../static/src/js/cotizador_sequential_configurator.js) | Configurador paso a paso de la ficha de la máquina en la tienda. |
+| [`static/src/js/cotizador_quote_form.js`](../static/src/js/cotizador_quote_form.js) | Completa el token firmado del formulario *Solicitar Cotización*. |
+| [`static/src/scss/cotizador_frontend.scss`](../static/src/scss/cotizador_frontend.scss) | Estilos de la tienda y el portal (ver [Mantenibilidad › Estilos](mantenibilidad.md#estilos)). |
 | `static/src/components/configurador/` | Configurador del vendedor (OWL + plantilla + estilos). |
-| `models/nota_venta.py`, `views/nota_venta_views.xml` | **Nota de Venta** del pedido confirmado: bonificaciones, ajustes de la operación, cálculo aparte del pedido, plantillas del anexo técnico (propiedades de Odoo) e impresión. |
+| [`models/nota_venta.py`](../models/nota_venta.py), [`views/nota_venta_views.xml`](../views/nota_venta_views.xml) | **Nota de Venta** del pedido confirmado: bonificaciones, ajustes de la operación, cálculo aparte del pedido, plantillas del anexo técnico (propiedades de Odoo) e impresión. |
 | `static/src/components/bcra_alerta/` | Aviso del BCRA del formulario de la cotización: consulta en segundo plano al elegir el cliente. |
-| `static/src/scss/cotizador_backend.scss` | Estilos propios del formulario de la cotización (botones verdes debajo de las líneas). |
+| [`static/src/scss/cotizador_backend.scss`](../static/src/scss/cotizador_backend.scss) | Estilos propios del formulario de la cotización (botones verdes debajo de las líneas). |
 | `static/tests/tours/` | Tours de navegador de los tests. |
-| `views/website_sale_templates.xml` | Ficha de producto de la tienda: configurador, modal *Solicitar Cotización*, errores, página de confirmación. |
-| `views/portal_templates.xml` | Cotización en el portal con la cascada de totales y los modos de aceptación. |
-| `views/views.xml` | Formulario de la cotización: botones del cotizador y totales. |
+| [`views/website_sale_templates.xml`](../views/website_sale_templates.xml) | Ficha de producto de la tienda: configurador, modal *Solicitar Cotización*, errores, página de confirmación. |
+| [`views/portal_templates.xml`](../views/portal_templates.xml) | Cotización en el portal con la cascada de totales y los modos de aceptación. |
+| [`views/views.xml`](../views/views.xml) | Formulario de la cotización: botones del cotizador y totales. |
 | `views/*_view(s).xml` | Resto de las pantallas, menús y acciones cliente. |
-| `report/report_cotizacion_planes.xml` | Cotización impresa con hoja de planes de pago. |
-| `data/product_category_data.xml` | Categorías *Máquina* y *Accesorio* (`noupdate`). |
-| `data/product_plan_pago_data.xml` | Un producto de servicio por tipo de plan de pago. |
+| [`report/report_cotizacion_planes.xml`](../report/report_cotizacion_planes.xml) | Cotización impresa con hoja de planes de pago. |
+| [`data/product_category_data.xml`](../data/product_category_data.xml) | Categorías *Máquina* y *Accesorio* (`noupdate`). |
+| [`data/product_plan_pago_data.xml`](../data/product_plan_pago_data.xml) | Un producto de servicio por tipo de plan de pago. |
 | `security/` | Grupo *Administrador del Configurador*, niveles comerciales (*Líder de Concesionario*, *Supervisor de Zona*) con sus reglas, y permisos por modelo. |
 | `tests/` | Tests (Python, HTTP y tours). `common.py` tiene el CSV de ejemplo. |
-| `tools/documentacion.py` | Verificador de documentación y generador de [la referencia](referencia.md). |
-| `tools/complejidad.py` | Mide la complejidad ciclomática de cada función y genera la parte automática de [Mantenibilidad](mantenibilidad.md). No lo carga Odoo. |
-| `docs/Doxyfile` | Configuración de Doxygen para la documentación del código. |
-| `mkdocs.yml`, `docs/index.md`, `tools/mkdocs_hooks.py` | Sitio de la documentación con buscador (MkDocs Material). La portada es este README; los enlaces al código abren GitHub. |
+| [`tools/documentacion.py`](../tools/documentacion.py) | Verificador de documentación y generador de [la referencia](referencia.md). |
+| [`tools/complejidad.py`](../tools/complejidad.py) | Mide la complejidad ciclomática de cada función y genera la parte automática de [Mantenibilidad](mantenibilidad.md). No lo carga Odoo. |
+| `docs/conf.py`, `docs/index.md`, `docs/_ext/odoo_codigo.py` | Sitio de la documentación (Sphinx): configuración, portada y menú, y la extensión que arma las páginas de código con sus grafos de llamadas. Ver [Herramientas](herramientas.md#sitio-de-documentación-sphinx). |
 
 La lista completa de modelos, campos, permisos y quién llama a cada método está en la
-[referencia generada](referencia.md). La documentación de cada función está en el código (ver
+[referencia generada](referencia.md). La documentación de cada función está en el código y se lee, con su
+grafo de llamadas, en las [páginas de código](codigo/index.md) del sitio (ver
 [Recetas › Documentar código](recetas.md#documentar-código)).
 
 ## Cómo viaja un pedido

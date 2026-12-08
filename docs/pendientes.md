@@ -23,15 +23,15 @@ De la revisión de código de diciembre:
 - Seguridad: un concesionario externo podía poner por RPC, en una cotización con máquina, un cliente que
   no ve: la sincronización con el CRM (con sudo) lo compartía con su concesionario antes del control. Lo
   mismo con la oportunidad de otro concesionario, que quedaba a su nombre. Ahora se controla la lectura
-  del cliente y de la oportunidad antes de escribir (`tests/test_visibilidad_externos.py`).
+  del cliente y de la oportunidad antes de escribir ([`tests/test_visibilidad_externos.py`](../tests/test_visibilidad_externos.py)).
 - Cascada: un descuento, recargo o plan en porcentaje no alcanzaba a los productos de otra alícuota
   agregados después. Ahora cada ajuste mantiene una línea por grupo de impuestos
-  (`sale.order.line.cotizador_ajuste`, `tests/test_cascade_variants.py`).
+  (`sale.order.line.cotizador_ajuste`, [`tests/test_cascade_variants.py`](../tests/test_cascade_variants.py)).
 - Con *Descuentos* activado en Ventas, el porcentaje de la lista de precios se aplicaba dos veces a las
-  líneas del configurador (`tests/test_configurator.py`).
+  líneas del configurador ([`tests/test_configurator.py`](../tests/test_configurator.py)).
 - Importador: una regla que cambiaba de tipo con el mismo nombre (`Grupo:e` → `Grupo:u`) dejaba las
-  líneas sin regla hasta la importación siguiente (`tests/test_import_mirror.py`). Una fila con campos
-  de más rompía *Importar* (`tests/test_importer.py`). Renombrar en Odoo un atributo de cantidad hacía
+  líneas sin regla hasta la importación siguiente ([`tests/test_import_mirror.py`](../tests/test_import_mirror.py)). Una fila con campos
+  de más rompía *Importar* ([`tests/test_importer.py`](../tests/test_importer.py)). Renombrar en Odoo un atributo de cantidad hacía
   fallar las importaciones siguientes.
 - La sección del plan de pago sola (sin su línea) ya no cuenta como plan. El ingreso esperado de la
   oportunidad no queda negativo cuando los usados cubren el total.
@@ -60,12 +60,12 @@ Lo que la revisión había dejado pendiente (antes #7 a #19, salvo el #14):
 De los pendientes anteriores:
 
 - Tienda: una solicitud armada a mano podía pedir cotización de un producto no publicado. Ahora se
-  rechaza (`tests/test_public_quote.py`).
+  rechaza ([`tests/test_public_quote.py`](../tests/test_public_quote.py)).
 - Tienda: el configurador agregaba "cm" o "Líneas" según el nombre del atributo y mostraba "PP" como
   "Precision Planting (PP)". Ahora muestra el nombre del valor tal cual está en Odoo.
 - Alerta BCRA al elegir cliente: hacía dos consultas HTTP (hasta 8 s cada una) con el formulario
   bloqueado. Ahora la consulta corre en segundo plano y el aviso aparece arriba de la cotización
-  (`tests/test_review_fixes.py`, `tests/test_tours.py`).
+  ([`tests/test_review_fixes.py`](../tests/test_review_fixes.py), [`tests/test_tours.py`](../tests/test_tours.py)).
 - Cantidad del valor de atributo: renombrar un valor (`16 Líneas` → `18 Líneas`) dejaba *Cantidad
   (Cotizador)* en el número viejo sin avisar. Ahora el formulario avisa al renombrar.
 
@@ -79,12 +79,12 @@ De los pendientes anteriores:
 - Quitar combinaciones por CSV: el importador deja cada máquina del archivo igual al CSV (borra las
   configuraciones que faltan, archiva los accesorios, ajusta los valores de atributo y borra las reglas
   sin uso), muestra el detalle antes de importar y lo deja en el chatter de cada máquina
-  (`tests/test_import_mirror.py`).
+  ([`tests/test_import_mirror.py`](../tests/test_import_mirror.py)).
 
 ## Resueltos en la revisión de octubre de 2026
 
-Para referencia (cada uno tiene su test en `tests/test_review_fixes.py`, `tests/test_cascade_variants.py`
-o `tests/test_public_quote.py`):
+Para referencia (cada uno tiene su test en [`tests/test_review_fixes.py`](../tests/test_review_fixes.py), [`tests/test_cascade_variants.py`](../tests/test_cascade_variants.py)
+o [`tests/test_public_quote.py`](../tests/test_public_quote.py)):
 
 - Cascada: los descuentos se calculaban sobre el total con IVA y sus líneas no llevaban impuestos. Ahora
   descuentos y plan de pago van sobre el neto (una línea por grupo de impuestos) y el IVA se calcula
