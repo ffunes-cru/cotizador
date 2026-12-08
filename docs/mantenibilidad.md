@@ -334,10 +334,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 324 | 3747 | 5.2 | 57 | 26 | 223 | 75 | 16 | 8 | 1 | 1 |
+| Servidor | 327 | 3757 | 5.2 | 57 | 26 | 226 | 75 | 16 | 8 | 1 | 1 |
 | Navegador | 109 | 1115 | 3.1 | 43 | 3 | 97 | 9 | 1 | 1 | 0 | 1 |
-| Tests | 237 | 2078 | 1.6 | 8 | 0 | 235 | 2 | 0 | 0 | 0 | 0 |
-| **Total** | 670 | 6940 | 3.6 | 57 | 29 | 555 | 86 | 17 | 9 | 1 | 2 |
+| Tests | 241 | 2123 | 1.6 | 8 | 0 | 239 | 2 | 0 | 0 | 0 | 0 |
+| **Total** | 677 | 6995 | 3.6 | 57 | 29 | 562 | 86 | 17 | 9 | 1 | 2 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -389,6 +389,7 @@ Ordenadas de mayor a menor complejidad.
 | [models/descuento_wizard.py](../models/descuento_wizard.py) | 5 | 78 | 7.8 | 22 | D | 1 |
 | [models/engineering_code_wizard.py](../models/engineering_code_wizard.py) | 6 | 367 | 18.5 | 57 | F | 3 |
 | [models/equipo_usado_wizard.py](../models/equipo_usado_wizard.py) | 1 | 35 | 6.0 | 6 | B | 0 |
+| [models/interfaz.py](../models/interfaz.py) | 3 | 10 | 1.0 | 1 | A | 0 |
 | [models/ir_rule.py](../models/ir_rule.py) | 1 | 5 | 4.0 | 4 | A | 0 |
 | [models/ir_ui_menu.py](../models/ir_ui_menu.py) | 4 | 16 | 2.5 | 4 | A | 0 |
 | [models/nota_venta.py](../models/nota_venta.py) | 18 | 115 | 3.6 | 6 | B | 0 |
@@ -415,10 +416,10 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_config_sheet.py](../tests/test_config_sheet.py) | 17 | 172 | 2.3 | 8 | B | 0 |
 | [tests/test_configurator.py](../tests/test_configurator.py) | 16 | 200 | 2.1 | 5 | A | 0 |
 | [tests/test_documentacion.py](../tests/test_documentacion.py) | 2 | 7 | 1.0 | 1 | A | 0 |
-| [tests/test_externos_rpc.py](../tests/test_externos_rpc.py) | 9 | 125 | 2.6 | 5 | A | 0 |
+| [tests/test_externos_rpc.py](../tests/test_externos_rpc.py) | 9 | 126 | 2.6 | 5 | A | 0 |
 | [tests/test_import_mirror.py](../tests/test_import_mirror.py) | 12 | 111 | 1.2 | 2 | A | 0 |
 | [tests/test_importer.py](../tests/test_importer.py) | 16 | 152 | 1.4 | 3 | A | 0 |
-| [tests/test_niveles_usuario.py](../tests/test_niveles_usuario.py) | 15 | 135 | 1.0 | 1 | A | 0 |
+| [tests/test_niveles_usuario.py](../tests/test_niveles_usuario.py) | 19 | 178 | 1.4 | 4 | A | 0 |
 | [tests/test_nota_venta.py](../tests/test_nota_venta.py) | 9 | 115 | 1.2 | 3 | A | 0 |
 | [tests/test_pantalla_cotizacion.py](../tests/test_pantalla_cotizacion.py) | 10 | 98 | 2.1 | 5 | A | 0 |
 | [tests/test_public_quote.py](../tests/test_public_quote.py) | 13 | 92 | 1.3 | 2 | A | 0 |
@@ -427,7 +428,7 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_teamcenter.py](../tests/test_teamcenter.py) | 19 | 142 | 1.7 | 5 | A | 0 |
 | [tests/test_tours.py](../tests/test_tours.py) | 5 | 33 | 1.2 | 2 | A | 0 |
 | [tests/test_validacion_al_guardar.py](../tests/test_validacion_al_guardar.py) | 12 | 64 | 1.2 | 2 | A | 0 |
-| [tests/test_visibilidad_externos.py](../tests/test_visibilidad_externos.py) | 23 | 186 | 1.4 | 3 | A | 0 |
+| [tests/test_visibilidad_externos.py](../tests/test_visibilidad_externos.py) | 23 | 187 | 1.4 | 3 | A | 0 |
 | [tools/complejidad.py](../tools/complejidad.py) | 11 | 100 | 4.0 | 8 | B | 0 |
 | [tools/documentacion.py](../tools/documentacion.py) | 21 | 224 | 6.6 | 25 | D | 2 |
 
@@ -573,6 +574,16 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
 | [39](../models/equipo_usado_wizard.py#L39) | `action_confirm` | 6 | B | 35 | 1 |
+
+</details>
+
+<details><summary><code>models/interfaz.py</code> — 3 funciones, CCN máxima 1</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [60](../models/interfaz.py#L60) | `_concesionarios_solo_admin` | 1 | A | 4 | 1 |
+| [72](../models/interfaz.py#L72) | `_concesionarios_solo_admin` | 1 | A | 4 | 1 |
+| [84](../models/interfaz.py#L84) | `_concesionarios_menus_solo_admin` | 1 | A | 2 | 1 |
 
 </details>
 
@@ -1168,7 +1179,7 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [110](../tests/test_externos_rpc.py#L110) | `test_otro_concesionario_no_ve_nada` | 5 | A | 19 | 1 |
 | [135](../tests/test_externos_rpc.py#L135) | `test_control_su_concesionario_si_lo_ve` | 4 | A | 9 | 1 |
 | [146](../tests/test_externos_rpc.py#L146) | `test_control_el_personal_si_ve_lo_interno` | 3 | A | 6 | 1 |
-| [154](../tests/test_externos_rpc.py#L154) | `test_menu_de_apps` | 3 | A | 19 | 1 |
+| [154](../tests/test_externos_rpc.py#L154) | `test_menu_de_apps` | 3 | A | 20 | 1 |
 
 </details>
 
@@ -1214,25 +1225,29 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>tests/test_niveles_usuario.py</code> — 15 funciones, CCN máxima 1</summary>
+<details><summary><code>tests/test_niveles_usuario.py</code> — 19 funciones, CCN máxima 4</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [12](../tests/test_niveles_usuario.py#L12) | `setUpClass` | 1 | A | 25 | 1 |
-| [17](../tests/test_niveles_usuario.py#L17) | `setUpClass.usuario` | 1 | A | 2 | 2 |
-| [35](../tests/test_niveles_usuario.py#L35) | `setUpClass.cotizacion` | 1 | A | 3 | 2 |
-| [44](../tests/test_niveles_usuario.py#L44) | `setUpClass.oportunidad` | 1 | A | 3 | 2 |
-| [51](../tests/test_niveles_usuario.py#L51) | `_ve` | 1 | A | 2 | 3 |
-| [55](../tests/test_niveles_usuario.py#L55) | `test_concesionario_es_el_lider_del_equipo_del_vendedor` | 1 | A | 10 | 1 |
-| [67](../tests/test_niveles_usuario.py#L67) | `test_vendedor_solo_lo_suyo` | 1 | A | 4 | 1 |
-| [72](../tests/test_niveles_usuario.py#L72) | `test_lider_todo_su_concesionario` | 1 | A | 8 | 1 |
-| [82](../tests/test_niveles_usuario.py#L82) | `test_supervisor_lee_su_zona_sin_editar` | 1 | A | 9 | 1 |
-| [92](../tests/test_niveles_usuario.py#L92) | `test_supervisor_crea_y_asigna_a_un_concesionario` | 1 | A | 16 | 1 |
-| [112](../tests/test_niveles_usuario.py#L112) | `test_cambio_de_concesionario_actualiza_la_oportunidad` | 1 | A | 8 | 1 |
-| [121](../tests/test_niveles_usuario.py#L121) | `test_gerencia_ve_todo` | 1 | A | 3 | 1 |
-| [127](../tests/test_niveles_usuario.py#L127) | `test_el_supervisor_es_un_dato_del_concesionario` | 1 | A | 16 | 1 |
-| [147](../tests/test_niveles_usuario.py#L147) | `test_migracion_enlaza_los_equipos_con_su_empresa` | 1 | A | 19 | 1 |
-| [171](../tests/test_niveles_usuario.py#L171) | `test_migracion_no_toca_equipos_internos_ni_en_uso` | 1 | A | 7 | 1 |
+| [14](../tests/test_niveles_usuario.py#L14) | `setUpClass` | 1 | A | 25 | 1 |
+| [19](../tests/test_niveles_usuario.py#L19) | `setUpClass.usuario` | 1 | A | 2 | 2 |
+| [37](../tests/test_niveles_usuario.py#L37) | `setUpClass.cotizacion` | 1 | A | 3 | 2 |
+| [46](../tests/test_niveles_usuario.py#L46) | `setUpClass.oportunidad` | 1 | A | 3 | 2 |
+| [53](../tests/test_niveles_usuario.py#L53) | `_ve` | 1 | A | 2 | 3 |
+| [57](../tests/test_niveles_usuario.py#L57) | `test_concesionario_es_el_lider_del_equipo_del_vendedor` | 1 | A | 10 | 1 |
+| [69](../tests/test_niveles_usuario.py#L69) | `test_vendedor_solo_lo_suyo` | 1 | A | 4 | 1 |
+| [74](../tests/test_niveles_usuario.py#L74) | `test_lider_todo_su_concesionario` | 1 | A | 8 | 1 |
+| [84](../tests/test_niveles_usuario.py#L84) | `test_supervisor_lee_su_zona_sin_editar` | 1 | A | 9 | 1 |
+| [94](../tests/test_niveles_usuario.py#L94) | `test_supervisor_crea_y_asigna_a_un_concesionario` | 1 | A | 16 | 1 |
+| [114](../tests/test_niveles_usuario.py#L114) | `test_cambio_de_concesionario_actualiza_la_oportunidad` | 1 | A | 8 | 1 |
+| [123](../tests/test_niveles_usuario.py#L123) | `test_gerencia_ve_todo` | 1 | A | 3 | 1 |
+| [129](../tests/test_niveles_usuario.py#L129) | `test_el_supervisor_es_un_dato_del_concesionario` | 1 | A | 16 | 1 |
+| [149](../tests/test_niveles_usuario.py#L149) | `test_migracion_enlaza_los_equipos_con_su_empresa` | 1 | A | 19 | 1 |
+| [173](../tests/test_niveles_usuario.py#L173) | `test_migracion_no_toca_equipos_internos_ni_en_uso` | 1 | A | 7 | 1 |
+| [182](../tests/test_niveles_usuario.py#L182) | `test_el_equipo_no_muestra_lo_que_no_se_usa` | 3 | A | 11 | 1 |
+| [195](../tests/test_niveles_usuario.py#L195) | `test_pantallas_y_menus_sin_lo_que_no_se_usa` | 4 | A | 28 | 1 |
+| [200](../tests/test_niveles_usuario.py#L200) | `test_pantallas_y_menus_sin_lo_que_no_se_usa.vista` | 1 | A | 2 | 3 |
+| [203](../tests/test_niveles_usuario.py#L203) | `test_pantallas_y_menus_sin_lo_que_no_se_usa.visibles` | 3 | A | 2 | 2 |
 
 </details>
 
@@ -1407,12 +1422,12 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [151](../tests/test_visibilidad_externos.py#L151) | `test_el_externo_abre_su_cotizacion` | 1 | A | 10 | 1 |
 | [164](../tests/test_visibilidad_externos.py#L164) | `test_cuit_repetido_en_su_concesionario` | 1 | A | 11 | 1 |
 | [177](../tests/test_visibilidad_externos.py#L177) | `test_cuit_de_otro_concesionario_o_de_crucianelli_no_se_avisa` | 2 | A | 8 | 1 |
-| [188](../tests/test_visibilidad_externos.py#L188) | `test_formulario_de_alta_reducido` | 3 | A | 8 | 1 |
+| [188](../tests/test_visibilidad_externos.py#L188) | `test_formulario_de_alta_reducido` | 3 | A | 9 | 1 |
 | [189](../tests/test_visibilidad_externos.py#L189) | `test_formulario_de_alta_reducido.campos` | 3 | A | 3 | 1 |
-| [201](../tests/test_visibilidad_externos.py#L201) | `test_analisis_de_ventas_por_cuit` | 2 | A | 10 | 1 |
-| [215](../tests/test_visibilidad_externos.py#L215) | `test_cuentas_bancarias` | 2 | A | 4 | 1 |
-| [220](../tests/test_visibilidad_externos.py#L220) | `test_sin_vendedor_solo_de_su_concesionario` | 1 | A | 14 | 1 |
-| [240](../tests/test_visibilidad_externos.py#L240) | `test_migracion_datos_anteriores` | 1 | A | 9 | 1 |
+| [203](../tests/test_visibilidad_externos.py#L203) | `test_analisis_de_ventas_por_cuit` | 2 | A | 10 | 1 |
+| [217](../tests/test_visibilidad_externos.py#L217) | `test_cuentas_bancarias` | 2 | A | 4 | 1 |
+| [222](../tests/test_visibilidad_externos.py#L222) | `test_sin_vendedor_solo_de_su_concesionario` | 1 | A | 14 | 1 |
+| [242](../tests/test_visibilidad_externos.py#L242) | `test_migracion_datos_anteriores` | 1 | A | 9 | 1 |
 
 </details>
 

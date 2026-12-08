@@ -18,7 +18,27 @@
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="cotizador_supervisor_id" widget="many2one_avatar_user"/>
             </xpath>
-            <!-- Alias de correo del CRM (crear oportunidades por mail): no se usa y confundía al cargar el equipo -->
+            <!-- Lo que sigue no se usa y confundía al cargar el equipo de un concesionario. El equipo lo cargan solo
+                 administradores, así que se oculta para todos (el resto de las pantallas: models/interfaz.py). -->
+            <!-- Casillas Flujo y Leads -->
+            <xpath expr="//div[@name='options_active']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Objetivo de facturación -->
+            <xpath expr="//label[@for='invoiced_target']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@id='invoiced_target']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Asignación automática de leads -->
+            <xpath expr="//button[@name='action_assign_leads']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='right']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Alias de correo del CRM (crear oportunidades por mail) -->
             <xpath expr="//label[@for='alias_name']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
