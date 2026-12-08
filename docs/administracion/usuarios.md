@@ -19,6 +19,25 @@ Un equipo de ventas sin concesionario es un equipo interno: el supervisor se le 
 En el equipo de un concesionario, **Supervisor de Zona** es el de la empresa: cambiarlo en uno lo cambia en el
 otro.
 
+### Cargar muchos concesionarios desde un Excel
+
+1. Armar un Excel con una fila por concesionario y estas columnas:
+
+   | Columna | Qué va |
+   |---|---|
+   | `Nombre` | El nombre del concesionario. |
+   | `Es una empresa` | `Verdadero`. |
+   | `Es Concesionario` | `Verdadero`. |
+   | `Código de Cliente SAP` | Opcional. El número de cliente en SAP. |
+   | `Supervisor de Zona` | Opcional. El nombre del usuario supervisor, tal cual figura en Odoo. |
+
+2. Entrar a **Ventas ‣ Configuración ‣ Configurador Sembradoras ‣ Concesionarios**.
+3. En el menú ⚙ de la lista, elegir **Importar registros** y subir el archivo.
+4. Hacer clic en **Probar**. Si no hay errores, en **Importar**.
+
+Cada concesionario importado queda con su equipo de ventas, igual que al crearlo a mano. Los líderes se eligen
+después, equipo por equipo.
+
 ### Un vendedor en dos concesionarios
 
 1. Entrar a **CRM ‣ Configuración ‣ Ajustes** y activar **Varios equipos**.

@@ -8,8 +8,8 @@ Usa el módulo **Alta masiva de usuarios** (`usuarios_masivos`), que es independ
 ## Antes de empezar
 
 - El módulo **Alta masiva de usuarios** instalado.
-- Los concesionarios ya creados, como indica [Configurar concesionarios y niveles](usuarios.md). El equipo de
-  ventas de cada uno se llama igual que el concesionario.
+- Los concesionarios ya creados, a mano o [desde un Excel](usuarios.md#cargar-muchos-concesionarios-desde-un-excel).
+  El equipo de ventas de cada uno se llama igual que el concesionario.
 - Un servidor de correo saliente: sin él, las invitaciones no salen.
 
 ## Preparar el Excel
