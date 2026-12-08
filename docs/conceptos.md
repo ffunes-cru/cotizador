@@ -25,12 +25,15 @@ flowchart LR
 | Visitante de la tienda | Sitio web, sin sesión | Configura una máquina paso a paso y pide cotización. Se crea **solo un lead** del CRM. |
 | Cliente con usuario portal | Sitio web y portal `/my` | Igual, pero recibe la cotización a su nombre en el portal; puede aceptarla si el vendedor lo habilita. |
 | Vendedor (usuario interno) | Backend: Ventas y CRM | Lee la matriz. Cotiza con el configurador, agrega descuentos, usados y plan de pago, imprime y consulta el BCRA. |
-| Administrador del Configurador | Backend: *Ventas › Configuración › Configurador Sembradoras* | Todo lo del vendedor, más la matriz: importador, Teamcenter, reglas y planes de pago. |
+| Líder de concesionario y supervisor de zona | Backend: Ventas y CRM | Como el vendedor, pero ven lo de su concesionario o de su zona. Ver [Niveles de usuario](uso/niveles.md). |
+| Administrador del Configurador | Backend: *Ventas › Configuración › Configurador Sembradoras* | Todo lo del vendedor, más la matriz (importador, Teamcenter, reglas y planes de pago) y los concesionarios. |
 
 ## Glosario
 
 | Término | Significado | En Odoo |
 |---|---|---|
+| **Concesionario** | Empresa que vende las máquinas, con su equipo de ventas: el líder es su usuario administrador y los miembros, sus vendedores. Es el mismo registro que usa posventa. | `res.partner` con `es_concesionario` (módulo `concesionarios`) y su `crm.team`. |
+| **Zona** | Los concesionarios que tienen el mismo supervisor. | `res.partner.concesionario_supervisor_id`; en el equipo, `cotizador_supervisor_id`. |
 | **Máquina** (modelo) | Producto configurable, p. ej. "Pionera". | `product.template` en la categoría *Máquina* (`is_maquina`). |
 | **Atributo / valor** | Característica elegible y sus opciones ("Cantidad de Líneas" → "16 Líneas"). | `product.attribute` / `product.attribute.value`, en modo de variantes *Siempre*. |
 | **Configuración** | Una combinación **completa y válida** de valores de una máquina, con su precio. | `sembradora.config.rel`. Única por máquina y combinación. |
