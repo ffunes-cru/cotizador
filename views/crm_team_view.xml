@@ -18,6 +18,16 @@
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="cotizador_supervisor_id" widget="many2one_avatar_user"/>
             </xpath>
+            <!-- Alias de correo del CRM (crear oportunidades por mail): no se usa y confundía al cargar el equipo -->
+            <xpath expr="//label[@for='alias_name']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='alias_def']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='alias_contact']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -28,6 +38,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="cotizador_supervisor_id" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='alias_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
             </xpath>
         </field>
     </record>

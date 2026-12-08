@@ -1,4 +1,6 @@
 """Niveles de usuario (issue #1): vendedor, líder de concesionario, supervisor de zona y gerencia."""
+from lxml import etree
+
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
@@ -176,4 +178,13 @@ class TestNivelesUsuario(CotizadorCase):
         self.lider_a.partner_id.parent_id = empresa
         self.assertEqual(self.env['crm.team']._cotizador_enlazar_concesionarios(), 0)
         self.assertFalse(self.conc_a.concesionario_id)
+
+    def test_el_equipo_no_muestra_el_alias_de_correo(self):
+        """El alias de correo del CRM no se usa: queda oculto en el formulario y en la lista del equipo."""
+        Team = self.env['crm.team']
+        formulario = etree.fromstring(Team.get_view(self.env.ref('sales_team.crm_team_view_form').id, 'form')['arch'])
+        for expr in ("//label[@for='alias_name']", "//div[@name='alias_def']", "//field[@name='alias_contact']"):
+            self.assertEqual(formulario.xpath(expr)[0].get('invisible'), '1', expr)
+        lista = etree.fromstring(Team.get_view(self.env.ref('sales_team.crm_team_view_tree').id, 'list')['arch'])
+        self.assertEqual(lista.xpath("//field[@name='alias_id']")[0].get('column_invisible'), '1')
 
