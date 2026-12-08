@@ -34,6 +34,7 @@ uso/problemas
 
 administracion/puesta-en-marcha
 administracion/usuarios
+administracion/alta-masiva
 administracion/matriz-importar
 importador
 administracion/matriz-corregir
