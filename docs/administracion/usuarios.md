@@ -29,15 +29,7 @@ Sin ese ajuste, un usuario es miembro de un solo equipo.
 Los equipos con el mismo supervisor forman su zona. La lista de equipos se puede agrupar por
 **Supervisor de Zona**.
 
-## Al actualizar desde una versión anterior a la 19.0.2.6.0
-
-Hasta esa versión el concesionario era solo un equipo de ventas. La actualización enlaza cada equipo con la
-empresa del contacto de su líder y la marca como concesionario, con el supervisor que tenía el equipo.
-
-1. Actualizar el módulo `concesionarios` y después `cotizador`.
-2. Entrar a **Ventas ‣ Configuración ‣ Configurador Sembradoras ‣ Concesionarios** y comprobar que estén todos.
-3. Si falta alguno, su equipo quedó como equipo interno porque el contacto del líder no depende de una empresa.
-   Abrir el equipo de ventas y elegir la empresa en **Concesionario**.
+Para cargar muchos usuarios de una vez, ver [Dar de alta muchos usuarios](alta-masiva.md).
 
 ## Asignar el nivel de un usuario
 
@@ -85,6 +77,16 @@ También se comparte solo al crear una cotización con ese cliente y ese concesi
 Si el mismo cliente trabaja con dos concesionarios, cada uno tiene su ficha. Para verlo unificado, agrupar el
 análisis de ventas por **CUIT**.
 :::
+
+## Al actualizar desde una versión anterior a la 19.0.2.6.0
+
+Hasta esa versión el concesionario era solo un equipo de ventas. La actualización enlaza cada equipo con la
+empresa del contacto de su líder y la marca como concesionario, con el supervisor que tenía el equipo.
+
+1. Actualizar el módulo `concesionarios` y después `cotizador`.
+2. Entrar a **Ventas ‣ Configuración ‣ Configurador Sembradoras ‣ Concesionarios** y comprobar que estén todos.
+3. Si falta alguno, su equipo quedó como equipo interno porque el contacto del líder no depende de una empresa.
+   Abrir el equipo de ventas y elegir la empresa en **Concesionario**.
 
 :::{seealso}
 [Seguridad](../seguridad.md#usuarios-externos-concesionarios): cómo se controla lo que ve un usuario externo.

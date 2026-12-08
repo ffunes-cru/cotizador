@@ -9,6 +9,7 @@ Tareas del Administrador del Configurador. Casi todas se hacen desde
 
 - [Poner en marcha el cotizador](puesta-en-marcha.md)
 - [Configurar concesionarios y niveles](usuarios.md)
+- [Dar de alta muchos usuarios](alta-masiva.md)
 - [Importar la matriz](matriz-importar.md)
 - [Formato de la planilla](../importador.md)
 - [Corregir la matriz a mano](matriz-corregir.md)
