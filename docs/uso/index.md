@@ -34,8 +34,8 @@ Sembradoras*.
 
 ## Niveles de usuario
 
-Cada **concesionario** es un *equipo de ventas* de Odoo: su **líder** es el usuario del concesionario y sus
-**miembros**, los vendedores. Varios concesionarios forman una **zona**, a cargo de un **supervisor**. Qué ve y qué
+Cada **concesionario** es una empresa con su *equipo de ventas* de Odoo: el **líder** del equipo es el usuario
+administrador del concesionario y sus **miembros**, los vendedores. Varios concesionarios forman una **zona**, a cargo de un **supervisor**. Qué ve y qué
 edita cada uno en cotizaciones y oportunidades del CRM:
 
 | Nivel | Ve | Edita |

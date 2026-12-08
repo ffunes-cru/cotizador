@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Concesionario = equipo de ventas: su líder es el usuario del concesionario y el supervisor de zona ve
-         en solo lectura lo del equipo (security/cotizador_security.xml). -->
+    <!-- Equipo de ventas del concesionario (la empresa, módulo concesionarios): su líder es el usuario
+         administrador del concesionario y el supervisor de zona ve en solo lectura lo del equipo
+         (security/cotizador_security.xml). -->
+    <menuitem id="menu_cotizador_concesionarios"
+              name="Concesionarios"
+              parent="menu_sembradora_config_root"
+              action="concesionarios.action_concesionarios"
+              groups="cotizador.group_cotizador_manager"
+              sequence="5"/>
+
     <record id="crm_team_view_form_cotizador" model="ir.ui.view">
         <field name="name">crm.team.form.cotizador</field>
         <field name="model">crm.team</field>

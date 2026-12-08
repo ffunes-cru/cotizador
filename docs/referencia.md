@@ -269,7 +269,7 @@ Sin campos propios.
 
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
-| `cotizador_supervisor_id` | many2one | Supervisor de Zona | → `res.users`; Usuario con el nivel Supervisor de Zona que ve, en solo lectura, las cotizaciones y oportunidades de este concesionario. |
+| `cotizador_supervisor_id` | many2one | Supervisor de Zona | → `res.users`; calculado (guardado); Usuario con el nivel Supervisor de Zona que ve, en solo lectura, las cotizaciones y oportunidades de este concesionario. En el equipo de un concesionario es el supervisor de la empresa. |
 
 ### `product.attribute` — Product Attribute
 

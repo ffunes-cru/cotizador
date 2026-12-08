@@ -19,12 +19,16 @@ Guía del **Administrador del Configurador**: dejar el cotizador listo para coti
 
 Qué ve y edita cada nivel: [Guía de uso › Niveles de usuario](index.md#niveles-de-usuario).
 
-1. **Concesionarios**: uno por *equipo de ventas* (*CRM › Configuración › Equipos de ventas*, o *Ventas ›
-   Configuración › Equipos de ventas*). En cada uno:
-   - **Líder del equipo**: el usuario del concesionario;
-   - **Miembros**: sus vendedores;
-   - **Supervisor de Zona**: el supervisor de la zona del concesionario. Los equipos con el mismo supervisor
+1. **Concesionarios**: cada concesionario es una **empresa** (*Ventas › Configuración › Configurador Sembradoras ›
+   Concesionarios*). Al crearla, Odoo arma su *equipo de ventas*. El mismo concesionario vale para posventa.
+   - **Supervisor de Zona** (en la empresa): el supervisor de la zona. Los concesionarios con el mismo supervisor
      forman su zona; la lista de equipos se puede agrupar por supervisor.
+   - **Equipo de Ventas** (enlace desde la empresa): ahí va el **Líder del equipo**, que es el usuario
+     administrador del concesionario, y los **Miembros**, sus vendedores.
+   - Un usuario interno cuyo contacto cuelga de la empresa del concesionario queda solo de miembro de su equipo.
+     Un vendedor de dos concesionarios se agrega a mano al segundo equipo (hay que activar *Membresías
+     múltiples* en los ajustes de Ventas).
+   - Un equipo de ventas sin concesionario es un equipo interno: se le carga el supervisor en el mismo equipo.
 2. **Nivel de cada usuario** (*Ajustes › Usuarios*, sección *Ventas*):
 
    | Nivel | *Ventas* | *Nivel Comercial (Cotizador)* |
