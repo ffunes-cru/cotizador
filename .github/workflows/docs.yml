@@ -1,6 +1,6 @@
 # Publica la documentación en GitHub Pages (https://ffunes-cru.github.io/cotizador/) con cada push a la rama
 # principal, o a mano desde Actions → Documentación → Run workflow. Es el mismo sitio que se arma en local
-# (ver docs/operacion.md, Sitio de documentación): Sphinx con los docs/*.md y las páginas de código.
+# (ver docs/herramientas.md, Sitio de documentación): Sphinx con los docs/*.md y las páginas de código.
 # Las advertencias son errores (-W): un enlace roto entre documentos corta la publicación.
 name: Documentación
 

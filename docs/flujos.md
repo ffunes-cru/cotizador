@@ -119,7 +119,7 @@ Ajuste *Aceptación de Cotizaciones en el Portal*; cada cotización guarda su mo
 
 ## Nota de Venta
 
-Con el pedido confirmado (`models/nota_venta.py`):
+Con el pedido confirmado ([`models/nota_venta.py`](../models/nota_venta.py)):
 
 - **Cálculo aparte.** `sale.order._compute_nv_totales()` parte del subtotal de productos (el precio de lista de
   la cotización), resta la bonificación (`cotizador.bonificacion`) y aplica los ajustes de la operación

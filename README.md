@@ -17,42 +17,22 @@ Módulo de Odoo 19 para cotizar maquinaria agrícola configurable de Crucianelli
 ## Documentación
 
 **Sitio con buscador**: <https://ffunes-cru.github.io/cotizador/>. Se publica solo con cada push a `main`
-(`.github/workflows/docs.yml`); para armarlo en local, ver
-[Operación técnica › Sitio de documentación](docs/operacion.md#sitio-de-documentación-sphinx). Los diagramas son
-[Mermaid](https://mermaid.js.org/): GitHub, VS Code (con *Markdown Preview Mermaid Support*) y el sitio los
-dibujan solos.
+(`.github/workflows/docs.yml`).
 
-### Guía de uso
+Está separada según quién la lee. Las guías de uso y de administración son tutoriales paso a paso, sin código; la
+parte de desarrollo explica el diseño y se apoya en el código.
 
-Para el vendedor y el administrador: qué hacer en cada pantalla, sin código.
-
-| Documento | Para quién | Para qué |
-|---|---|---|
-| [Introducción](docs/uso/index.md) | Todos | Qué hace el cotizador, quién hace qué y las palabras que conviene conocer. Empezar acá. |
-| [Conceptos](docs/conceptos.md) | Todos | El glosario completo y un ejemplo de punta a punta. |
-| [Cotizar una máquina](docs/uso/cotizar.md) | Vendedor | Configurador, descuentos, usados, planes de pago, BCRA, PDF y firma del cliente. |
-| [Tienda y portal](docs/uso/tienda.md) | Vendedor y administrador | Qué ve el cliente en la web y qué le llega al CRM. |
-| [Mantener la matriz](docs/uso/matriz.md) | Administrador | Importar la planilla de configuraciones, correcciones a mano, Teamcenter y planes de pago. |
-| [Formato de la planilla](docs/importador.md) | Administrador | Referencia completa de la planilla de configuraciones y del CSV, con los mensajes de error. |
-| [Puesta en marcha y ajustes](docs/uso/administracion.md) | Administrador | Dejar el cotizador listo, cada ajuste y problemas frecuentes. |
-
-### Desarrollo y mantenimiento
-
-Para quien cambia el código o lo opera en el servidor.
-
-| Documento | Para qué |
+| Para quién | Qué hay |
 |---|---|
-| [Conceptos de Odoo](docs/odoo.md) | Las piezas de Odoo que usa el módulo (listas de precios, variantes, xmlids, permisos, OWL…), con enlaces a la documentación oficial. |
-| [Arquitectura](docs/arquitectura.md) | Qué hace cada archivo, cómo viaja un pedido, cómo se calcula un precio y las decisiones de diseño. |
-| [Flujos](docs/flujos.md) | Estados y reglas en detalle: solicitud a venta, reglas de accesorios, cascada de totales, portal, tienda. |
-| [Seguridad](docs/seguridad.md) | Grupos y permisos, protecciones del formulario público y diagnóstico de errores de acceso. |
-| [Operación técnica](docs/operacion.md) | Parámetros del sistema, comandos (tests, referencia, documentación) y problemas del servidor. |
-| [Despliegue](docs/despliegue.md) | Staging y producción en el VPS: CI/CD con GitHub Actions, tags de versión y primera instalación. |
-| [Recetas](docs/recetas.md) | Paso a paso para los cambios más habituales y cómo documentar el código. |
-| [Pendientes](docs/pendientes.md) | Problemas conocidos y decisiones abiertas, con su gravedad. |
-| [Mantenibilidad](docs/mantenibilidad.md) | Complejidad ciclomática de cada función (generada), puntos críticos, mejoras priorizadas y reglas para el código nuevo. |
-| [Referencia](docs/referencia.md) | **Generada** desde Odoo: modelos, campos, permisos, parámetros y quién llama a cada método. |
-| Código | Solo en el sitio: una página por archivo Python, con el docstring, el código y un grafo de llamadas de cada función. |
+| Todos | [Introducción](docs/uso/index.md): qué hace el cotizador y quién hace qué. [Conceptos](docs/conceptos.md): el glosario completo y un ejemplo de punta a punta. |
+| Vendedor | Tutoriales: [crear una cotización](docs/uso/cotizacion-crear.md), [configurar una máquina](docs/uso/configurar.md), [descuentos, recargos y usados](docs/uso/descuentos.md), [plan de pago](docs/uso/planes-pago.md), [BCRA](docs/uso/bcra.md), [imprimir y enviar](docs/uso/imprimir.md), [firma del cliente](docs/uso/firma.md), [Nota de Venta](docs/uso/nota-venta.md), [solicitudes de la tienda](docs/uso/tienda.md), [niveles de usuario](docs/uso/niveles.md) y [problemas frecuentes](docs/uso/problemas.md). |
+| Administrador | [Administración](docs/administracion/index.md): puesta en marcha, concesionarios y niveles, importación de la matriz, [formato de la planilla](docs/importador.md), correcciones a mano, Teamcenter, planes de pago, Nota de Venta, tienda, ajustes y problemas comunes. |
+| Quien lo mantiene | [Conceptos de Odoo](docs/odoo.md), [Arquitectura](docs/arquitectura.md), [Flujos](docs/flujos.md), [Seguridad](docs/seguridad.md), [Recetas](docs/recetas.md), [Despliegue](docs/despliegue.md), [Operación técnica](docs/operacion.md), [Herramientas](docs/herramientas.md), [Pendientes](docs/pendientes.md), [Mantenibilidad](docs/mantenibilidad.md) y [Referencia](docs/referencia.md) (generada desde Odoo). |
+
+El sitio agrega la referencia del código: una página por archivo Python, con el docstring, el código y un grafo
+de llamadas de cada función. Se genera con Sphinx: ver
+[Herramientas](docs/herramientas.md#sitio-de-documentación-sphinx). Los diagramas son
+[Mermaid](https://mermaid.js.org/): GitHub y el sitio los dibujan solos.
 
 ## Ramas y despliegue
 
@@ -72,10 +52,13 @@ Para quien cambia el código o lo opera en el servidor.
 
 # Tests del módulo, en una base de prueba
 .venv/bin/python odoo-bin -d <base_de_prueba> -i cotizador --test-tags /cotizador --stop-after-init --http-port 8299
+
+# Generar el sitio de documentación (abrir docs/_build/html/index.html)
+uv run --no-project --with-requirements docs/requirements.txt sphinx-build -W --keep-going docs docs/_build/html
 ```
 
 Después de instalar: activar la moneda de la matriz, elegir la *Lista de Precios de Cotizaciones* e
-importar la matriz (ver [Puesta en marcha y ajustes](docs/uso/administracion.md#puesta-en-marcha)).
+importar la matriz (ver [Poner en marcha el cotizador](docs/administracion/puesta-en-marcha.md)).
 
 Opcional: `openpyxl` (plantilla Excel de Teamcenter, sin él se usa CSV; e importar .xlsx), Chrome y `websocket-client` para
 los tours de navegador. Para generar el sitio de documentación, Graphviz y los paquetes de `docs/requirements.txt`.

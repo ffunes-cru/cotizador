@@ -5,28 +5,58 @@
 
 ```{toctree}
 :hidden:
-:caption: Guía de uso
+:caption: Para empezar
 
 uso/index
 conceptos
-uso/cotizar
-uso/tienda
-uso/matriz
-importador
-uso/administracion
 ```
 
 ```{toctree}
 :hidden:
-:caption: Desarrollo y mantenimiento
+:caption: Guía del vendedor
+
+uso/cotizacion-crear
+uso/configurar
+uso/descuentos
+uso/planes-pago
+uso/bcra
+uso/imprimir
+uso/firma
+uso/nota-venta
+uso/tienda
+uso/niveles
+uso/problemas
+```
+
+```{toctree}
+:hidden:
+:caption: Administración
+
+administracion/puesta-en-marcha
+administracion/usuarios
+administracion/matriz-importar
+importador
+administracion/matriz-corregir
+administracion/teamcenter
+administracion/planes-pago
+administracion/nota-venta
+administracion/tienda
+administracion/ajustes
+administracion/problemas
+```
+
+```{toctree}
+:hidden:
+:caption: Desarrollo
 
 odoo
 arquitectura
 flujos
 seguridad
-operacion
-despliegue
 recetas
+despliegue
+operacion
+herramientas
 pendientes
 mantenibilidad
 referencia

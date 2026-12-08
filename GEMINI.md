@@ -2,7 +2,8 @@
 
 La documentación del módulo está en `README.md` y `docs/`. Leer antes de cambiar código:
 
-1. `docs/conceptos.md` — negocio, glosario y un ejemplo.
+1. `docs/conceptos.md` — negocio, glosario y un ejemplo. Los tutoriales de uso y de administración están en
+   `docs/uso/` y `docs/administracion/`.
 2. `docs/arquitectura.md` — mapa de archivos, cálculo de precios y decisiones de diseño.
 3. `docs/flujos.md` y `docs/seguridad.md` — estados, reglas de accesorios, permisos y protecciones.
 4. `docs/referencia.md` — generado: modelos, campos, permisos y quién llama a cada método.
@@ -28,7 +29,7 @@ La documentación del módulo está en `README.md` y `docs/`. Leer antes de camb
   `/** */` en cada clase y función, `@param` por parámetro, `@return` si devuelve algo.
 - **Complejidad ciclomática ≤ 10** en funciones nuevas y no hacer crecer las que ya pasan de 10
   (`docs/mantenibilidad.md#reglas-para-el-código-nuevo`).
-- Al terminar: tests (`docs/operacion.md#comandos-frecuentes`), regenerar `docs/referencia.md` y `docs/mantenibilidad.md`, y actualizar
+- Al terminar: tests (`docs/herramientas.md#comandos-frecuentes`), regenerar `docs/referencia.md` y `docs/mantenibilidad.md`, y actualizar
   el documento de `docs/` que corresponda en el mismo commit. `tests/test_documentacion.py` falla si falta
   documentación o la referencia quedó vieja.
 - Odoo no recarga el código Python solo: detener el servidor, `-u cotizador`, volver a arrancar.

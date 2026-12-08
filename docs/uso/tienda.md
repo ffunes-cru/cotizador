@@ -1,36 +1,48 @@
-# Tienda y portal
+# Atender una solicitud de la tienda
 
-Lo que ve el cliente en el sitio web y qué le llega al vendedor.
+En la tienda web el cliente configura una máquina y pide cotización. La solicitud llega al CRM y la atiende el
+vendedor.
 
-## Pedir una cotización en la tienda
+## Qué hace el cliente
 
-En la ficha de una máquina, el cliente la configura **paso a paso**: modelo, cada característica y los
-accesorios. Solo puede elegir combinaciones que existen en la matriz, con los mismos accesorios y reglas que
-el configurador del vendedor. Al completar los pasos se habilita **Solicitar Cotización**, con un formulario
-de contacto (nombre, empresa, email o teléfono, localidad y notas).
+En la ficha de una máquina, el cliente la configura paso a paso, con una opción de cada característica. Solo
+puede elegir combinaciones que existen en la matriz. Al completar los pasos se habilita
+**Solicitar Cotización**, con un formulario de contacto: nombre, empresa, correo o teléfono, localidad y notas.
 
-Qué se genera depende de si el cliente inició sesión:
+En la tienda no se eligen accesorios opcionales: la solicitud lleva el equipamiento estándar y el vendedor
+agrega los demás al [editar la configuración](configurar.md#editar-una-máquina-ya-configurada).
 
-| Cliente | Qué se crea | Qué hace el vendedor |
-|---|---|---|
-| **Sin sesión** (visitante) | Un **lead** en el CRM con la máquina pedida, el equipamiento estándar, sus datos y las notas. No se crea contacto ni cotización. | Revisar el lead, convertirlo en oportunidad con su cliente y usar *Crear Cotización* ([Cotizar](cotizar.md#1-crear-la-cotización)). |
-| **Con sesión** (usuario del portal) | Una **oportunidad** a su nombre y una **cotización enviada** con la máquina y su equipamiento estándar. | Completar la cotización (accesorios, descuentos, plan) y, si corresponde, habilitar la firma. |
+## Atender la solicitud de un visitante
 
-El formulario tiene protecciones contra envíos automáticos (captcha y límites por hora para los visitantes
-sin sesión): un cliente que manda muchas solicitudes seguidas puede recibir un aviso de que espere.
+Un visitante sin sesión genera un lead en el CRM con la máquina pedida, el equipamiento estándar, sus datos y
+las notas. No se crea contacto ni cotización.
 
-## Modo de la tienda
+1. Abrir el lead en **CRM**.
+2. Convertirlo en oportunidad y elegir el cliente.
+3. Hacer clic en **Crear Cotización**.
+4. Completar la cotización: [accesorios](configurar.md), [descuentos](descuentos.md) y
+   [plan de pago](planes-pago.md).
 
-Lo elige el administrador en los ajustes ([Puesta en marcha y ajustes](administracion.md#ajustes)):
+## Atender la solicitud de un cliente con usuario
 
-| Modo | Máquinas | Otros productos | Pago online |
-|---|---|---|---|
-| **Solicitar Cotización** (el habitual) | Configurador y *Solicitar Cotización* | *Solicitar Cotización* | No: no hay carrito ni pago. |
-| **Comercio Electrónico Estándar** | Configurador y *Solicitar Cotización* | Carrito normal | Sí, para los productos que no son máquinas. |
+Un cliente que inició sesión genera una oportunidad a su nombre y una cotización enviada, con la máquina y su
+equipamiento estándar.
 
-## El portal del cliente
+1. Abrir la cotización desde la oportunidad.
+2. Completar accesorios, descuentos y plan de pago.
+3. Si corresponde, [habilitar la firma](firma.md).
 
-En `/my` (*Sus cotizaciones*) el cliente ve sus cotizaciones con el equipo configurado, los descuentos, el plan
-de pago, los usados, el saldo a cancelar y las condiciones comerciales. Si puede **aceptar y firmar** depende
-del modo de la cotización ([Cotizar › Aceptación](cotizar.md#5-aceptación-del-cliente)); mientras no pueda, ve
-la cotización como una propuesta y la leyenda "La confirmación oficial es realizada por su asesor comercial".
+## Qué ve el cliente en el portal
+
+En **Sus cotizaciones**, el cliente ve sus cotizaciones con el equipo configurado, los descuentos, el plan de
+pago, los usados, el saldo a cancelar y las condiciones comerciales. Mientras no pueda firmar, ve la cotización
+como una propuesta y la leyenda "La confirmación oficial es realizada por su asesor comercial".
+
+:::{note}
+El formulario tiene protecciones contra envíos automáticos. Un cliente que manda muchas solicitudes seguidas
+puede recibir un aviso de que espere.
+:::
+
+:::{seealso}
+[Configurar la tienda](../administracion/tienda.md): modo de la tienda y protección del formulario.
+:::

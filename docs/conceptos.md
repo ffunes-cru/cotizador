@@ -81,4 +81,4 @@ tasa del día de la cotización.
 - [Conceptos de Odoo](odoo.md): las piezas de Odoo que usa el módulo.
 - [Flujos](flujos.md): cómo se arma una cotización y qué pasa en cada paso.
 - [Formato de la planilla](importador.md): las columnas de la planilla de configuraciones y del CSV.
-- [Guía de uso](uso/index.md): qué hace cada uno en el día a día.
+- [Introducción](uso/index.md): qué hace cada uno en el día a día.
