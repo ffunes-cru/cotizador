@@ -1,8 +1,8 @@
 # Despliegue
 
-El cotizador corre en el VPS de Crucianelli en dos entornos: **staging** (`staging.portalcrucianelli.site`), para
-probar, y **producción** (`odoo.portalcrucianelli.site`). Son dos Odoo separados, con su propia base cada uno. La
-configuración del servidor y el script de despliegue están en el repo privado de infra `ffunes-cru/servidor`.
+El repo trae un flujo de integración y despliegue (`.github/workflows/ci.yml`) pensado para dos entornos:
+**staging**, para probar, y **producción**. Son dos Odoo separados, con su propia base cada uno. El servidor, sus
+direcciones y el script que instala el módulo son de quien opera la instancia y no están en este repo.
 
 Este flujo vale también para `cotizador_spreadsheet`, que tiene el mismo `.github/workflows/ci.yml`.
 
@@ -28,30 +28,18 @@ flowchart LR
    git tag v2.1.0 && git push origin v2.1.0
    ```
 
-   Si el tag no coincide con la versión del manifiesto, el job falla antes de conectarse al VPS. El script del
-   VPS rechaza commits que no estén en `main`, hace un backup de la base y recién después actualiza.
+   Si el tag no coincide con la versión del manifiesto, el job falla antes de conectarse al servidor.
 
-## Cómo llega al VPS
-
-Cada job entra por SSH con una clave cuyo único comando posible es `servidor/scripts/desplegar.sh <entorno>`
-(comando forzado en `authorized_keys`), y le manda `cotizador <commit>`. El script trae ese commit, copia el
-módulo, lo instala o actualiza y, si falla, restaura el código anterior y levanta Odoo igual. Un despliegue a
-la vez en todo el servidor: si otro repo está desplegando, espera.
-
-Las claves, el `known_hosts` y el destino son **secretos** de los environments `staging` y `produccion` de cada
-repo (`STAGING_SSH_KEY`, `STAGING_KNOWN_HOSTS`, `STAGING_SSH_DESTINO` y los mismos con `PRODUCCION_`). Son
-secretos y no variables para que GitHub los tape en los logs, que en un repo público ve cualquiera. El
-environment `produccion` solo acepta tags `v*`.
-
-Se cargan con `scripts/configurar_ci.sh` del repo de infra, desde una PC con `gh` logueado. Genera claves
-nuevas para todos los repos que se le pasan e imprime las líneas para `authorized_keys`: pasarle siempre
-todos los repos de módulos.
+El despliegue lo hace un script del servidor, que recibe el nombre del módulo y el commit. Se espera que rechace
+los commits que no estén en `main`, haga un backup de la base antes de actualizar producción y, si la
+actualización falla, restaure la versión anterior. Las claves con las que entra el CI son secretos de los
+environments `staging` y `produccion` del repo.
 
 ## Primera vez en un entorno
 
 - **Orden**: primero `cotizador` y después `cotizador_spreadsheet`, que depende de él y de `spreadsheet_oca`.
-- `spreadsheet_oca` va en `odoo-shared-addons` del VPS, copiado solo ese módulo de
-  [OCA/spreadsheet](https://github.com/OCA/spreadsheet/tree/19.0) (ver el README del repo de infra).
+- `spreadsheet_oca` es de [OCA/spreadsheet](https://github.com/OCA/spreadsheet/tree/19.0): alcanza con instalar ese
+  módulo del repositorio.
 - Después de instalar: moneda de la matriz, *Lista de Precios de Cotizaciones* e importar la matriz (ver
   [Poner en marcha el cotizador](administracion/puesta-en-marcha.md)).
 
@@ -59,5 +47,4 @@ todos los repos de módulos.
 
 Antes de importar de verdad, **Analizar** (no cambia nada) una máquina que no cambió: tiene que dar 0
 configuraciones nuevas y 0 borradas. Si da borradas, la planilla no coincide con lo cargado (ver
-[Importador](importador.md) §7). Probar siempre primero en staging con una copia de producción (README del repo
-de infra, *Staging con datos reales*).
+[Importador](importador.md) §7). Probar siempre primero en staging con una copia de los datos de producción.
