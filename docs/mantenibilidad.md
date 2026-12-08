@@ -334,10 +334,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 326 | 3756 | 5.2 | 57 | 26 | 225 | 75 | 16 | 8 | 1 | 1 |
+| Servidor | 324 | 3747 | 5.2 | 57 | 26 | 223 | 75 | 16 | 8 | 1 | 1 |
 | Navegador | 109 | 1115 | 3.1 | 43 | 3 | 97 | 9 | 1 | 1 | 0 | 1 |
 | Tests | 237 | 2078 | 1.6 | 8 | 0 | 235 | 2 | 0 | 0 | 0 | 0 |
-| **Total** | 672 | 6949 | 3.6 | 57 | 29 | 557 | 86 | 17 | 9 | 1 | 2 |
+| **Total** | 670 | 6940 | 3.6 | 57 | 29 | 555 | 86 | 17 | 9 | 1 | 2 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -430,7 +430,6 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_visibilidad_externos.py](../tests/test_visibilidad_externos.py) | 23 | 186 | 1.4 | 3 | A | 0 |
 | [tools/complejidad.py](../tools/complejidad.py) | 11 | 100 | 4.0 | 8 | B | 0 |
 | [tools/documentacion.py](../tools/documentacion.py) | 21 | 224 | 6.6 | 25 | D | 2 |
-| [tools/mkdocs_hooks.py](../tools/mkdocs_hooks.py) | 2 | 9 | 2.5 | 3 | A | 0 |
 
 ## Todas las funciones
 
@@ -1460,15 +1459,6 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [389](../tools/documentacion.py#L389) | `_puntos_de_entrada` | 4 | A | 8 | 2 |
 | [405](../tools/documentacion.py#L405) | `_matriz_acceso` | 6 | B | 9 | 1 |
 | [421](../tools/documentacion.py#L421) | `_parametros` | 4 | A | 9 | 1 |
-
-</details>
-
-<details><summary><code>tools/mkdocs_hooks.py</code> — 2 funciones, CCN máxima 3</summary>
-
-| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
-|--:|---|--:|:-:|--:|--:|
-| [13](../tools/mkdocs_hooks.py#L13) | `_rama` | 3 | A | 6 | 0 |
-| [25](../tools/mkdocs_hooks.py#L25) | `on_page_markdown` | 2 | A | 3 | 4 |
 
 </details>
 

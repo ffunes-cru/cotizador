@@ -23,12 +23,12 @@ Pedido en el issue #1. Se apoya en el estándar de Ventas y agrega solo lo que f
 - **El concesionario es la empresa** (`res.partner` con `es_concesionario`, módulo `concesionarios`), con su
   **equipo de ventas** (`crm.team`). Las reglas del cotizador miran el equipo: el líder estándar (`user_id`) es
   el usuario administrador del concesionario y los miembros, sus vendedores. `cotizador_supervisor_id`
-  (*Supervisor de Zona*, `models/crm_team.py`) se lee de la empresa en los equipos de concesionarios y es propio
-  en los equipos internos: la zona son los equipos con el mismo supervisor.
+  (*Supervisor de Zona*, [`models/crm_team.py`](../models/crm_team.py)) se lee de la empresa en los equipos de
+  concesionarios y es propio en los equipos internos: la zona son los equipos con el mismo supervisor.
 - **Grupos**: los estándar de Ventas (*solo sus documentos*, *todos los documentos*, *administrador*) más el
   privilegio *Nivel Comercial (Cotizador)* con dos grupos, que implican *solo sus documentos*:
   `cotizador.group_lider_concesionario` y `cotizador.group_supervisor_zona`.
-- **Reglas** (`security/cotizador_security.xml`): Odoo combina con OR las reglas de los grupos del usuario, así
+- **Reglas** ([`security/cotizador_security.xml`](../security/cotizador_security.xml)): Odoo combina con OR las reglas de los grupos del usuario, así
   que las nuevas **amplían** la regla estándar "solo sus documentos" (`user_id` = el usuario, o vacío).
 
 | Grupo | Modelos | Dominio | Permisos |
@@ -44,7 +44,7 @@ escribe solo lo suyo por la regla estándar. Al asignar una cotización (cambiar
 controla el permiso **antes** de escribir, cuando todavía es suya; desde ahí queda en solo lectura. La
 oportunidad la actualiza `sale.order._sync_with_crm()` con `sudo()`, porque en ese momento deja de ser del
 supervisor. Los contactos y las facturas los restringe la sección siguiente, solo para usuarios externos.
-Tests: `tests/test_niveles_usuario.py`.
+Tests: [`tests/test_niveles_usuario.py`](../tests/test_niveles_usuario.py).
 
 ## Usuarios externos (concesionarios)
 
@@ -56,11 +56,11 @@ sus cuentas bancarias y las cotizaciones sin vendedor, como las de la tienda web
   *Origen del Usuario (Cotizador)*). Se asigna solo al crear un usuario interno, al cambiarle el correo o al pasarlo
   de portal a interno, si su correo (el login, o el email si el login no es un correo) no es de un dominio de
   `cotizador.dominios_internos` (por defecto `crucianelli.com`). Nunca a un administrador (Ajustes) ni al
-  superusuario. Se puede quitar a mano y se respeta; nunca se quita solo (`models/res_users.py`).
+  superusuario. Se puede quitar a mano y se respeta; nunca se quita solo ([`models/res_users.py`](../models/res_users.py)).
 - **De quién es cada cliente:** `res.partner.cotizador_concesionario_ids` (*Concesionarios*, pestaña *Ventas y
   compras*, solo visible para el personal). Va en el contacto comercial; sus contactos hijos lo heredan. Se completa
   solo: con los concesionarios de un externo que crea el cliente, y con el equipo de cada cotización u oportunidad
-  en la que aparece (`models/res_partner.py`). Un externo no lo puede cambiar, y solo comparte clientes que ya ve:
+  en la que aparece ([`models/res_partner.py`](../models/res_partner.py)). Un externo no lo puede cambiar, y solo comparte clientes que ya ve:
   Odoo no verifica la lectura al escribir un many2one (por ejemplo, el cliente de una cotización por RPC).
   Por eso la cotización controla, **antes de escribir**, que el usuario pueda leer el cliente y la
   oportunidad que le pone (`sale.order._cotizador_check_enlaces()`): la sincronización con el CRM corre con
@@ -72,7 +72,7 @@ sus cuentas bancarias y las cotizaciones sin vendedor, como las de la tienda web
   el error dice cuál es (`_cotizador_check_cuit_repetido()`). Si el CUIT es de otro concesionario o de la base de
   Crucianelli, **no se le avisa**, porque sería revelar que ese cliente existe: carga su propia ficha. Por eso un
   cliente puede tener varias fichas; el *Análisis de ventas* agrupa por **CUIT** (`sale.report.cotizador_cuit`, sin
-  guiones) para verlo unificado (`models/sale_report.py`).
+  guiones) para verlo unificado ([`models/sale_report.py`](../models/sale_report.py)).
 - **Reglas** (`rule_externo_*`): son **globales**, porque las de grupo se suman con OR a las estándar y no podrían
   restringir. Su dominio es `[(1, '=', 1)]` para quien no es externo.
 
@@ -84,9 +84,9 @@ sus cuentas bancarias y las cotizaciones sin vendedor, como las de la tienda web
 | `account.move`, `account.move.line` | Lo que ya le permiten sus grupos, salvo las facturas sin vendedor. |
 | `discuss.channel` | Solo los canales y chats de los que es miembro: puede chatear con el personal, pero no lee los canales públicos (issue #23). |
 | `calendar.event` | Solo las reuniones que organiza o a las que lo invitan. |
-| Ausencias (`hr.leave`, `hr.leave.allocation`, `hr.leave.report`, `hr.leave.report.calendar`) | Nada. Ausencias no es dependencia del cotizador: el bloqueo se aplica por nombre de modelo en `models/ir_rule.py` y tiene efecto solo si está instalada. |
+| Ausencias (`hr.leave`, `hr.leave.allocation`, `hr.leave.report`, `hr.leave.report.calendar`) | Nada. Ausencias no es dependencia del cotizador: el bloqueo se aplica por nombre de modelo en [`models/ir_rule.py`](../models/ir_rule.py) y tiene efecto solo si está instalada. |
 
-**Menú de apps** (`models/ir_ui_menu.py`): a un externo no se le cargan Empleados, Ausencias, Sitio web, Tableros
+**Menú de apps** ([`models/ir_ui_menu.py`](../models/ir_ui_menu.py)): a un externo no se le cargan Empleados, Ausencias, Sitio web, Tableros
 ni Aplicaciones; al personal de Crucianelli, Ausencias solo si la gestiona (*Ausencias / Encargado* o más). Es solo
 orden en pantalla: la protección son las reglas. Se ocultan en los dos lugares donde Odoo arma el menú: el cliente web
 y las páginas del sitio (portal y tienda), que a un usuario interno le muestran el acceso a sus apps.
@@ -103,7 +103,7 @@ destacados buscan por documento o por destinatario.
 
 Datos anteriores (migración 19.0.2.2.0): marca a los externos y asigna cada cliente a los concesionarios de sus
 cotizaciones y oportunidades; el resto de los contactos queda solo para el personal. Tests:
-`tests/test_visibilidad_externos.py` (reglas, CUIT, formulario, análisis por CUIT) y `tests/test_externos_rpc.py`: entra
+[`tests/test_visibilidad_externos.py`](../tests/test_visibilidad_externos.py) (reglas, CUIT, formulario, análisis por CUIT) y [`tests/test_externos_rpc.py`](../tests/test_externos_rpc.py): entra
 como cada concesionario con usuario y contraseña, llama por JSON-RPC a las vías del navegador (listas, autocompletar,
 agrupar, abrir por id, chatter, análisis de ventas) y verifica que no aparezca nada del otro. No depende de cómo
 estén escritas las reglas: si un cambio deja un hueco en alguna de esas vías, falla. También prueba canales, reuniones,
@@ -120,7 +120,7 @@ datos del módulo ni en los tests.
 
 ## Las tres capas
 
-1. **Permisos de acceso** (`security/ir.model.access.csv`): los usuarios internos tienen solo lectura de la
+1. **Permisos de acceso** ([`security/ir.model.access.csv`](../security/ir.model.access.csv)): los usuarios internos tienen solo lectura de la
    matriz (configuraciones, líneas, reglas, descripciones, plantillas de planes); el administrador, todo.
    El importador y Teamcenter solo son accesibles al administrador.
 2. **Servicio RPC**: el del configurador no tiene tabla ni permisos propios; corre con los permisos del
@@ -134,7 +134,7 @@ categorías) y la creación de la variante de una configuración.
 ## El formulario público de solicitud
 
 Es la única entrada sin sesión que escribe datos. Protecciones, en orden
-(`controllers/main.py`, `solicitar_cotizacion`):
+([`controllers/main.py`](../controllers/main.py), `solicitar_cotizacion`):
 
 | Capa | Contra qué | Dónde se configura |
 |---|---|---|
@@ -165,17 +165,13 @@ una cotización desde el portal lo decide el modo de aceptación (`_has_to_be_pa
 
 ## Diagnóstico de errores de acceso
 
-| Síntoma | Causa probable | Qué hacer |
-|---|---|---|
-| Un vendedor no puede guardar un cambio en una configuración | Los vendedores solo leen la matriz. | Lo hace un administrador. |
-| El vendedor no ve el menú del configurador | Menús restringidos al administrador. | Es lo esperado; el configurador se abre desde la cotización (*Configurar*). |
-| Un líder no ve las cotizaciones de un vendedor suyo | La cotización no tiene ese concesionario (equipo), o el usuario no es el *Líder del equipo*, o no tiene el nivel *Líder de Concesionario*. | Revisar el campo *Concesionario* de la cotización y el equipo de ventas. |
-| Un supervisor no ve un concesionario | El equipo no tiene a ese usuario como *Supervisor de Zona*, o el usuario no tiene ese nivel. | Completar el supervisor en el equipo de ventas. |
-| El supervisor no puede editar una cotización que creó | La asignó a otro vendedor: desde ahí la ve en solo lectura. | Lo esperado (issue #1). La edita el concesionario o gerencia. |
-| Un concesionario no encuentra un cliente que existe | Es de la base de Crucianelli o de otro concesionario: los externos ven solo los suyos. | Si corresponde que lo atienda, crear la cotización con ese cliente y su concesionario (el cliente pasa a ser visible para él), o agregar el concesionario en el campo *Concesionarios* del cliente. |
-| Un empleado de Crucianelli ve solo algunos clientes | Su usuario quedó marcado como *Usuario externo* (correo de otro dominio). | Quitarle el grupo en *Ajustes › Usuarios* (*Origen del Usuario*), o agregar su dominio a `cotizador.dominios_internos`. |
+Los casos habituales (un líder que no ve una cotización, un concesionario que no encuentra un cliente, un empleado
+marcado como externo) están resueltos paso a paso en
+[Resolver problemas comunes](administracion/problemas.md#accesos) y
+[Resolver problemas al cotizar](uso/problemas.md). Cómo se asigna cada nivel:
+[Configurar concesionarios y niveles](administracion/usuarios.md).
 
 ## Ver también
 
 - [Conceptos de Odoo › Grupos, permisos y reglas](odoo.md#grupos-permisos-de-acceso-y-reglas)
-- [Operación](operacion.md)
+- [Operación técnica](operacion.md)

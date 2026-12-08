@@ -12,7 +12,7 @@ class TestDocumentacion(TransactionCase):
     def test_codigo_documentado(self):
         """Todo módulo, clase, función y parámetro de Python y JavaScript está documentado."""
         errores = faltantes()
-        self.assertFalse(errores, 'Falta documentación (formato Doxygen, ver docs/recetas.md):\n' + '\n'.join(errores))
+        self.assertFalse(errores, 'Falta documentación (ver docs/recetas.md, Documentar código):\n' + '\n'.join(errores))
 
     def test_referencia_actualizada(self):
         """docs/referencia.md refleja los modelos, permisos y puntos de entrada actuales."""
