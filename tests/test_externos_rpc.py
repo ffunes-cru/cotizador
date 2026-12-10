@@ -163,9 +163,11 @@ class TestExternosRpc(HttpCase):
         for pagina in ('/my', '/shop'):
             self.assertEqual(self.url_open(pagina).status_code, 200, f'un externo abre {pagina}')
 
+        # El personal tampoco ve las apps que no se usan (Sitio web, Tableros…): quedan para los administradores
         self.authenticate(self.interno.login, self.interno.login)
         apps = self._apps()
-        self.assertIn('website.menu_website_configuration', apps)
+        self.assertNotIn('website.menu_website_configuration', apps)
+        self.assertIn('sale.sale_menu_root', apps)
         self.assertEqual(self.url_open('/my').status_code, 200)
         if self.con_ausencias:
             self.assertIn('hr.menu_hr_root', apps)

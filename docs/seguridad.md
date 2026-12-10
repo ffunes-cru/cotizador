@@ -87,6 +87,16 @@ sus cuentas bancarias y las cotizaciones sin vendedor, como las de la tienda web
 | `calendar.event` | Solo las reuniones que organiza o a las que lo invitan. |
 | Ausencias (`hr.leave`, `hr.leave.allocation`, `hr.leave.report`, `hr.leave.report.calendar`) | Nada. Ausencias no es dependencia del cotizador: el bloqueo se aplica por nombre de modelo en [`models/ir_rule.py`](../models/ir_rule.py) y tiene efecto solo si está instalada. |
 
+### Pantallas sin lo que no se usa
+
+Lo que Odoo trae y por ahora no se usa queda solo para el *Administrador de Concesionarios* (lo es el
+*Administrador del Configurador*). El mecanismo es del módulo `concesionarios`: cada modelo lista en
+`_concesionarios_solo_admin()` las expresiones XPath de lo que reserva, y `ir.ui.menu._concesionarios_menus_solo_admin()`
+los menús; lo que no existe se ignora. Las listas del cotizador (cotización, oportunidad, menús de Ventas y CRM)
+están en [`models/interfaz.py`](../models/interfaz.py); la del contacto y los menús generales, en el módulo
+`concesionarios`. El equipo de ventas se limpia para todos en `views/crm_team_view.xml`. Para volver a mostrar algo,
+se saca de su lista. Es solo pantalla: los permisos no cambian.
+
 **Menú de apps** ([`models/ir_ui_menu.py`](../models/ir_ui_menu.py)): a un externo no se le cargan Empleados, Ausencias, Sitio web, Tableros
 ni Aplicaciones; al personal de Crucianelli, Ausencias solo si la gestiona (*Ausencias / Encargado* o más). Es solo
 orden en pantalla: la protección son las reglas. Se ocultan en los dos lugares donde Odoo arma el menú: el cliente web
