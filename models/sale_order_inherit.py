@@ -679,6 +679,17 @@ class SaleOrderInherit(models.Model):
             if vals['team_id'] not in self.env.user._cotizador_concesionarios().ids:
                 raise AccessError(_("Solo puede asignar la cotización a un equipo de su concesionario."))
 
+    def _cotizador_sync_ingreso_esperado(self):
+        """Pone al día el ingreso esperado de las oportunidades de estas cotizaciones (cambiaron sus líneas).
+
+        Sin esto, lo que cambia líneas sin pasar por la cotización (elegir o quitar el plan de pago, también en un
+        pedido confirmado, el usado, editar una línea) dejaba la oportunidad con el importe anterior (issue #53).
+        Con sudo, como _sync_with_crm(): la oportunidad acompaña a la cotización.
+        """
+        leads = self.sudo().opportunity_id
+        if leads:
+            leads._sync_expected_revenue_from_orders()
+
     def _cotizador_compartir_cliente(self):
         """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
         for order in self:
@@ -1364,6 +1375,7 @@ class SaleOrderLineInherit(models.Model):
             lines.order_id._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check'):
             lines.order_id._cotizador_check_configuraciones()
+        lines.order_id._cotizador_sync_ingreso_esperado()
         return lines
 
     def write(self, vals):
@@ -1379,6 +1391,8 @@ class SaleOrderLineInherit(models.Model):
             self.order_id._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check') and AFFECTS_CONFIG & vals.keys():
             self.order_id._cotizador_check_configuraciones()
+        if AFFECTS_ADJUSTMENTS & vals.keys():
+            self.order_id._cotizador_sync_ingreso_esperado()
         return res
 
     def unlink(self):
@@ -1393,6 +1407,7 @@ class SaleOrderLineInherit(models.Model):
             orders.exists()._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check'):
             orders.exists()._cotizador_check_configuraciones()
+        orders.exists()._cotizador_sync_ingreso_esperado()
         return res
 
     def _get_parent_order(self):
