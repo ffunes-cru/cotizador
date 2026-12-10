@@ -18,3 +18,4 @@ from . import test_nota_venta
 from . import test_prop_configurador
 from . import test_prop_nota_venta
 from . import test_prop_cotizacion
+from . import test_prop_visibilidad
