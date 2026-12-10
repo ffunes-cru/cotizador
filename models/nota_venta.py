@@ -373,6 +373,25 @@ class SaleOrderNotaVenta(models.Model):
         self.filtered(lambda o: o.state == 'sale')._check_nv_comision()
         return res
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Crea pedidos; la Nota de Venta y el anexo se completan recién con el pedido confirmado, así que no
+        vienen al crear (los mismos controles que write(): sin ellos, un usuario externo podía crear el pedido con
+        la bonificación del concesionario elegida).
+
+        @param vals_list Lista de diccionarios de valores.
+        @return Los pedidos creados.
+        @throws AccessError Si un usuario externo pone datos de la Nota de Venta.
+        @throws UserError Si se pone algún dato de la Nota de Venta o del anexo.
+        """
+        for vals in vals_list:
+            cargados = {campo for campo in CONFIRMED_ONLY_FIELDS & vals.keys() if vals[campo]}
+            if NV_FIELDS & cargados and self.env['res.partner']._cotizador_es_externo():
+                raise AccessError(_("La Nota de Venta la completa el personal de Crucianelli."))
+            if cargados:
+                raise UserError(_("La Nota de Venta y el anexo técnico se completan después de confirmar el pedido."))
+        return super().create(vals_list)
+
     def write(self, vals):
         """Escribe; la Nota de Venta y el anexo se completan solo con el pedido confirmado.
 
