@@ -102,13 +102,14 @@ class SaleOrderInherit(models.Model):
     )
 
     # --- Equipo Cotizado (Categoría Máquina) ---
-    lider_equipo_id = fields.Many2one(
-        'res.users',
+    concesionario_id = fields.Many2one(
+        'res.partner',
         string='Concesionario',
-        related='team_id.user_id',
+        related='team_id.concesionario_id',
         store=True,
-        help='Líder del equipo de ventas del vendedor: el usuario del concesionario. Odoo calcula el equipo '
-             'a partir del vendedor, así que cambia solo al cambiar el vendedor.',
+        index=True,
+        help='Empresa del concesionario del equipo de ventas del vendedor (issue #47). Odoo calcula el equipo '
+             'a partir del vendedor, así que cambia solo al cambiar el vendedor. Vacío en los equipos internos.',
     )
     equipo_cotizado_id = fields.Many2one(
         'product.template',
@@ -530,7 +531,7 @@ class SaleOrderInherit(models.Model):
         """Mantiene la oportunidad del CRM al día con la cotización.
 
         - Cotización de una máquina sin oportunidad: crea una en la primera etapa no ganada.
-        - Con oportunidad: copia cliente, vendedor, concesionario (equipo) y su líder, y recalcula el
+        - Con oportunidad: copia cliente, vendedor y equipo (del que sale el concesionario), y recalcula el
           ingreso esperado con crm.lead._sync_expected_revenue_from_orders() (convertido a la moneda
           de la compañía, tomando la última cotización o pedido de la oportunidad).
 
@@ -554,7 +555,6 @@ class SaleOrderInherit(models.Model):
                     'partner_id': order.partner_id.id,
                     'user_id': order.user_id.id or self.env.uid,
                     'team_id': order.team_id.id,
-                    'lider_equipo_id': order.team_id.user_id.id,
                     'equipo_cotizado_id': maquina.id,
                     'stage_id': initial_stage.id,
                 })
@@ -564,7 +564,7 @@ class SaleOrderInherit(models.Model):
             lead._sync_expected_revenue_from_orders()
 
     def _crm_lead_changes(self, lead):
-        """Valores de la oportunidad que difieren de la cotización: cliente, vendedor, concesionario y su líder.
+        """Valores de la oportunidad que difieren de la cotización: cliente, vendedor y equipo.
 
         @param lead crm.lead de la cotización.
         @return dict para `lead.write()` (vacío si no hay cambios).
@@ -577,9 +577,6 @@ class SaleOrderInherit(models.Model):
             vals['user_id'] = self.user_id.id
         if self.team_id and lead.team_id != self.team_id:
             vals['team_id'] = self.team_id.id
-            vals['lider_equipo_id'] = self.team_id.user_id.id
-        elif self.team_id.user_id and not lead.lider_equipo_id:
-            vals['lider_equipo_id'] = self.team_id.user_id.id
         return vals
 
     @api.onchange('equipo_cotizado_id')

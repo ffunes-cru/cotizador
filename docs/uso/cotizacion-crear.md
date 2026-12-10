@@ -40,7 +40,7 @@ Si el concesionario ya tiene un cliente con ese CUIT, Odoo avisa cuál es: busca
 ## Quién lleva la cotización
 
 Quien lleva la cotización es el **Vendedor**, debajo del cliente. Con él, Odoo completa solo el equipo de ventas
-y el **Concesionario**, que es el líder de ese equipo. De esos campos depende quién ve y quién edita la
+y el **Concesionario**, que es la empresa a la que pertenece ese equipo. De esos campos depende quién ve y quién edita la
 cotización: ver [Niveles de usuario](niveles.md).
 
 La pestaña de otra información (posición fiscal, fecha de entrega, referencia del cliente) la ven solo los
