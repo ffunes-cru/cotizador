@@ -14,7 +14,7 @@ Cotización (`sale.order`) y sus líneas: el núcleo comercial del cotizador.
 from markupsafe import Markup
 
 from odoo import Command, _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .bcra_service import consultar_bcra_completo
 
@@ -594,7 +594,8 @@ class SaleOrderInherit(models.Model):
         @param vals_list Lista de diccionarios de valores.
         @return Las cotizaciones creadas.
         @throws ValidationError Si las líneas tienen una configuración inválida (issue #19).
-        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
+        @throws AccessError Si el usuario no puede usar el contacto, la oportunidad o el equipo
+                (_cotizador_check_enlaces()).
         """
         for vals in vals_list:
             self._cotizador_check_enlaces(vals)
@@ -619,7 +620,8 @@ class SaleOrderInherit(models.Model):
         @param vals Valores a escribir.
         @return True.
         @throws ValidationError Si las líneas quedan con una configuración inválida (issue #19).
-        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
+        @throws AccessError Si el usuario no puede usar el contacto, la oportunidad o el equipo
+                (_cotizador_check_enlaces()).
         """
         self._cotizador_check_enlaces(vals)
         res = super(SaleOrderInherit, self.with_context(cotizador_skip_config_check=True)).write(vals)
@@ -647,21 +649,32 @@ class SaleOrderInherit(models.Model):
                 vals['pricelist_id'] = company.cotizador_pricelist_id.id
 
     def _cotizador_check_enlaces(self, vals):
-        """El usuario tiene que poder leer el cliente y la oportunidad que pone en la cotización.
+        """Lo que el usuario pone en la cotización tiene que poder verlo (y la oportunidad, modificarla).
 
-        Odoo no verifica la lectura al escribir un many2one, y la sincronización con el CRM corre con sudo
-        (_sync_with_crm()): sin este control, un concesionario externo podría poner por RPC un cliente ajeno
-        (que pasaría a ser visible para su concesionario) o la oportunidad de otro concesionario (que quedaría
-        a su nombre). Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
+        Odoo no verifica la lectura al escribir un many2one, el nombre de un many2one se lee con sudo y la
+        sincronización con el CRM corre con sudo (_sync_with_crm()). Sin este control, por RPC:
+        - un concesionario externo podía poner un cliente ajeno (que pasaba a ser visible para su concesionario),
+          o leer los datos de cualquier contacto poniéndolo como dirección de facturación o de entrega (el portal
+          los muestra);
+        - quien solo puede leer una oportunidad (un supervisor de zona) la modificaba al enlazarla: la
+          sincronización le cambiaba cliente, vendedor, equipo e ingreso esperado;
+        - un externo podía mandar su cotización al equipo de otro concesionario, que pasaba a ver su cliente.
+        Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
 
         @param vals Valores de create() o write().
-        @throws AccessError Si no puede leer el cliente o la oportunidad.
+        @throws AccessError Si no puede leer un contacto, no puede modificar la oportunidad o, siendo externo, el
+                equipo no es de su concesionario.
         """
         if self.env.su:
             return
-        for field in ('partner_id', 'opportunity_id'):
+        for field in ('partner_id', 'partner_invoice_id', 'partner_shipping_id'):
             if vals.get(field):
-                self.env[self._fields[field].comodel_name].browse(vals[field]).check_access('read')
+                self.env['res.partner'].browse(vals[field]).check_access('read')
+        if vals.get('opportunity_id'):
+            self.env['crm.lead'].browse(vals['opportunity_id']).check_access('write')
+        if vals.get('team_id') and self.env['res.partner']._cotizador_es_externo():
+            if vals['team_id'] not in self.env.user._cotizador_concesionarios().ids:
+                raise AccessError(_("Solo puede asignar la cotización a un equipo de su concesionario."))
 
     def _cotizador_compartir_cliente(self):
         """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
