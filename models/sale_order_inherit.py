@@ -661,12 +661,13 @@ class SaleOrderInherit(models.Model):
           los muestra);
         - quien solo puede leer una oportunidad (un supervisor de zona) la modificaba al enlazarla: la
           sincronización le cambiaba cliente, vendedor, equipo e ingreso esperado;
-        - un externo podía mandar su cotización al equipo de otro concesionario, que pasaba a ver su cliente.
+        - un externo podía mandar su cotización al equipo o a un vendedor de otro concesionario, que pasaba a ver la
+          cotización y su cliente.
         Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
 
         @param vals Valores de create() o write().
         @throws AccessError Si no puede leer un contacto, no puede modificar la oportunidad o, siendo externo, el
-                equipo no es de su concesionario.
+                equipo o el vendedor no son de su concesionario.
         """
         if self.env.su:
             return
@@ -675,9 +676,12 @@ class SaleOrderInherit(models.Model):
                 self.env['res.partner'].browse(vals[field]).check_access('read')
         if vals.get('opportunity_id'):
             self.env['crm.lead'].browse(vals['opportunity_id']).check_access('write')
-        if vals.get('team_id') and self.env['res.partner']._cotizador_es_externo():
-            if vals['team_id'] not in self.env.user._cotizador_concesionarios().ids:
+        if self.env['res.partner']._cotizador_es_externo() and (vals.get('team_id') or vals.get('user_id')):
+            equipos = self.env.user._cotizador_concesionarios()
+            if vals.get('team_id') and vals['team_id'] not in equipos.ids:
                 raise AccessError(_("Solo puede asignar la cotización a un equipo de su concesionario."))
+            if vals.get('user_id') and vals['user_id'] not in (self.env.user | equipos.member_ids | equipos.user_id).ids:
+                raise AccessError(_("Solo puede asignar la cotización a un vendedor de su concesionario."))
 
     def _cotizador_sync_ingreso_esperado(self):
         """Pone al día el ingreso esperado de las oportunidades de estas cotizaciones (cambiaron sus líneas).
