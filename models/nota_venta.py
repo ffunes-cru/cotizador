@@ -104,6 +104,10 @@ class CotizadorBonificacion(models.Model):
         for bonificacion in self:
             if not 0 <= bonificacion.porcentaje <= 100:
                 raise ValidationError(_("El porcentaje de la bonificación va entre 0 y 100."))
+        # Cambiar el porcentaje cambia el costo de los pedidos que la usan: tampoco puede dejar negativa una comisión
+        self.env['sale.order'].sudo().search([
+            ('nv_bonificacion_id', 'in', self.ids), ('state', '=', 'sale'), ('nv_monto_cliente', '!=', 0),
+        ])._check_nv_comision()
 
 
 class CotizadorNvAjuste(models.Model):
@@ -411,10 +415,14 @@ class SaleOrderNotaVenta(models.Model):
         """Confirma y deja lista la plantilla del anexo técnico de la máquina.
 
         @return Resultado estándar de la confirmación.
+        @throws ValidationError Si un pedido que se vuelve a confirmar queda con la comisión negativa.
         """
         res = super().action_confirm()
         for order in self.filtered(lambda o: o.state == 'sale' and not o.cotizador_anexo_plantilla_id):
             order.cotizador_anexo_plantilla_id = order._get_maquina_template().cotizador_anexo_plantilla_id
+        # Un pedido que se vuelve a confirmar conserva el monto a facturar: con los precios de ahora, la comisión
+        # tampoco puede quedar negativa
+        self.filtered(lambda o: o.state == 'sale')._check_nv_comision()
         return res
 
     def action_nv_cargar_anexo(self):
