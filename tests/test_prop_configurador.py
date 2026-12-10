@@ -14,6 +14,8 @@ decide se compara con las reglas escritas en docs/importador.md, implementadas d
 """
 from collections import Counter
 
+from odoo.tests import tagged
+
 from .common import HEADER, CotizadorCase, analyze_matrix, find_config
 from .propiedades import ajustes, deshacer, informar, intentar, requiere_hypothesis, st
 
@@ -142,6 +144,7 @@ def _valida(accesorios, elegidos):
     return True
 
 
+@tagged('post_install', '-at_install')
 @requiere_hypothesis
 class TestPropiedadesConfigurador(CotizadorCase):
 

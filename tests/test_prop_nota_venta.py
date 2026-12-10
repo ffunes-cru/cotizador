@@ -17,7 +17,7 @@ porcentaje de una bonificación y volver a confirmar un pedido con otros precios
 from collections import Counter
 
 from odoo import Command
-from odoo.tests import new_test_user
+from odoo.tests import new_test_user, tagged
 
 from .common import MATRIX_CSV, CotizadorCase
 from .propiedades import ajustes, informar, intentar, requiere_hypothesis, st
@@ -241,6 +241,7 @@ def _maquina_de_estados(caso, estadisticas):
     return NotaVenta
 
 
+@tagged('post_install', '-at_install')
 @requiere_hypothesis
 class TestPropiedadesNotaVenta(CotizadorCase):
 

@@ -19,6 +19,7 @@ editar el pedido confirmado. Después de cada paso verifica:
 from collections import Counter
 
 from odoo import Command, fields
+from odoo.tests import new_test_user, tagged
 
 from .common import MATRIX_CSV, CotizadorCase
 from .propiedades import ajustes, informar, intentar, requiere_hypothesis, st
@@ -279,6 +280,7 @@ def _maquina_de_estados(caso, estadisticas):
     return Cotizacion
 
 
+@tagged('post_install', '-at_install')
 @requiere_hypothesis
 class TestPropiedadesCotizacion(CotizadorCase):
 
@@ -298,7 +300,6 @@ class TestPropiedadesCotizacion(CotizadorCase):
             'line_ids': [Command.create({'plan_cheques': plan, 'descuento': pct})
                          for plan, pct in (('30-60-90', -5), ('Contado', -12.5), ('180', 3.5))],
         })
-        from odoo.tests import new_test_user
         cls.personal = new_test_user(cls.env, login='cotiza@crucianelli.com',
                                      groups='sales_team.group_sale_salesman_all_leads')
 

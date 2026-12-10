@@ -18,6 +18,7 @@ from collections import Counter
 from itertools import count
 
 from odoo import Command
+from odoo.tests import new_test_user, tagged
 
 from .common import CotizadorCase
 from .propiedades import ajustes, informar, intentar, requiere_hypothesis, st
@@ -228,6 +229,7 @@ def _maquina_de_estados(caso, estadisticas):
     return Visibilidad
 
 
+@tagged('post_install', '-at_install')
 @requiere_hypothesis
 class TestPropiedadesVisibilidad(CotizadorCase):
 
@@ -236,7 +238,6 @@ class TestPropiedadesVisibilidad(CotizadorCase):
         """Dos concesionarios (empresas con su equipo, su líder y un vendedor), un supervisor de zona del A, personal
         de Crucianelli, un equipo interno y clientes de cada uno y de la base."""
         super().setUpClass()
-        from odoo.tests import new_test_user
 
         def usuario(login, *grupos):
             return new_test_user(cls.env, login=login, groups=','.join(('base.group_user',) + grupos))
