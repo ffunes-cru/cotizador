@@ -1,4 +1,6 @@
 """Niveles de usuario (issue #1): vendedor, líder de concesionario, supervisor de zona y gerencia."""
+from lxml import etree
+
 from odoo.exceptions import AccessError
 from odoo.tests import new_test_user, tagged
 
@@ -177,3 +179,51 @@ class TestNivelesUsuario(CotizadorCase):
         self.assertEqual(self.env['crm.team']._cotizador_enlazar_concesionarios(), 0)
         self.assertFalse(self.conc_a.concesionario_id)
 
+    def test_el_equipo_no_muestra_lo_que_no_se_usa(self):
+        """Alias de correo, objetivo de facturación, asignación de leads y casillas del CRM: ocultos para todos."""
+        Team = self.env['crm.team']
+        formulario = etree.fromstring(Team.get_view(self.env.ref('sales_team.crm_team_view_form').id, 'form')['arch'])
+        for expr in ("//label[@for='alias_name']", "//div[@name='alias_def']", "//field[@name='alias_contact']",
+                     "//div[@name='options_active']", "//label[@for='invoiced_target']", "//div[@id='invoiced_target']",
+                     "//button[@name='action_assign_leads']", "//group[@name='right']"):
+            self.assertEqual(formulario.xpath(expr)[0].get('invisible'), '1', expr)
+        for campo in ('user_id', 'concesionario_id', 'cotizador_supervisor_id', 'member_ids'):
+            self.assertTrue(formulario.xpath(f"//field[@name='{campo}']"), campo)
+        lista = etree.fromstring(Team.get_view(self.env.ref('sales_team.crm_team_view_tree').id, 'list')['arch'])
+        self.assertEqual(lista.xpath("//field[@name='alias_id']")[0].get('column_invisible'), '1')
+
+    def test_pantallas_y_menus_sin_lo_que_no_se_usa(self):
+        """Quien no es administrador no ve facturación, marketing ni los menús que no se usan; el administrador, sí."""
+        admin = new_test_user(self.env, login='admin_interfaz@crucianelli.com',
+                              groups='base.group_user,cotizador.group_cotizador_manager')
+
+        def vista(modelo, xmlid, usuario):
+            return etree.fromstring(self.env[modelo].with_user(usuario).get_view(self.env.ref(xmlid).id, 'form')['arch'])
+
+        def visibles(arch, expr):
+            return [n for n in arch.xpath(expr) if n.get('invisible') not in ('1', 'True')]
+
+        casos = (
+            ('sale.order', 'sale.view_order_form',
+             ("//button[@id='create_invoice']", "//field[@name='partner_invoice_id']", "//field[@name='payment_term_id']",
+              "//field[@name='note']"),
+             ("//field[@name='partner_id']", "//field[@name='validity_date']", "//field[@name='order_line']",
+              "//button[@name='action_open_config_wizard']", "//field[@name='user_id']")),
+            ('crm.lead', 'crm.crm_lead_view_form',
+             ("//field[@name='probability']", "//page[@name='extra']", "//button[@name='action_schedule_meeting']"),
+             ("//field[@name='expected_revenue']", "//field[@name='partner_id']", "//field[@name='description']")),
+        )
+        for modelo, xmlid, ocultos, quedan in casos:
+            comun, completo = vista(modelo, xmlid, self.vendedor_a), vista(modelo, xmlid, admin)
+            for expr in ocultos:
+                self.assertFalse(visibles(comun, expr), f'{modelo} {expr}')
+                self.assertTrue(completo.xpath(expr), f'{modelo} {expr} (administrador)')
+            for expr in quedan:
+                self.assertTrue(visibles(comun, expr), f'{modelo} {expr}')
+
+        Menu = self.env['ir.ui.menu']
+        por_facturar, cotizaciones = self.env.ref('sale.menu_sale_invoicing'), self.env.ref('sale.menu_sale_quotations')
+        cargados = Menu.with_user(self.gerente).load_menus(False)
+        self.assertNotIn(por_facturar.id, cargados)
+        self.assertIn(cotizaciones.id, cargados)
+        self.assertIn(por_facturar.id, Menu.with_user(admin).load_menus(False))

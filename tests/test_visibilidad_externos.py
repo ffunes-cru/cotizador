@@ -194,9 +194,11 @@ class TestVisibilidadExternos(TransactionCase):
         externo, interno = campos(self.vendedor_a), campos(self.interno)
         for campo in ('name', 'vat', 'email', 'phone', 'city', 'state_id'):
             self.assertIn(campo, externo)
-        for campo in ('street', 'zip', 'website', 'comment', 'category_id', 'child_ids', 'cotizador_concesionario_ids'):
+        for campo in ('street', 'zip', 'comment', 'category_id', 'child_ids', 'cotizador_concesionario_ids'):
             self.assertNotIn(campo, externo)
             self.assertIn(campo, interno)
+        # Lo que no se usa (sitio web, idioma…) no lo ve nadie que no sea administrador (módulo concesionarios)
+        self.assertNotIn('website', externo | interno)
 
     def test_analisis_de_ventas_por_cuit(self):
         """Dos fichas del mismo cliente (una por concesionario) suman juntas agrupando por CUIT."""

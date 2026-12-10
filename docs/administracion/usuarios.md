@@ -110,3 +110,24 @@ empresa del contacto de su líder y la marca como concesionario, con el supervis
 :::{seealso}
 [Seguridad](../seguridad.md#usuarios-externos-concesionarios): cómo se controla lo que ve un usuario externo.
 :::
+
+## Lo que no se ve
+
+Odoo trae campos, botones y menús que por ahora no se usan. Quedan solo para los administradores (*Administrador
+del Configurador* o administrador de Odoo); nada se borra.
+
+| Pantalla | Qué no ve quien no es administrador |
+|---|---|
+| Cotización | **Crear factura**, el contador **Facturas**, los botones de cobro, **Dirección de factura**, **Dirección de entrega**, **Términos de pago**, **Términos y condiciones** y la pestaña **Creador de cotizaciones**. |
+| Oportunidad | **Enriquecer**, **Reunión**, **Visitas a página**, **Leads similares**, la **Probabilidad** y la pestaña **Información adicional**. |
+| Contacto | **Reuniones**, **Puesto de trabajo**, **Sitio web**, **Idioma**, **Propiedades**, **ID de la empresa**, **Referencia**, **Industria**, **GLN** y **Método de entrega**. |
+| Menú de Ventas | **Por facturar** y **Productos**. |
+| Menú del CRM | **Mis actividades**, **Mis cotizaciones**, **Equipos**, **Clientes** y los reportes **Pronóstico**, **Leads** y **Actividades**. |
+| Otras aplicaciones | **Calendario**, **Tableros**, **Sitio web**, **Aplicaciones**, y los **Canales** y la **Configuración** de Conversaciones. |
+
+En el equipo de ventas, que cargan solo administradores, no se muestran para nadie el alias de correo, el
+objetivo de facturación, la asignación automática de leads ni las casillas **Flujo** y **Leads**.
+
+Para volver a mostrar algo hay que pedirlo: se saca de una lista en el código
+([Seguridad](../seguridad.md#pantallas-sin-lo-que-no-se-usa)).
+
