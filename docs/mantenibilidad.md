@@ -334,10 +334,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 329 | 3777 | 5.2 | 57 | 26 | 228 | 75 | 16 | 8 | 1 | 1 |
+| Servidor | 335 | 3804 | 5.1 | 57 | 26 | 234 | 75 | 16 | 8 | 1 | 1 |
 | Navegador | 109 | 1115 | 3.1 | 43 | 3 | 97 | 9 | 1 | 1 | 0 | 1 |
-| Tests | 239 | 2116 | 1.6 | 8 | 0 | 237 | 2 | 0 | 0 | 0 | 0 |
-| **Total** | 677 | 7008 | 3.6 | 57 | 29 | 562 | 86 | 17 | 9 | 1 | 2 |
+| Tests | 240 | 2152 | 1.6 | 8 | 0 | 238 | 2 | 0 | 0 | 0 | 0 |
+| **Total** | 684 | 7071 | 3.6 | 57 | 29 | 569 | 86 | 17 | 9 | 1 | 2 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -391,7 +391,7 @@ Ordenadas de mayor a menor complejidad.
 | [models/equipo_usado_wizard.py](../models/equipo_usado_wizard.py) | 1 | 35 | 6.0 | 6 | B | 0 |
 | [models/ir_rule.py](../models/ir_rule.py) | 1 | 5 | 4.0 | 4 | A | 0 |
 | [models/ir_ui_menu.py](../models/ir_ui_menu.py) | 4 | 16 | 2.5 | 4 | A | 0 |
-| [models/nota_venta.py](../models/nota_venta.py) | 23 | 145 | 3.4 | 6 | B | 0 |
+| [models/nota_venta.py](../models/nota_venta.py) | 29 | 172 | 3.1 | 6 | B | 0 |
 | [models/plan_pago.py](../models/plan_pago.py) | 4 | 79 | 12.2 | 27 | D | 2 |
 | [models/product_attribute_inherit.py](../models/product_attribute_inherit.py) | 1 | 10 | 4.0 | 4 | A | 0 |
 | [models/product_category_inherit.py](../models/product_category_inherit.py) | 1 | 11 | 3.0 | 3 | A | 0 |
@@ -419,7 +419,7 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_import_mirror.py](../tests/test_import_mirror.py) | 12 | 111 | 1.2 | 2 | A | 0 |
 | [tests/test_importer.py](../tests/test_importer.py) | 16 | 152 | 1.4 | 3 | A | 0 |
 | [tests/test_niveles_usuario.py](../tests/test_niveles_usuario.py) | 15 | 135 | 1.0 | 1 | A | 0 |
-| [tests/test_nota_venta.py](../tests/test_nota_venta.py) | 11 | 153 | 1.3 | 3 | A | 0 |
+| [tests/test_nota_venta.py](../tests/test_nota_venta.py) | 12 | 189 | 1.2 | 3 | A | 0 |
 | [tests/test_pantalla_cotizacion.py](../tests/test_pantalla_cotizacion.py) | 10 | 98 | 2.1 | 5 | A | 0 |
 | [tests/test_public_quote.py](../tests/test_public_quote.py) | 13 | 92 | 1.3 | 2 | A | 0 |
 | [tests/test_reporte_cotizacion.py](../tests/test_reporte_cotizacion.py) | 13 | 85 | 2.1 | 4 | A | 0 |
@@ -595,33 +595,39 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>models/nota_venta.py</code> — 23 funciones, CCN máxima 6</summary>
+<details><summary><code>models/nota_venta.py</code> — 29 funciones, CCN máxima 6</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [25](../models/nota_venta.py#L25) | `formato_porcentaje` | 2 | A | 3 | 1 |
-| [41](../models/nota_venta.py#L41) | `_anexo_opcion` | 2 | A | 2 | 2 |
-| [48](../models/nota_venta.py#L48) | `_anexo_etiquetas` | 4 | A | 3 | 2 |
-| [56](../models/nota_venta.py#L56) | `_anexo_registro` | 2 | A | 2 | 2 |
-| [63](../models/nota_venta.py#L63) | `_anexo_registros` | 2 | A | 2 | 2 |
-| [92](../models/nota_venta.py#L92) | `_check_porcentaje` | 3 | A | 4 | 1 |
-| [132](../models/nota_venta.py#L132) | `_compute_importe` | 3 | A | 6 | 1 |
-| [141](../models/nota_venta.py#L141) | `_compute_porcentaje_texto` | 3 | A | 4 | 1 |
-| [148](../models/nota_venta.py#L148) | `_check_pedido_confirmado` | 3 | A | 4 | 1 |
-| [220](../models/nota_venta.py#L220) | `_compute_nv_numero` | 3 | A | 3 | 1 |
-| [226](../models/nota_venta.py#L226) | `_compute_nv_plan` | 4 | A | 8 | 1 |
-| [237](../models/nota_venta.py#L237) | `_compute_nv_bonificacion_pct_texto` | 4 | A | 6 | 1 |
-| [245](../models/nota_venta.py#L245) | `_nv_ajustes_en_orden` | 1 | A | 5 | 1 |
-| [256](../models/nota_venta.py#L256) | `_nv_cascada_ajustes` | 5 | A | 11 | 1 |
-| [274](../models/nota_venta.py#L274) | `_compute_nv_totales` | 5 | A | 24 | 1 |
-| [300](../models/nota_venta.py#L300) | `write` | 6 | B | 7 | 2 |
-| [315](../models/nota_venta.py#L315) | `action_confirm` | 3 | A | 5 | 1 |
-| [325](../models/nota_venta.py#L325) | `action_nv_cargar_anexo` | 3 | A | 10 | 1 |
-| [343](../models/nota_venta.py#L343) | `action_nv_quitar_plan` | 1 | A | 4 | 1 |
-| [352](../models/nota_venta.py#L352) | `_cotizador_anexo_filas` | 6 | B | 9 | 1 |
-| [368](../models/nota_venta.py#L368) | `_cotizador_anexo_valor` | 5 | A | 8 | 1 |
-| [382](../models/nota_venta.py#L382) | `action_imprimir_nota_venta` | 6 | B | 13 | 1 |
-| [407](../models/nota_venta.py#L407) | `_check_line_unlink` | 2 | A | 2 | 1 |
+| [29](../models/nota_venta.py#L29) | `formato_porcentaje` | 2 | A | 3 | 1 |
+| [48](../models/nota_venta.py#L48) | `_anexo_opcion` | 2 | A | 2 | 2 |
+| [55](../models/nota_venta.py#L55) | `_anexo_etiquetas` | 4 | A | 3 | 2 |
+| [63](../models/nota_venta.py#L63) | `_anexo_registro` | 2 | A | 2 | 2 |
+| [70](../models/nota_venta.py#L70) | `_anexo_registros` | 2 | A | 2 | 2 |
+| [99](../models/nota_venta.py#L99) | `_check_porcentaje` | 3 | A | 4 | 1 |
+| [139](../models/nota_venta.py#L139) | `_compute_importe` | 3 | A | 6 | 1 |
+| [148](../models/nota_venta.py#L148) | `_compute_porcentaje_texto` | 3 | A | 4 | 1 |
+| [155](../models/nota_venta.py#L155) | `_check_nv_comision` | 1 | A | 2 | 1 |
+| [159](../models/nota_venta.py#L159) | `unlink` | 1 | A | 5 | 1 |
+| [170](../models/nota_venta.py#L170) | `_check_pedido_confirmado` | 3 | A | 4 | 1 |
+| [251](../models/nota_venta.py#L251) | `_compute_nv_numero` | 3 | A | 3 | 1 |
+| [257](../models/nota_venta.py#L257) | `_compute_nv_plan` | 4 | A | 8 | 1 |
+| [268](../models/nota_venta.py#L268) | `_compute_nv_bonificacion_pct_texto` | 4 | A | 6 | 1 |
+| [276](../models/nota_venta.py#L276) | `_nv_ajustes_en_orden` | 1 | A | 5 | 1 |
+| [287](../models/nota_venta.py#L287) | `_nv_cascada_ajustes` | 5 | A | 11 | 1 |
+| [303](../models/nota_venta.py#L303) | `_nv_calculo` | 3 | A | 21 | 1 |
+| [331](../models/nota_venta.py#L331) | `_compute_nv_totales` | 3 | A | 4 | 1 |
+| [339](../models/nota_venta.py#L339) | `_compute_nv_comision` | 4 | A | 5 | 1 |
+| [347](../models/nota_venta.py#L347) | `_check_nv_comision` | 4 | A | 10 | 1 |
+| [365](../models/nota_venta.py#L365) | `_cotizador_update_adjustments` | 1 | A | 4 | 1 |
+| [376](../models/nota_venta.py#L376) | `write` | 6 | B | 7 | 2 |
+| [391](../models/nota_venta.py#L391) | `action_confirm` | 3 | A | 5 | 1 |
+| [401](../models/nota_venta.py#L401) | `action_nv_cargar_anexo` | 3 | A | 10 | 1 |
+| [419](../models/nota_venta.py#L419) | `action_nv_quitar_plan` | 1 | A | 4 | 1 |
+| [428](../models/nota_venta.py#L428) | `_cotizador_anexo_filas` | 6 | B | 9 | 1 |
+| [444](../models/nota_venta.py#L444) | `_cotizador_anexo_valor` | 5 | A | 8 | 1 |
+| [458](../models/nota_venta.py#L458) | `action_imprimir_nota_venta` | 6 | B | 13 | 1 |
+| [483](../models/nota_venta.py#L483) | `_check_line_unlink` | 2 | A | 2 | 1 |
 
 </details>
 
@@ -1241,7 +1247,7 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>tests/test_nota_venta.py</code> — 11 funciones, CCN máxima 3</summary>
+<details><summary><code>tests/test_nota_venta.py</code> — 12 funciones, CCN máxima 3</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -1254,8 +1260,9 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [108](../tests/test_nota_venta.py#L108) | `test_imprimir_exige_plan_y_bonificacion` | 1 | A | 14 | 1 |
 | [124](../tests/test_nota_venta.py#L124) | `test_formato_porcentaje` | 2 | A | 3 | 1 |
 | [128](../tests/test_nota_venta.py#L128) | `test_muestra_los_porcentajes` | 1 | A | 21 | 1 |
-| [152](../tests/test_nota_venta.py#L152) | `test_los_externos_no_ven_ni_escriben_la_nota_de_venta` | 1 | A | 15 | 1 |
-| [168](../tests/test_nota_venta.py#L168) | `test_anexo_tecnico_por_plantilla` | 1 | A | 27 | 1 |
+| [152](../tests/test_nota_venta.py#L152) | `test_los_externos_no_ven_ni_escriben_la_nota_de_venta` | 1 | A | 16 | 1 |
+| [169](../tests/test_nota_venta.py#L169) | `test_factura_de_comision` | 1 | A | 35 | 1 |
+| [211](../tests/test_nota_venta.py#L211) | `test_anexo_tecnico_por_plantilla` | 1 | A | 27 | 1 |
 
 </details>
 
