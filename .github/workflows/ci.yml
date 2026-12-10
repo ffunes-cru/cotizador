@@ -22,7 +22,8 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     # Una corrida normal tarda unos 3 minutos: con 20, un cuelgue de la red falla antes
-    timeout-minutes: 20
+    # Las pruebas de propiedades (Hypothesis, issue #53) tardan: se prioriza que sean robustas
+    timeout-minutes: 90
     env:
       DB_PORT: 5433
       HTTP_PORT: 8079
@@ -47,7 +48,7 @@ jobs:
 
       - name: Instalar el cotizador y correr sus tests
         run: |
-          docker run --rm --network host --user root -e DB_PORT -e HTTP_PORT \
+          docker run --rm --network host --user root -e DB_PORT -e HTTP_PORT -e COTIZADOR_EXIGIR_HYPOTHESIS=1 \
             -v "$GITHUB_WORKSPACE/cotizador:/src:ro" -v "$GITHUB_WORKSPACE/concesionarios:/dep/concesionarios:ro" \
             --entrypoint bash odoo:19.0 -ec '
               # Cada etapa avisa en el log: si algo se cuelga, se ve dónde
@@ -64,9 +65,10 @@ jobs:
               # Con tope de tiempo: sin él, una descarga trabada colgaba la corrida hasta el timeout del job
               curl -fsSL --retry 3 --connect-timeout 30 --max-time 300 -o /tmp/chrome.deb \
                 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-              # Sin Chrome y websocket-client, Odoo saltea los tests de navegador sin avisar
+              # Sin Chrome y websocket-client, Odoo saltea los tests de navegador sin avisar; Hypothesis, para las
+              # pruebas de propiedades (tests/test_prop_*.py; con COTIZADOR_EXIGIR_HYPOTHESIS, si falta fallan)
               timeout 600 apt-get -o Acquire::http::Timeout=30 -o Acquire::Retries=3 \
-                install -y -qq /tmp/chrome.deb python3-websocket > /dev/null
+                install -y -qq /tmp/chrome.deb python3-websocket python3-hypothesis > /dev/null
               mkdir -p /ws/addons && cp -r /src /ws/addons/cotizador \
                 && cp -r /dep/concesionarios /ws/addons/concesionarios && chown -R odoo /ws
               # Ausencias (hr_holidays) puede estar instalada en el servidor (payroll depende de ella): con ella corren
