@@ -78,8 +78,8 @@
 
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="equipo_cotizado_id" options="{'no_create': True}"/>
-                <!-- Concesionario: líder del equipo de ventas del vendedor (el vendedor queda en su lugar estándar) -->
-                <field name="lider_equipo_id" widget="many2one_avatar_user"/>
+                <!-- Concesionario: la empresa del equipo de ventas del vendedor (issue #47) -->
+                <field name="concesionario_id" options="{'no_open': True}"/>
                 <!-- Vendedor y equipo: con ellos se asigna la cotización. Estaban en "Otra información" (issue #26) -->
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="team_id" options="{'no_create': True}"/>
@@ -252,10 +252,10 @@
         <field name="inherit_id" ref="sale.view_sales_order_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='user_id']" position="after">
-                <field name="lider_equipo_id"/>
+                <field name="concesionario_id"/>
             </xpath>
             <xpath expr="//search" position="inside">
-                <filter name="group_by_concesionario" string="Concesionario" context="{'group_by': 'lider_equipo_id'}"/>
+                <filter name="group_by_concesionario" string="Concesionario" context="{'group_by': 'concesionario_id'}"/>
             </xpath>
         </field>
     </record>
@@ -266,7 +266,7 @@
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='user_id']" position="after">
-                <field name="lider_equipo_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="concesionario_id" optional="show"/>
             </xpath>
         </field>
     </record>

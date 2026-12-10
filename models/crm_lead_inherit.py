@@ -21,15 +21,14 @@ class CrmLeadInherit(models.Model):
         help='Modelo de máquina cotizada o de interés (categoría Máquina).',
         tracking=True,
     )
-    lider_equipo_id = fields.Many2one(
-        'res.users',
+    concesionario_id = fields.Many2one(
+        'res.partner',
         string='Concesionario',
-        compute='_compute_lider_equipo_id',
+        related='team_id.concesionario_id',
         store=True,
-        readonly=False,
-        tracking=True,
-        help='Líder del equipo de ventas: el usuario del concesionario. Se propone solo a partir del '
-             'equipo y se actualiza desde la cotización cuando cambia el equipo.',
+        index=True,
+        help='Empresa del concesionario del equipo de ventas (issue #47). Se cambia cambiando el equipo; '
+             'la cotización lo mantiene al día. Vacío en los equipos internos.',
     )
     cotizador_config_id = fields.Many2one(
         'sembradora.config.rel',
@@ -46,13 +45,6 @@ class CrmLeadInherit(models.Model):
         index='btree_not_null',
         help='IP desde la que se envió la solicitud de cotización en la tienda (control de abuso).',
     )
-
-    @api.depends('team_id', 'team_id.user_id')
-    def _compute_lider_equipo_id(self):
-        """Propone como concesionario al líder del equipo de ventas, si todavía no hay uno."""
-        for lead in self:
-            if not lead.lider_equipo_id and lead.team_id and lead.team_id.user_id:
-                lead.lider_equipo_id = lead.team_id.user_id
 
     def _sync_expected_revenue_from_orders(self):
         """Recalcula el ingreso esperado y la máquina desde las cotizaciones de la oportunidad.

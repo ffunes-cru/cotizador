@@ -260,10 +260,10 @@ Sin campos propios.
 
 | Campo | Tipo | Etiqueta | Detalle |
 |---|---|---|---|
+| `concesionario_id` | many2one | Concesionario | → `res.partner`; related `team_id.concesionario_id`; Empresa del concesionario del equipo de ventas (issue #47). Se cambia cambiando el equipo; la cotización lo mantiene al día. Vacío en los equipos internos. |
 | `cotizador_config_id` | many2one | Configuración Solicitada | → `sembradora.config.rel`; Configuración elegida en la tienda online. "Crear Cotización" arma la cotización con esta máquina y su equipamiento estándar. |
 | `cotizador_request_ip` | char | IP de la Solicitud Web | IP desde la que se envió la solicitud de cotización en la tienda (control de abuso). |
 | `equipo_cotizado_id` | many2one | Equipo (Sembradora/Ferti) | → `product.template`; Modelo de máquina cotizada o de interés (categoría Máquina). |
-| `lider_equipo_id` | many2one | Concesionario | → `res.users`; calculado (guardado); Líder del equipo de ventas: el usuario del concesionario. Se propone solo a partir del equipo y se actualiza desde la cotización cuando cambia el equipo. |
 
 ### `crm.team` — Sales Team
 
@@ -365,12 +365,12 @@ Sin campos propios.
 | `amount_total_base` | monetary | TOTAL | calculado (guardado); SUB TOTAL NETO + IVA. |
 | `amount_usados` | monetary | Medios de pago (Usados) | calculado (guardado); Equipos usados tomados como parte de pago (importe negativo, sin IVA). |
 | `anexo_tecnico` | properties | Anexo Técnico | calculado (guardado) |
+| `concesionario_id` | many2one | Concesionario | → `res.partner`; related `team_id.concesionario_id`; Empresa del concesionario del equipo de ventas del vendedor (issue #47). Odoo calcula el equipo a partir del vendedor, así que cambia solo al cambiar el vendedor. Vacío en los equipos internos. |
 | `condiciones_generales` | text | Condiciones Generales | Condiciones comerciales constantes preconfiguradas que se imprimen al pie de la cotización. |
 | `cotizador_anexo_plantilla_id` | many2one | Plantilla del Anexo | → `cotizador.anexo.plantilla`; Se toma de la máquina al confirmar el pedido. |
 | `cotizador_muestra_cantidad` | boolean | Mostrar Cantidad | calculado; Alguna línea tiene una cantidad distinta de 1 (p. ej. un accesorio por línea): solo entonces la lista de líneas muestra la columna Cantidad. |
 | `descuento_line_ids` | one2many | Descuentos Aplicados | → `sale.order.line`; calculado |
 | `equipo_cotizado_id` | many2one | Equipo Cotizado | → `product.template`; calculado (guardado); Modelo de máquina cotizada (categoría Máquina). |
-| `lider_equipo_id` | many2one | Concesionario | → `res.users`; related `team_id.user_id`; Líder del equipo de ventas del vendedor: el usuario del concesionario. Odoo calcula el equipo a partir del vendedor, así que cambia solo al cambiar el vendedor. |
 | `nv_ajuste_ids` | one2many | Descuentos y Recargos de la Operación | → `cotizador.nv.ajuste` |
 | `nv_bonificacion_id` | many2one | Bonificación del Concesionario | → `cotizador.bonificacion`; La que le corresponde al concesionario en esta operación. Obligatoria para imprimir la Nota de Venta. |
 | `nv_importe_ajustes` | monetary | Descuentos y Recargos | calculado |

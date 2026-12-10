@@ -154,7 +154,7 @@ class TestVisibilidadExternos(TransactionCase):
         datos = orden.with_user(self.vendedor_a).web_read({
             'partner_id': {'fields': {'display_name': {}}}, 'partner_invoice_id': {'fields': {'display_name': {}}},
             'user_id': {'fields': {'display_name': {}}}, 'team_id': {'fields': {'display_name': {}}},
-            'company_id': {'fields': {'display_name': {}}}, 'lider_equipo_id': {'fields': {'display_name': {}}},
+            'company_id': {'fields': {'display_name': {}}}, 'concesionario_id': {'fields': {'display_name': {}}},
         })[0]
         self.assertEqual(datos['partner_id']['display_name'], 'Cliente de A')
         self.assertEqual(datos['team_id']['id'], self.equipo_a.id)

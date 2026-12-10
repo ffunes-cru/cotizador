@@ -18,7 +18,9 @@ class TestReporteCotizacion(CotizadorCase):
         cls.config = cls._config('Pionera', '16 Lineas', '52 cm')
         cls.lider = new_test_user(cls.env, login='lider_reporte', name='Líder Reporte',
                                   groups='base.group_user,cotizador.group_lider_concesionario')
-        cls.equipo = cls.env['crm.team'].create({'name': 'Concesionario Reporte', 'user_id': cls.lider.id})
+        cls.empresa = cls.env['res.partner'].create({'name': 'Agro Reporte SA', 'is_company': True})
+        cls.equipo = cls.env['crm.team'].create({'name': 'Concesionario Reporte', 'user_id': cls.lider.id,
+                                                 'concesionario_id': cls.empresa.id})
 
     def _cotizacion(self, *accesorios, **vals):
         order = self._order(**vals)
@@ -62,16 +64,18 @@ class TestReporteCotizacion(CotizadorCase):
         self.assertEqual(cantidades['Monitor'], '')
         self.assertEqual(cantidades['Pionera'], '')
 
-    def test_concesionario_es_el_lider_del_equipo(self):
-        """Como el campo del formulario (lider_equipo_id): sin líder no cae al vendedor."""
-        con_lider = self._pdf(self._cotizacion('Monitor', 'Kit Fino', team_id=self.equipo.id)).text_content()
-        self.assertIn('Concesionario', con_lider)
-        self.assertNotIn('LIDER EQUIPO', con_lider)
-        self.assertIn('Líder Reporte', con_lider)
+    def test_concesionario_es_la_empresa_del_equipo(self):
+        """Como el campo del formulario (concesionario_id): la empresa, no el líder (issue #47); sin equipo no cae
+        al vendedor."""
+        documento = self._pdf(self._cotizacion('Monitor', 'Kit Fino', team_id=self.equipo.id))
+        meta = documento.xpath("//div[@class='meta-label'][normalize-space()='Concesionario']"
+                               "/following-sibling::div[@class='meta-val']")[0]
+        self.assertEqual(meta.text_content().strip(), 'Agro Reporte SA')
+        self.assertNotIn('Líder Reporte', documento.text_content())
 
         sin_equipo = self._cotizacion('Monitor', 'Kit Fino')
         sin_equipo.team_id = False
-        self.assertFalse(sin_equipo.lider_equipo_id)
+        self.assertFalse(sin_equipo.concesionario_id)
         meta = self._pdf(sin_equipo).xpath("//div[@class='meta-label'][normalize-space()='Concesionario']"
                                            "/following-sibling::div[@class='meta-val']")[0]
         self.assertEqual(meta.text_content().strip(), '-')

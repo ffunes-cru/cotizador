@@ -217,7 +217,7 @@
                             <!-- Columna Derecha: Logo y Nombre del Concesionario -->
                             <div style="float: right; width: 50%; text-align: right;">
                                 <t t-set="concesionario_partner" t-value="doc.user_id.partner_id"/>
-                                <t t-set="concesionario_empresa" t-value="concesionario_partner.parent_id if (concesionario_partner and concesionario_partner.parent_id) else False"/>
+                                <t t-set="concesionario_empresa" t-value="doc.concesionario_id or (concesionario_partner.parent_id if (concesionario_partner and concesionario_partner.parent_id) else False)"/>
                                 <t t-set="concesionario_img" t-value="(concesionario_empresa and concesionario_empresa.image_1920) or (concesionario_partner and concesionario_partner.image_1920) or doc.user_id.image_1920"/>
 
                                 <div t-if="concesionario_img" style="margin-bottom: 4px;">
@@ -276,10 +276,10 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <!-- El mismo campo que el formulario: líder del equipo de ventas (issue #10) -->
+                                        <!-- El mismo campo que el formulario: la empresa del equipo de ventas (issues #10 y #47) -->
                                         <div class="meta-label">Concesionario</div>
                                         <div class="meta-val">
-                                            <span t-if="doc.lider_equipo_id" t-field="doc.lider_equipo_id.name"/>
+                                            <span t-if="doc.concesionario_id" t-field="doc.concesionario_id.name"/>
                                             <span t-else="">-</span>
                                         </div>
                                     </div>
