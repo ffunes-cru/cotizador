@@ -121,10 +121,12 @@ Ajuste *Aceptación de Cotizaciones en el Portal*; cada cotización guarda su mo
 
 Con el pedido confirmado ([`models/nota_venta.py`](../models/nota_venta.py)):
 
-- **Cálculo aparte.** `sale.order._compute_nv_totales()` parte del subtotal de productos (el precio de lista de
-  la cotización), resta la bonificación (`cotizador.bonificacion`) y aplica los ajustes de la operación
-  (`cotizador.nv.ajuste`, cada uno sobre la lista, sin cascada). El IVA es el de los productos en la misma
-  proporción que el neto. No crea líneas ni cambia los totales del pedido.
+- **Cálculo aparte, en cascada** (issue #45). `sale.order._compute_nv_totales()` parte del subtotal de productos
+  (el precio de lista de la cotización) y aplica, cada paso sobre el resultado del anterior: los ajustes de la
+  operación (`cotizador.nv.ajuste`, en el orden de `_nv_ajustes_en_orden()`: porcentajes según la lista, montos
+  fijos al final), el porcentaje del plan de pago y la bonificación (`cotizador.bonificacion`). El resultado es
+  el Sub Total Costo Concesionario. El IVA es el de los productos en la misma proporción. No crea líneas ni
+  cambia los totales del pedido.
 - **Plan de pago.** Es el del pedido. Elegirlo o quitarlo con el pedido confirmado es lo único que recalcula
   importes de un pedido confirmado (contexto `cotizador_ajustar_confirmada`); sus líneas son las únicas que se
   pueden borrar en ese estado (`sale.order.line._check_line_unlink()`).

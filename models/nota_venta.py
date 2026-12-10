@@ -1,18 +1,24 @@
 """@file
 Nota de Venta (issue #27): lo que se completa en un pedido después de que el cliente lo confirma.
 
-- **Cálculo de la Nota de Venta**: un cálculo aparte del pedido del cliente, que no cambia. Parte del
-  precio de lista de la cotización (el subtotal de productos), le resta la bonificación del
-  concesionario y le suma o resta los descuentos y recargos de la operación; el IVA se reduce en la
-  misma proporción. El plan de pago es el mismo de la cotización: su porcentaje se aplica al total.
+- **Cálculo de la Nota de Venta** (issue #45): un cálculo aparte del pedido del cliente, que no cambia. Va
+  en cascada, cada paso sobre el resultado del anterior: precio de lista de la cotización (el subtotal de
+  productos) → descuentos y recargos de la operación en porcentaje, en el orden de la lista → los de monto
+  fijo → recargo o descuento del plan de pago → bonificación del concesionario = Sub Total Costo
+  Concesionario. El IVA se reduce en la misma proporción y se suma al final. El plan de pago es el mismo
+  de la cotización; la cotización impresa lo sigue aplicando como antes.
 - **Bonificaciones** (`cotizador.bonificacion`): la lista de opciones la carga el administrador. Los
   porcentajes son datos comerciales: van en la base, nunca en el código ni en los datos del módulo.
 - **Anexo técnico**: datos de la máquina y del tractor que se piden según el modelo. Cada máquina tiene
   una plantilla (`cotizador.anexo.plantilla`) con sus preguntas, guardadas como propiedades de Odoo
   (`fields.Properties`): se agregan y cambian desde la pantalla, sin programar.
 
+- **Factura de Comisión** (issue #46): el concesionario carga el *Monto a Facturar a Cliente*; la comisión es
+  ese monto menos el Costo Concesionario con IVA, y nunca puede ser negativa (_check_nv_comision()).
+
 La solapa y la impresión son para el personal de Crucianelli: los usuarios externos (concesionarios) no
-ven la solapa ni la lista de bonificaciones, y no pueden escribir esos campos. El anexo técnico lo puede
+ven la solapa ni la lista de bonificaciones, y no pueden escribir esos campos. De la Nota de Venta ven solo la
+solapa de la comisión: el monto que cargan, su costo con IVA y la comisión, sin el desglose. El anexo técnico lo puede
 completar quien edita el pedido. Nada de esto sale en la cotización del cliente ni en el portal.
 """
 import re
@@ -20,10 +26,23 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+def formato_porcentaje(valor):
+    """Porcentaje para mostrar en la Nota de Venta (issue #44): hasta dos decimales, con coma y sin ceros de más.
+
+    @param valor Porcentaje (5 es 5 %).
+    @return Texto como `5%`, `2,5%` o `-5%`.
+    """
+    texto = f'{valor:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+    return f"{'0' if texto in ('', '-0') else texto}%"
+
+
 ## Campos de la Nota de Venta que solo escribe el personal de Crucianelli, con el pedido confirmado.
 NV_FIELDS = {'nv_bonificacion_id', 'nv_ajuste_ids'}
+## Totales de la Nota de Venta (sale.order._nv_calculo()).
+NV_TOTALES = ('nv_precio_lista', 'nv_importe_ajustes', 'nv_importe_plan', 'nv_importe_bonificacion', 'nv_neto',
+              'nv_iva', 'nv_total')
 ## Campos que se completan solo con el pedido confirmado.
-CONFIRMED_ONLY_FIELDS = NV_FIELDS | {'anexo_tecnico'}
+CONFIRMED_ONLY_FIELDS = NV_FIELDS | {'anexo_tecnico', 'nv_monto_cliente'}
 
 
 def _anexo_opcion(prop, valor):
@@ -90,8 +109,9 @@ class CotizadorBonificacion(models.Model):
 class CotizadorNvAjuste(models.Model):
     """Descuento o recargo de la operación en la Nota de Venta (`cotizador.nv.ajuste`).
 
-    Siempre sobre el precio de lista de la cotización (no en cascada). No es una línea del pedido: no
-    cambia lo que confirmó el cliente.
+    En cascada (issue #45): cada porcentaje se aplica sobre el resultado del anterior, en el orden de la
+    lista, y los montos fijos van al final (sale.order._nv_cascada_ajustes()). No es una línea del pedido:
+    no cambia lo que confirmó el cliente.
     """
     _name = 'cotizador.nv.ajuste'
     _description = 'Descuento o Recargo de la Nota de Venta'
@@ -104,22 +124,47 @@ class CotizadorNvAjuste(models.Model):
                             required=True, default='descuento')
     tipo_calculo = fields.Selection([('porcentaje', 'Porcentaje'), ('monto', 'Monto fijo')], string='Cálculo',
                                     required=True, default='porcentaje')
-    porcentaje = fields.Float(string='Porcentaje', help='Sobre el precio de lista de la cotización.')
+    porcentaje = fields.Float(string='Porcentaje',
+                              help='Sobre el resultado del ajuste anterior; el primero, sobre el precio de lista.')
     monto = fields.Monetary(string='Monto fijo', currency_field='currency_id')
     currency_id = fields.Many2one(related='order_id.currency_id')
     importe = fields.Monetary(string='Importe', compute='_compute_importe', currency_field='currency_id',
                               help='Importe del ajuste: negativo si es un descuento.')
+    porcentaje_texto = fields.Char(string='%', compute='_compute_porcentaje_texto',
+                                   help='El porcentaje aplicado, para mostrar (issue #44). Vacío en un monto fijo.')
 
-    @api.depends('tipo', 'tipo_calculo', 'porcentaje', 'monto', 'order_id.amount_subtotal_productos')
+    @api.depends('tipo', 'tipo_calculo', 'porcentaje', 'monto', 'sequence', 'order_id.amount_subtotal_productos',
+                 'order_id.nv_ajuste_ids.tipo', 'order_id.nv_ajuste_ids.tipo_calculo',
+                 'order_id.nv_ajuste_ids.porcentaje', 'order_id.nv_ajuste_ids.sequence')
     def _compute_importe(self):
-        """Importe con signo: porcentaje del precio de lista o el monto fijo."""
+        """Importe con signo, en la cascada de los ajustes del pedido (sale.order._nv_cascada_ajustes())."""
+        for order in self.order_id:
+            importes, _resto = order._nv_cascada_ajustes()
+            for ajuste in self.filtered(lambda a: a.order_id == order):
+                ajuste.importe = importes.get(ajuste, 0.0)
+        (self - self.filtered('order_id')).importe = 0.0
+
+    @api.depends('tipo_calculo', 'porcentaje')
+    def _compute_porcentaje_texto(self):
+        """Porcentaje aplicado (formato_porcentaje()); un monto fijo no tiene."""
         for ajuste in self:
-            if ajuste.tipo_calculo == 'porcentaje':
-                valor = ajuste.order_id.amount_subtotal_productos * ajuste.porcentaje / 100
-            else:
-                valor = ajuste.monto
-            valor = abs(ajuste.currency_id.round(valor)) if ajuste.currency_id else abs(valor)
-            ajuste.importe = -valor if ajuste.tipo == 'descuento' else valor
+            ajuste.porcentaje_texto = (formato_porcentaje(ajuste.porcentaje)
+                                       if ajuste.tipo_calculo == 'porcentaje' else False)
+
+    @api.constrains('tipo', 'tipo_calculo', 'porcentaje', 'monto', 'sequence')
+    def _check_nv_comision(self):
+        """Un ajuste no puede dejar negativa la Factura de Comisión (sale.order._check_nv_comision())."""
+        self.order_id._check_nv_comision()
+
+    def unlink(self):
+        """Borra; quitar un descuento tampoco puede dejar negativa la comisión (sale.order._check_nv_comision()).
+
+        @return True.
+        """
+        orders = self.order_id
+        res = super().unlink()
+        orders._check_nv_comision()
+        return res
 
     @api.constrains('order_id')
     def _check_pedido_confirmado(self):
@@ -171,14 +216,30 @@ class SaleOrderNotaVenta(models.Model):
     nv_plan = fields.Text(string='Condición de Pago', compute='_compute_nv_plan',
                           help='El plan de pago elegido en la cotización o en el pedido.')
     nv_plan_pct = fields.Float(string='Recargo o Descuento del Plan (%)', compute='_compute_nv_plan')
+    nv_plan_pct_texto = fields.Char(string='Recargo o Descuento del Plan', compute='_compute_nv_plan',
+                                    help='Porcentaje del plan de pago: negativo si es un descuento (issue #44).')
+    nv_bonificacion_pct_texto = fields.Char(string='Porcentaje de la Bonificación',
+                                            compute='_compute_nv_bonificacion_pct_texto')
     nv_precio_lista = fields.Monetary(string='Precio de Lista', compute='_compute_nv_totales',
                                       help='Subtotal de productos de la cotización, sin descuentos.')
-    nv_importe_bonificacion = fields.Monetary(string='Bonificación', compute='_compute_nv_totales')
     nv_importe_ajustes = fields.Monetary(string='Descuentos y Recargos', compute='_compute_nv_totales')
-    nv_neto = fields.Monetary(string='Neto de la Nota de Venta', compute='_compute_nv_totales')
+    nv_importe_plan = fields.Monetary(string='Plan de Pago', compute='_compute_nv_totales',
+                                      help='Recargo o descuento del plan, sobre el resultado de los ajustes.')
+    nv_importe_bonificacion = fields.Monetary(string='Bonificación', compute='_compute_nv_totales',
+                                              help='Sobre el resultado del plan de pago.')
+    nv_neto = fields.Monetary(string='Sub Total Costo Concesionario', compute='_compute_nv_totales',
+                              help='El neto de la Nota de Venta: el resultado de la cascada, sin IVA.')
     nv_iva = fields.Monetary(string='IVA de la Nota de Venta', compute='_compute_nv_totales')
-    nv_total = fields.Monetary(string='Total de la Nota de Venta', compute='_compute_nv_totales')
-    nv_total_plan = fields.Monetary(string='Total con el Plan de Pago', compute='_compute_nv_totales')
+    nv_total = fields.Monetary(string='Total con IVA', compute='_compute_nv_totales')
+    nv_monto_cliente = fields.Monetary(
+        string='Monto a Facturar a Cliente', copy=False, tracking=True,
+        help='Lo carga el concesionario con el pedido confirmado. La Factura de Comisión es este monto menos el '
+             'Costo Concesionario con IVA, y no puede ser negativa (issue #46).')
+    nv_costo_con_iva = fields.Monetary(
+        string='Costo Concesionario con IVA', compute='_compute_nv_comision',
+        help='El Total con IVA de la Nota de Venta. Lo ve también el concesionario, sin el desglose.')
+    nv_comision = fields.Monetary(string='Factura de Comisión', compute='_compute_nv_comision',
+                                  help='Monto a Facturar a Cliente menos el Costo Concesionario con IVA.')
 
     cotizador_anexo_plantilla_id = fields.Many2one(
         'cotizador.anexo.plantilla', string='Plantilla del Anexo', copy=False, ondelete='restrict',
@@ -201,32 +262,116 @@ class SaleOrderNotaVenta(models.Model):
             textos = plan.filtered('display_type').mapped('name') + lineas[:1].mapped('name')
             order.nv_plan = '\n'.join(textos) if lineas else False
             order.nv_plan_pct = lineas[:1].cotizador_pct
+            order.nv_plan_pct_texto = formato_porcentaje(order.nv_plan_pct) if lineas else False
+
+    @api.depends('nv_bonificacion_id.porcentaje')
+    def _compute_nv_bonificacion_pct_texto(self):
+        """Porcentaje de la bonificación, para mostrar (issue #44). Los usuarios externos no ven las bonificaciones."""
+        externo = self.env['res.partner']._cotizador_es_externo()
+        for order in self:
+            bonificacion = order.nv_bonificacion_id
+            order.nv_bonificacion_pct_texto = (formato_porcentaje(bonificacion.porcentaje)
+                                               if bonificacion and not externo else False)
+
+    def _nv_ajustes_en_orden(self):
+        """Ajustes de la operación en el orden de la cascada: los de porcentaje en el orden de la lista y al final
+        los de monto fijo (issue #45).
+
+        @return cotizador.nv.ajuste ordenados.
+        """
+        self.ensure_one()
+        ajustes = self.nv_ajuste_ids.sorted('sequence')
+        return (ajustes.filtered(lambda a: a.tipo_calculo == 'porcentaje')
+                + ajustes.filtered(lambda a: a.tipo_calculo != 'porcentaje'))
+
+    def _nv_cascada_ajustes(self):
+        """Primer tramo de la cascada: los ajustes de la operación sobre el precio de lista.
+
+        @return (dict ajuste → importe con signo, monto después de los ajustes).
+        """
+        self.ensure_one()
+        round_ = self.currency_id.round if self.currency_id else (lambda valor: valor)
+        monto = self.amount_subtotal_productos
+        importes = {}
+        for ajuste in self._nv_ajustes_en_orden():
+            base = monto * ajuste.porcentaje / 100 if ajuste.tipo_calculo == 'porcentaje' else ajuste.monto
+            valor = abs(round_(base))
+            importes[ajuste] = -valor if ajuste.tipo == 'descuento' else valor
+            monto += importes[ajuste]
+        return importes, monto
+
+    def _nv_calculo(self):
+        """Cálculo de la Nota de Venta en cascada (ver el encabezado del archivo). No modifica el pedido.
+
+        @return dict con el valor de cada campo de NV_TOTALES.
+        """
+        self.ensure_one()
+        round_ = self.currency_id.round
+        lista = self.amount_subtotal_productos
+        importes, monto = self._nv_cascada_ajustes()
+        plan = round_(monto * self.nv_plan_pct / 100)
+        monto += plan
+        bonificacion = -round_(monto * self.nv_bonificacion_id.porcentaje / 100)
+        neto = monto + bonificacion
+        iva_lista = sum(self.order_line.filtered(
+            lambda l: not l.display_type and l._is_cotizador_product_line()).mapped('price_tax'))
+        iva = round_(iva_lista * neto / lista) if lista else 0.0
+        return {
+            'nv_precio_lista': lista,
+            'nv_importe_ajustes': sum(importes.values()),
+            'nv_importe_plan': plan,
+            'nv_importe_bonificacion': bonificacion,
+            'nv_neto': neto,
+            'nv_iva': iva,
+            'nv_total': neto + iva,
+        }
 
     @api.depends('amount_subtotal_productos', 'nv_bonificacion_id.porcentaje', 'nv_ajuste_ids.importe',
                  'order_line.price_tax', 'nv_plan_pct')
     def _compute_nv_totales(self):
-        """Cálculo de la Nota de Venta (ver el encabezado del archivo). No modifica el pedido."""
+        """Totales de la Nota de Venta (_nv_calculo()). Los usuarios externos no ven el desglose."""
         externo = self.env['res.partner']._cotizador_es_externo()
         for order in self:
-            if externo:  # no ven las bonificaciones ni los ajustes: tampoco su resultado
-                order.nv_precio_lista = order.nv_importe_bonificacion = order.nv_importe_ajustes = 0.0
-                order.nv_neto = order.nv_iva = order.nv_total = order.nv_total_plan = 0.0
-                continue
-            round_ = order.currency_id.round
-            lista = order.amount_subtotal_productos
-            bonificacion = -round_(lista * order.nv_bonificacion_id.porcentaje / 100)
-            ajustes = sum(order.nv_ajuste_ids.mapped('importe'))
-            neto = lista + bonificacion + ajustes
-            iva_lista = sum(order.order_line.filtered(
-                lambda l: not l.display_type and l._is_cotizador_product_line()).mapped('price_tax'))
-            iva = round_(iva_lista * neto / lista) if lista else 0.0
-            order.nv_precio_lista = lista
-            order.nv_importe_bonificacion = bonificacion
-            order.nv_importe_ajustes = ajustes
-            order.nv_neto = neto
-            order.nv_iva = iva
-            order.nv_total = neto + iva
-            order.nv_total_plan = round_((neto + iva) * (1 + order.nv_plan_pct / 100))
+            order.update(dict.fromkeys(NV_TOTALES, 0.0) if externo else order._nv_calculo())
+
+    @api.depends('state', 'nv_monto_cliente', 'amount_subtotal_productos', 'nv_bonificacion_id.porcentaje',
+                 'nv_ajuste_ids.importe', 'order_line.price_tax', 'nv_plan_pct')
+    def _compute_nv_comision(self):
+        """Costo con IVA y Factura de Comisión (issue #46). Con sudo: el concesionario los ve sin ver el desglose."""
+        for order in self:
+            costo = order.sudo()._nv_calculo()['nv_total'] if order.state == 'sale' else 0.0
+            order.nv_costo_con_iva = costo
+            order.nv_comision = order.nv_monto_cliente - costo if order.nv_monto_cliente else 0.0
+
+    @api.constrains('nv_monto_cliente', 'nv_bonificacion_id', 'nv_ajuste_ids')
+    def _check_nv_comision(self):
+        """La Factura de Comisión nunca es negativa (issue #46): no se guarda una Nota de Venta con un monto a
+        facturar menor que el costo con IVA. Sin monto cargado no se controla.
+
+        También se llama desde cotizador.nv.ajuste y al cambiar el plan de pago (_cotizador_update_adjustments()).
+
+        @throws ValidationError Si el monto es negativo o la comisión queda negativa.
+        """
+        for order in self.filtered('nv_monto_cliente'):
+            if order.nv_monto_cliente < 0:
+                raise ValidationError(_("El Monto a Facturar a Cliente no puede ser negativo."))
+            costo = order.sudo()._nv_calculo()['nv_total']
+            if order.currency_id.compare_amounts(order.nv_monto_cliente, costo) < 0:
+                raise ValidationError(_(
+                    "La Factura de Comisión no puede ser negativa: el Monto a Facturar a Cliente (%(monto)s) es "
+                    "menor que el Costo Concesionario con IVA (%(costo)s).",
+                    monto=order.currency_id.format(order.nv_monto_cliente), costo=order.currency_id.format(costo)))
+
+    def _cotizador_update_adjustments(self):
+        """Recalcula los ajustes del pedido; en un pedido confirmado (cambio de plan de pago), controla que la
+        comisión no quede negativa (_check_nv_comision()).
+
+        @return Lo que devuelve el método original.
+        @throws ValidationError Si la comisión queda negativa.
+        """
+        res = super()._cotizador_update_adjustments()
+        self.filtered(lambda o: o.state == 'sale')._check_nv_comision()
+        return res
 
     def write(self, vals):
         """Escribe; la Nota de Venta y el anexo se completan solo con el pedido confirmado.

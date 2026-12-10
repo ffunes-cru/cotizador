@@ -15,6 +15,7 @@
                     <group>
                         <group string="Condición de Pago">
                             <field name="nv_plan" nolabel="1" colspan="2" placeholder="Sin plan de pago elegido"/>
+                            <field name="nv_plan_pct_texto" invisible="not nv_plan"/>
                             <div colspan="2">
                                 <button name="action_open_plan_pago_wizard" type="object" string="Elegir Plan de Pago"
                                         class="btn-secondary" icon="fa-money" invisible="nv_plan"/>
@@ -25,11 +26,14 @@
                         </group>
                         <group string="Bonificación">
                             <field name="nv_bonificacion_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="nv_bonificacion_pct_texto" string="Porcentaje" invisible="not nv_bonificacion_id"/>
                         </group>
                     </group>
                     <separator string="Descuentos y Recargos de la Operación"/>
                     <p class="text-muted">
-                        Sobre el precio de lista de la cotización. No cambian el pedido del cliente.
+                        En cascada, en el orden de la lista: cada porcentaje sobre el resultado del anterior y los
+                        montos fijos al final. Después van el plan de pago y la bonificación. No cambian el pedido
+                        del cliente.
                     </p>
                     <field name="nv_ajuste_ids">
                         <list editable="bottom">
@@ -45,16 +49,30 @@
                     </field>
                     <group class="oe_subtotal_footer oe_right" name="cotizador_nv_totales">
                         <field name="nv_precio_lista"/>
-                        <field name="nv_importe_bonificacion"/>
                         <field name="nv_importe_ajustes"/>
+                        <field name="nv_importe_plan" invisible="not nv_plan"/>
+                        <field name="nv_importe_bonificacion"/>
                         <field name="nv_neto" class="oe_subtotal_footer_separator"/>
                         <field name="nv_iva"/>
                         <field name="nv_total" class="oe_subtotal_footer_separator"/>
-                        <field name="nv_total_plan" invisible="not nv_plan"/>
                     </group>
                     <div class="oe_clear"/>
                     <button name="action_imprimir_nota_venta" type="object" string="Imprimir Nota de Venta"
                             class="btn-primary" icon="fa-print"/>
+                </page>
+                <!-- Factura de Comisión (issue #46): la ven y la cargan también los concesionarios, sin el desglose -->
+                <page string="Factura de Comisión" name="cotizador_nv_comision" invisible="state != 'sale'">
+                    <group>
+                        <group>
+                            <field name="nv_monto_cliente"/>
+                            <field name="nv_costo_con_iva"/>
+                            <field name="nv_comision" class="fw-bold" invisible="not nv_monto_cliente"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        La Factura de Comisión es el Monto a Facturar a Cliente menos el Costo Concesionario con IVA.
+                        No puede ser negativa.
+                    </p>
                 </page>
                 <page string="Anexo Técnico" name="cotizador_anexo_tecnico" invisible="state != 'sale'">
                     <group>
