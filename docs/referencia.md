@@ -107,7 +107,8 @@ Sin campos propios.
 | `monto` | monetary | Monto fijo |  |
 | `name` | char | Descripción | obligatorio |
 | `order_id` | many2one | Pedido | → `sale.order`; obligatorio |
-| `porcentaje` | float | Porcentaje | Sobre el precio de lista de la cotización. |
+| `porcentaje` | float | Porcentaje | Sobre el resultado del ajuste anterior; el primero, sobre el precio de lista. |
+| `porcentaje_texto` | char | % | calculado; El porcentaje aplicado, para mostrar (issue #44). Vacío en un monto fijo. |
 | `sequence` | integer | Sequence |  |
 | `tipo` | selection | Tipo | valores: `descuento`, `recargo`; obligatorio |
 | `tipo_calculo` | selection | Cálculo | valores: `porcentaje`, `monto`; obligatorio |
@@ -373,16 +374,21 @@ Sin campos propios.
 | `lider_equipo_id` | many2one | Concesionario | → `res.users`; related `team_id.user_id`; Líder del equipo de ventas del vendedor: el usuario del concesionario. Odoo calcula el equipo a partir del vendedor, así que cambia solo al cambiar el vendedor. |
 | `nv_ajuste_ids` | one2many | Descuentos y Recargos de la Operación | → `cotizador.nv.ajuste` |
 | `nv_bonificacion_id` | many2one | Bonificación del Concesionario | → `cotizador.bonificacion`; La que le corresponde al concesionario en esta operación. Obligatoria para imprimir la Nota de Venta. |
+| `nv_bonificacion_pct_texto` | char | Porcentaje de la Bonificación | calculado |
+| `nv_comision` | monetary | Factura de Comisión | calculado; Monto a Facturar a Cliente menos el Costo Concesionario con IVA. |
+| `nv_costo_con_iva` | monetary | Costo Concesionario con IVA | calculado; El Total con IVA de la Nota de Venta. Lo ve también el concesionario, sin el desglose. |
 | `nv_importe_ajustes` | monetary | Descuentos y Recargos | calculado |
-| `nv_importe_bonificacion` | monetary | Bonificación | calculado |
+| `nv_importe_bonificacion` | monetary | Bonificación | calculado; Sobre el resultado del plan de pago. |
+| `nv_importe_plan` | monetary | Plan de Pago | calculado; Recargo o descuento del plan, sobre el resultado de los ajustes. |
 | `nv_iva` | monetary | IVA de la Nota de Venta | calculado |
-| `nv_neto` | monetary | Neto de la Nota de Venta | calculado |
+| `nv_monto_cliente` | monetary | Monto a Facturar a Cliente | Lo carga el concesionario con el pedido confirmado. La Factura de Comisión es este monto menos el Costo Concesionario con IVA, y no puede ser negativa (issue #46). |
+| `nv_neto` | monetary | Sub Total Costo Concesionario | calculado; El neto de la Nota de Venta: el resultado de la cascada, sin IVA. |
 | `nv_numero` | char | Número de Nota de Venta | calculado |
 | `nv_plan` | text | Condición de Pago | calculado; El plan de pago elegido en la cotización o en el pedido. |
 | `nv_plan_pct` | float | Recargo o Descuento del Plan (%) | calculado |
+| `nv_plan_pct_texto` | char | Recargo o Descuento del Plan | calculado; Porcentaje del plan de pago: negativo si es un descuento (issue #44). |
 | `nv_precio_lista` | monetary | Precio de Lista | calculado; Subtotal de productos de la cotización, sin descuentos. |
-| `nv_total` | monetary | Total de la Nota de Venta | calculado |
-| `nv_total_plan` | monetary | Total con el Plan de Pago | calculado |
+| `nv_total` | monetary | Total con IVA | calculado |
 | `plan_pago_line_ids` | many2many | Planes de Pago a Imprimir | → `cotizador.plan.pago.template.line`; Planes que van en la hoja de planes de pago del PDF. Sin ninguno, el PDF no lleva esa hoja. |
 | `portal_confirmation_allowed` | boolean | Firma del Cliente Habilitada | Si el modo es "Habilitado por el Vendedor", active esta casilla para que el cliente pueda ver el botón "Aceptar y Firmar" en el portal web. |
 | `portal_confirmation_mode` | selection | Modo de Aceptación Portal | valores: `standard`, `salesman_enables`, `salesman_only`; obligatorio; Determina si el cliente puede firmar/aceptar esta cotización desde el portal web o si requiere habilitación del comercial. |

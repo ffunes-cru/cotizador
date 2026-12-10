@@ -128,6 +128,12 @@ Venta le dan 0, y escribir esos campos o imprimirla da error de acceso. El anexo
 en los pedidos que edita. Los porcentajes de bonificación son datos de cada base: no van en el código, en los
 datos del módulo ni en los tests.
 
+La pestaña *Factura de Comisión* (issue #46) sí la ve el concesionario: carga el *Monto a Facturar a Cliente* y ve su
+*Costo Concesionario con IVA* y la comisión. El costo lo calcula `_compute_nv_comision()` con `sudo()`, así que
+sigue sin ver el desglose (ajustes, plan ni bonificación). La comisión nunca queda negativa
+(`sale.order._check_nv_comision()`): lo controla al guardar el monto, la bonificación o los ajustes, al borrar un
+ajuste y al cambiar el plan de pago.
+
 ## Las tres capas
 
 1. **Permisos de acceso** ([`security/ir.model.access.csv`](../security/ir.model.access.csv)): los usuarios internos tienen solo lectura de la
