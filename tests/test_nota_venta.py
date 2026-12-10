@@ -1,10 +1,13 @@
 """@file
 Nota de Venta (issue #27): cálculo aparte del pedido, bonificación configurable, plan de pago y anexo técnico
 en el pedido confirmado, impresión y permisos de los usuarios externos."""
+from lxml import html as lxml_html
+
 from odoo import Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import new_test_user, tagged
 
+from ..models.nota_venta import formato_porcentaje
 from .common import MATRIX_CSV, CotizadorCase
 
 
@@ -94,11 +97,38 @@ class TestNotaVenta(CotizadorCase):
         Report = self.env['ir.actions.report']
         nota = Report._render_qweb_html('cotizador.report_nota_venta_document', order.ids)[0].decode()
         self.assertIn(order.nv_numero, nota)
-        self.assertIn('Bonificación de prueba', nota)
+        self.assertIn('Bonificación de prueba (5%)', ' '.join(lxml_html.fromstring(nota).text_content().split()))
         self.assertIn('Plan de Pago Seleccionado', nota)
         # La cotización del cliente no muestra nada de la Nota de Venta
         cotizacion = Report._render_qweb_html('cotizador.report_cotizacion_planes_document', order.ids)[0].decode()
         self.assertNotIn('Bonificación', cotizacion)
+
+    def test_formato_porcentaje(self):
+        for valor, texto in ((5, '5%'), (2.5, '2,5%'), (-5, '-5%'), (12.346, '12,35%'), (0, '0%'), (-0.001, '0%')):
+            self.assertEqual(formato_porcentaje(valor), texto)
+
+    def test_muestra_los_porcentajes(self):
+        """Los porcentajes aplicados se ven al cargarla y al imprimirla; un monto fijo no tiene (issue #44)."""
+        order = self._pedido()
+        self.plan.line_ids.with_context(default_sale_order_id=order.id).action_select_line()
+        order.write({
+            'nv_bonificacion_id': self.bonificacion.id,
+            'nv_ajuste_ids': [
+                Command.create({'name': 'Descuento por volumen', 'tipo': 'descuento', 'porcentaje': 2.5}),
+                Command.create({'name': 'Flete', 'tipo': 'recargo', 'tipo_calculo': 'monto', 'monto': 20}),
+            ],
+        })
+        volumen, flete = order.nv_ajuste_ids
+        self.assertEqual((volumen.porcentaje_texto, flete.porcentaje_texto), ('2,5%', False))
+        self.assertEqual((order.nv_bonificacion_pct_texto, order.nv_plan_pct_texto), ('5%', '-5%'))
+
+        contenido = self.env['ir.actions.report']._render_qweb_html(
+            'cotizador.report_nota_venta_document', order.ids)[0]
+        nota = ' '.join(lxml_html.fromstring(contenido).text_content().split())  # el texto que se lee
+        self.assertEqual(nota.count('Descuento por volumen (2,5%)'), 2)  # en el detalle y en los totales
+        self.assertEqual(nota.count('(5%)'), 2)  # la bonificación, en los dos lugares
+        self.assertNotIn('Flete (', nota)
+        self.assertIn('-5%', nota)  # el plan de pago
 
     def test_los_externos_no_ven_ni_escriben_la_nota_de_venta(self):
         externo = new_test_user(self.env, login='vendedor@conce-nv.com.ar', groups='sales_team.group_sale_salesman')

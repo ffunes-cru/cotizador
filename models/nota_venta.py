@@ -20,6 +20,16 @@ import re
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+def formato_porcentaje(valor):
+    """Porcentaje para mostrar en la Nota de Venta (issue #44): hasta dos decimales, con coma y sin ceros de más.
+
+    @param valor Porcentaje (5 es 5 %).
+    @return Texto como `5%`, `2,5%` o `-5%`.
+    """
+    texto = f'{valor:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+    return f"{'0' if texto in ('', '-0') else texto}%"
+
+
 ## Campos de la Nota de Venta que solo escribe el personal de Crucianelli, con el pedido confirmado.
 NV_FIELDS = {'nv_bonificacion_id', 'nv_ajuste_ids'}
 ## Campos que se completan solo con el pedido confirmado.
@@ -109,6 +119,8 @@ class CotizadorNvAjuste(models.Model):
     currency_id = fields.Many2one(related='order_id.currency_id')
     importe = fields.Monetary(string='Importe', compute='_compute_importe', currency_field='currency_id',
                               help='Importe del ajuste: negativo si es un descuento.')
+    porcentaje_texto = fields.Char(string='%', compute='_compute_porcentaje_texto',
+                                   help='El porcentaje aplicado, para mostrar (issue #44). Vacío en un monto fijo.')
 
     @api.depends('tipo', 'tipo_calculo', 'porcentaje', 'monto', 'order_id.amount_subtotal_productos')
     def _compute_importe(self):
@@ -120,6 +132,13 @@ class CotizadorNvAjuste(models.Model):
                 valor = ajuste.monto
             valor = abs(ajuste.currency_id.round(valor)) if ajuste.currency_id else abs(valor)
             ajuste.importe = -valor if ajuste.tipo == 'descuento' else valor
+
+    @api.depends('tipo_calculo', 'porcentaje')
+    def _compute_porcentaje_texto(self):
+        """Porcentaje aplicado (formato_porcentaje()); un monto fijo no tiene."""
+        for ajuste in self:
+            ajuste.porcentaje_texto = (formato_porcentaje(ajuste.porcentaje)
+                                       if ajuste.tipo_calculo == 'porcentaje' else False)
 
     @api.constrains('order_id')
     def _check_pedido_confirmado(self):
@@ -171,6 +190,10 @@ class SaleOrderNotaVenta(models.Model):
     nv_plan = fields.Text(string='Condición de Pago', compute='_compute_nv_plan',
                           help='El plan de pago elegido en la cotización o en el pedido.')
     nv_plan_pct = fields.Float(string='Recargo o Descuento del Plan (%)', compute='_compute_nv_plan')
+    nv_plan_pct_texto = fields.Char(string='Recargo o Descuento del Plan', compute='_compute_nv_plan',
+                                    help='Porcentaje del plan de pago: negativo si es un descuento (issue #44).')
+    nv_bonificacion_pct_texto = fields.Char(string='Porcentaje de la Bonificación',
+                                            compute='_compute_nv_bonificacion_pct_texto')
     nv_precio_lista = fields.Monetary(string='Precio de Lista', compute='_compute_nv_totales',
                                       help='Subtotal de productos de la cotización, sin descuentos.')
     nv_importe_bonificacion = fields.Monetary(string='Bonificación', compute='_compute_nv_totales')
@@ -201,6 +224,16 @@ class SaleOrderNotaVenta(models.Model):
             textos = plan.filtered('display_type').mapped('name') + lineas[:1].mapped('name')
             order.nv_plan = '\n'.join(textos) if lineas else False
             order.nv_plan_pct = lineas[:1].cotizador_pct
+            order.nv_plan_pct_texto = formato_porcentaje(order.nv_plan_pct) if lineas else False
+
+    @api.depends('nv_bonificacion_id.porcentaje')
+    def _compute_nv_bonificacion_pct_texto(self):
+        """Porcentaje de la bonificación, para mostrar (issue #44). Los usuarios externos no ven las bonificaciones."""
+        externo = self.env['res.partner']._cotizador_es_externo()
+        for order in self:
+            bonificacion = order.nv_bonificacion_id
+            order.nv_bonificacion_pct_texto = (formato_porcentaje(bonificacion.porcentaje)
+                                               if bonificacion and not externo else False)
 
     @api.depends('amount_subtotal_productos', 'nv_bonificacion_id.porcentaje', 'nv_ajuste_ids.importe',
                  'order_line.price_tax', 'nv_plan_pct')

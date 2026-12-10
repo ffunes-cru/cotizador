@@ -368,6 +368,7 @@
                                     <tr t-foreach="doc.nv_ajuste_ids" t-as="ajuste" style="border-bottom: 1px solid #e9ecef;">
                                         <td t-att-colspan="columnas - 1" class="py-2 px-2" style="font-weight: 700; font-size: 16px; color: #111111;">
                                             <span t-field="ajuste.name"/>
+                                            <span t-if="ajuste.porcentaje_texto"> (<t t-out="ajuste.porcentaje_texto"/>)</span>
                                         </td>
                                         <td class="text-end fw-bold py-2 px-2" style="color: #111111; font-size: 15.5px;">
                                             <span t-field="ajuste.importe" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
@@ -379,6 +380,7 @@
                                     <tr style="border-bottom: 1px solid #e9ecef;">
                                         <td t-att-colspan="columnas - 1" class="py-2 px-2" style="font-weight: 700; font-size: 16px; color: #111111;">
                                             <span t-field="doc.nv_bonificacion_id.name"/>
+                                            <span t-if="doc.nv_bonificacion_pct_texto"> (<t t-out="doc.nv_bonificacion_pct_texto"/>)</span>
                                         </td>
                                         <td class="text-end fw-bold py-2 px-2" style="color: #111111; font-size: 15.5px;">
                                             <span t-field="doc.nv_importe_bonificacion" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
@@ -421,12 +423,12 @@
                                             </td>
                                         </tr>
                                         <tr t-foreach="doc.nv_ajuste_ids" t-as="ajuste">
-                                            <td class="text-start py-1 ps-2" style="color: #495057;"><span t-field="ajuste.name"/></td>
+                                            <td class="text-start py-1 ps-2" style="color: #495057;"><span t-field="ajuste.name"/><t t-if="ajuste.porcentaje_texto"> (<t t-out="ajuste.porcentaje_texto"/>)</t></td>
                                             <td class="text-end py-1" style="font-weight: 600;" t-out="'-$' if ajuste.importe &lt; 0 else '$'"/>
                                             <td class="text-end py-1 fw-bold"><span t-out="'{:,.2f}'.format(abs(ajuste.importe)).replace(',', 'X').replace('.', ',').replace('X', '.')"/></td>
                                         </tr>
                                         <tr>
-                                            <td class="text-start py-1 ps-2" style="color: #495057;">Bonificación Concesionario</td>
+                                            <td class="text-start py-1 ps-2" style="color: #495057;">Bonificación Concesionario<t t-if="doc.nv_bonificacion_pct_texto"> (<t t-out="doc.nv_bonificacion_pct_texto"/>)</t></td>
                                             <td class="text-end py-1" style="font-weight: 600;">-$</td>
                                             <td class="text-end py-1 fw-bold"><span t-out="'{:,.2f}'.format(abs(doc.nv_importe_bonificacion)).replace(',', 'X').replace('.', ',').replace('X', '.')"/></td>
                                         </tr>
@@ -621,7 +623,7 @@
                                     <tbody>
                                         <tr style="border-bottom: 1px solid #dee2e6; color: #212529;">
                                             <td class="text-start" style="padding: 4px 6px; white-space: pre-line;"><span t-out="doc.nv_plan"/></td>
-                                            <td class="text-end fw-semibold" style="padding: 4px 6px;"><span t-out="doc.nv_plan_pct"/>%</td>
+                                            <td class="text-end fw-semibold" style="padding: 4px 6px;"><span t-out="doc.nv_plan_pct_texto"/></td>
                                             <td class="text-end fw-bold" style="color: #111111; padding: 4px 6px;">
                                                 <span t-out="doc.nv_total_plan" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
                                             </td>
