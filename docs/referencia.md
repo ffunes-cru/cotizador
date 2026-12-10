@@ -375,10 +375,13 @@ Sin campos propios.
 | `nv_ajuste_ids` | one2many | Descuentos y Recargos de la Operación | → `cotizador.nv.ajuste` |
 | `nv_bonificacion_id` | many2one | Bonificación del Concesionario | → `cotizador.bonificacion`; La que le corresponde al concesionario en esta operación. Obligatoria para imprimir la Nota de Venta. |
 | `nv_bonificacion_pct_texto` | char | Porcentaje de la Bonificación | calculado |
+| `nv_comision` | monetary | Factura de Comisión | calculado; Monto a Facturar a Cliente menos el Costo Concesionario con IVA. |
+| `nv_costo_con_iva` | monetary | Costo Concesionario con IVA | calculado; El Total con IVA de la Nota de Venta. Lo ve también el concesionario, sin el desglose. |
 | `nv_importe_ajustes` | monetary | Descuentos y Recargos | calculado |
 | `nv_importe_bonificacion` | monetary | Bonificación | calculado; Sobre el resultado del plan de pago. |
 | `nv_importe_plan` | monetary | Plan de Pago | calculado; Recargo o descuento del plan, sobre el resultado de los ajustes. |
 | `nv_iva` | monetary | IVA de la Nota de Venta | calculado |
+| `nv_monto_cliente` | monetary | Monto a Facturar a Cliente | Lo carga el concesionario con el pedido confirmado. La Factura de Comisión es este monto menos el Costo Concesionario con IVA, y no puede ser negativa (issue #46). |
 | `nv_neto` | monetary | Sub Total Costo Concesionario | calculado; El neto de la Nota de Venta: el resultado de la cascada, sin IVA. |
 | `nv_numero` | char | Número de Nota de Venta | calculado |
 | `nv_plan` | text | Condición de Pago | calculado; El plan de pago elegido en la cotización o en el pedido. |

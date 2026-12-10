@@ -4,7 +4,7 @@ en el pedido confirmado, impresión y permisos de los usuarios externos."""
 from lxml import html as lxml_html
 
 from odoo import Command
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 
 from ..models.nota_venta import formato_porcentaje
@@ -164,6 +164,49 @@ class TestNotaVenta(CotizadorCase):
         vista = self.env['sale.order'].with_user(externo).get_view(self.env.ref('sale.view_order_form').id, 'form')['arch']
         self.assertNotIn('cotizador_nota_venta', vista)
         self.assertIn('cotizador_anexo_tecnico', vista)
+        self.assertIn('cotizador_nv_comision', vista)
+
+    def test_factura_de_comision(self):
+        """El concesionario carga el monto a facturar y ve su costo con IVA y la comisión, sin el desglose; la
+        comisión nunca queda negativa (issue #46)."""
+        externo = new_test_user(self.env, login='lider@conce-comision.com.ar', groups='sales_team.group_sale_salesman')
+        with self.assertRaises(UserError):  # solo con el pedido confirmado
+            self._cotizacion(user_id=externo.id).with_user(externo).write({'nv_monto_cliente': 1000})
+        order = self._pedido(user_id=externo.id)
+        self.plan.line_ids.with_context(default_sale_order_id=order.id).action_select_line()
+        order.write({
+            'nv_bonificacion_id': self.bonificacion.id,
+            'nv_ajuste_ids': [Command.create({'name': 'Descuento por volumen', 'tipo': 'descuento', 'porcentaje': 10})],
+        })
+        costo = order.nv_total
+        como_externo = order.with_user(externo)
+        como_externo.write({'nv_monto_cliente': costo + 1000})
+        self.assertAlmostEqual(como_externo.nv_costo_con_iva, costo)
+        self.assertAlmostEqual(como_externo.nv_comision, 1000.0)
+        order.invalidate_recordset()  # como en su propio pedido HTTP: sin lo que calculó el administrador
+        self.assertEqual((como_externo.nv_total, como_externo.nv_importe_bonificacion), (0.0, 0.0))  # sin desglose
+        self.assertAlmostEqual(como_externo.nv_costo_con_iva, costo)
+
+        with self.assertRaisesRegex(ValidationError, 'no puede ser negativa'):
+            como_externo.write({'nv_monto_cliente': costo - 1})
+        with self.assertRaisesRegex(ValidationError, 'no puede ser negativo'):
+            como_externo.write({'nv_monto_cliente': -1})
+        como_externo.write({'nv_monto_cliente': costo})  # comisión cero: vale
+        self.assertAlmostEqual(como_externo.nv_comision, 0.0)
+
+        # Con el monto cargado, lo que sube el costo tampoco puede dejarla negativa
+        with self.assertRaisesRegex(ValidationError, 'no puede ser negativa'):
+            order.nv_bonificacion_id = False
+        with self.assertRaisesRegex(ValidationError, 'no puede ser negativa'):
+            order.nv_ajuste_ids.porcentaje = 5
+        with self.assertRaisesRegex(ValidationError, 'no puede ser negativa'):
+            order.nv_ajuste_ids.unlink()
+        with self.assertRaisesRegex(ValidationError, 'no puede ser negativa'):
+            order.action_nv_quitar_plan()  # el plan era un descuento
+        # Sin monto cargado no se controla
+        order.nv_monto_cliente = 0
+        order.action_nv_quitar_plan()
+        self.assertFalse(order.nv_comision)
 
     def test_anexo_tecnico_por_plantilla(self):
         """La máquina define la plantilla; el pedido confirmado la toma y se imprime con sus secciones."""

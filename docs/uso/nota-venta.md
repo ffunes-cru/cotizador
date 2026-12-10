@@ -46,6 +46,21 @@ El cálculo va en cascada: cada renglón se aplica sobre el resultado del anteri
 
 La cotización que recibe el cliente no cambia: sigue mostrando los planes de pago como antes.
 
+## Cargar el monto a facturar al cliente
+
+La pestaña **Factura de Comisión** la completa el concesionario, con el pedido confirmado.
+
+1. En el pedido confirmado, abrir la pestaña **Factura de Comisión**.
+2. En **Monto a Facturar a Cliente**, cargar lo que se le factura al cliente.
+3. Revisar la **Factura de Comisión**: es ese monto menos el **Costo Concesionario con IVA**.
+
+:::{important}
+La Factura de Comisión no puede ser negativa. Si el monto es menor que el costo con IVA, Odoo no deja guardar.
+Tampoco deja cambiar después la bonificación, los descuentos o el plan de pago si la comisión quedaría negativa.
+:::
+
+El concesionario ve en esta pestaña su costo con IVA y la comisión, pero no el detalle de la Nota de Venta.
+
 ## Completar el anexo técnico
 
 El anexo tiene los datos de la máquina y del tractor que se piden para ese modelo. Sale impreso con la Nota de

@@ -60,6 +60,20 @@
                     <button name="action_imprimir_nota_venta" type="object" string="Imprimir Nota de Venta"
                             class="btn-primary" icon="fa-print"/>
                 </page>
+                <!-- Factura de Comisión (issue #46): la ven y la cargan también los concesionarios, sin el desglose -->
+                <page string="Factura de Comisión" name="cotizador_nv_comision" invisible="state != 'sale'">
+                    <group>
+                        <group>
+                            <field name="nv_monto_cliente"/>
+                            <field name="nv_costo_con_iva"/>
+                            <field name="nv_comision" class="fw-bold" invisible="not nv_monto_cliente"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        La Factura de Comisión es el Monto a Facturar a Cliente menos el Costo Concesionario con IVA.
+                        No puede ser negativa.
+                    </p>
+                </page>
                 <page string="Anexo Técnico" name="cotizador_anexo_tecnico" invisible="state != 'sale'">
                     <group>
                         <field name="cotizador_anexo_plantilla_id" options="{'no_create': True}"
