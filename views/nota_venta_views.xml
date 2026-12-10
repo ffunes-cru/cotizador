@@ -31,7 +31,9 @@
                     </group>
                     <separator string="Descuentos y Recargos de la Operación"/>
                     <p class="text-muted">
-                        Sobre el precio de lista de la cotización. No cambian el pedido del cliente.
+                        En cascada, en el orden de la lista: cada porcentaje sobre el resultado del anterior y los
+                        montos fijos al final. Después van el plan de pago y la bonificación. No cambian el pedido
+                        del cliente.
                     </p>
                     <field name="nv_ajuste_ids">
                         <list editable="bottom">
@@ -47,12 +49,12 @@
                     </field>
                     <group class="oe_subtotal_footer oe_right" name="cotizador_nv_totales">
                         <field name="nv_precio_lista"/>
-                        <field name="nv_importe_bonificacion"/>
                         <field name="nv_importe_ajustes"/>
+                        <field name="nv_importe_plan" invisible="not nv_plan"/>
+                        <field name="nv_importe_bonificacion"/>
                         <field name="nv_neto" class="oe_subtotal_footer_separator"/>
                         <field name="nv_iva"/>
                         <field name="nv_total" class="oe_subtotal_footer_separator"/>
-                        <field name="nv_total_plan" invisible="not nv_plan"/>
                     </group>
                     <div class="oe_clear"/>
                     <button name="action_imprimir_nota_venta" type="object" string="Imprimir Nota de Venta"

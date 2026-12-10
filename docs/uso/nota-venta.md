@@ -15,7 +15,8 @@ portal.
    **Elegir Plan de Pago**. Para cambiarlo, hacer clic en **Quitar Plan** y elegir otro.
 3. En **Bonificación**, elegir la que le corresponde al concesionario.
 4. En **Descuentos y Recargos de la Operación**, agregar los que correspondan, en porcentaje o en monto fijo.
-   Se calculan siempre sobre el precio de lista de la cotización.
+   El orden de la lista importa: cada porcentaje se calcula sobre el resultado del anterior. Para cambiarlo,
+   arrastrar la fila.
 5. Revisar el cálculo de abajo.
 6. Hacer clic en **Imprimir Nota de Venta**.
 
@@ -31,14 +32,19 @@ solo el importe.
 
 ## Cómo se calcula
 
+El cálculo va en cascada: cada renglón se aplica sobre el resultado del anterior.
+
 | Renglón | Qué es |
 |---|---|
 | Precio de lista | El subtotal de productos de la cotización. |
-| Bonificación | El porcentaje de la bonificación elegida, sobre el precio de lista. |
-| Descuentos y recargos | Los de la operación, cada uno sobre el precio de lista. |
-| Neto | Precio de lista menos bonificación, más o menos descuentos y recargos. |
-| IVA | El de los productos, en la misma proporción que el neto. |
-| Total | Neto más IVA. También se muestra el total con el plan de pago. |
+| Descuentos y recargos | Primero los de porcentaje, en el orden de la lista; al final, los de monto fijo. |
+| Plan de pago | El recargo o descuento del plan elegido. |
+| Bonificación | La del concesionario. |
+| Sub Total Costo Concesionario | El resultado, sin IVA. |
+| IVA | El de los productos, en la misma proporción que el subtotal. |
+| Total con IVA | Sub Total Costo Concesionario más IVA. |
+
+La cotización que recibe el cliente no cambia: sigue mostrando los planes de pago como antes.
 
 ## Completar el anexo técnico
 
