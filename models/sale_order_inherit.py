@@ -632,7 +632,7 @@ class SaleOrderInherit(models.Model):
             self._cotizador_check_configuraciones()
         if any(f in vals for f in ('order_line', 'state', 'partner_id', 'user_id', 'team_id')):
             self._sync_with_crm()
-        if any(f in vals for f in ('partner_id', 'user_id', 'team_id')):
+        if any(f in vals for f in ('partner_id', 'partner_invoice_id', 'partner_shipping_id', 'user_id', 'team_id')):
             self._cotizador_compartir_cliente()
         return res
 
@@ -695,9 +695,11 @@ class SaleOrderInherit(models.Model):
             leads._sync_expected_revenue_from_orders()
 
     def _cotizador_compartir_cliente(self):
-        """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
+        """El cliente de cada cotización y sus direcciones de facturación y entrega pasan a ser visibles para su
+        concesionario (models/res_partner.py): el concesionario ve la cotización, y con ella esos contactos."""
         for order in self:
-            order.partner_id._cotizador_compartir_con(order.team_id)
+            (order.partner_id | order.partner_invoice_id | order.partner_shipping_id)._cotizador_compartir_con(
+                order.team_id)
 
     def _check_portal_confirmation_editable(self):
         """La firma online solo se habilita o revoca en cotizaciones en modo *Habilitado por el vendedor*.
