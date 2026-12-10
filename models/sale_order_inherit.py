@@ -374,7 +374,10 @@ class SaleOrderInherit(models.Model):
         """
         quiet = self.env(context=dict(self.env.context, cotizador_skip_adjustments=True, cotizador_skip_config_check=True))
         stale = lines.filtered(lambda l: l.tax_ids not in tax_groups)
-        missing = [taxes for taxes in tax_groups if taxes not in lines.mapped('tax_ids')]
+        # Grupo por grupo: `taxes in lines.mapped('tax_ids')` no encuentra nunca el grupo exento (un recordset vacío
+        # no está "en" ningún otro), que se duplicaba con cada cambio de líneas, y da por presente un grupo que es
+        # parte de otro ({IVA} en {IVA, percepción}) (issue #53)
+        missing = [taxes for taxes in tax_groups if not any(line.tax_ids == taxes for line in lines)]
         model = lines.sorted('id')[0]
         base_name = model.cotizador_ajuste_nombre or model.name
         for taxes in missing:
