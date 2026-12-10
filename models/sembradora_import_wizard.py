@@ -59,10 +59,12 @@ ITEM_TYPES = {TYPE_BASE, TYPE_OPTIONAL, TYPE_STANDARD}
 ## Máximo de renglones por lista en el detalle de cambios (el resto se resume en "… y N más").
 DETAIL_LIMIT = 200
 
-## Sufijo de regla en la columna Reglas → (tipo de regla, es habilitante).
+## Sufijo de regla en la columna Reglas → (tipo de regla, es habilitante). El habilitante solo cuenta en una
+## inclusión: `:et` es igual a `:e` (docs/importador.md §4) y no marca el accesorio como habilitante, que en la base
+## es una marca del accesorio y no del grupo (issue #53).
 RULE_SUFFIXES = {
     'e': ('exclusion', False),
-    'et': ('exclusion', True),
+    'et': ('exclusion', False),
     'i': ('inclusion', False),
     'it': ('inclusion', True),
     'u': ('choice', False),
@@ -438,7 +440,7 @@ class SembradoraImportWizard(models.TransientModel):
         if previous != calc_param:
             errors.append(f"{where}: '{nombre}' de {modelo} tiene Calc_param '{calc_param}', pero en "
                           f"{origins[modelo, nombre]} tiene '{previous}'.")
-        rules, is_trigger = [], False
+        rules, is_trigger, depends_on = [], False, []
         for part in filter(None, (p.strip() for p in cell.get('Reglas', '').split('|'))):
             name, sep, suffix = part.rpartition(':')
             suffix = suffix.strip().lower()
@@ -450,6 +452,13 @@ class SembradoraImportWizard(models.TransientModel):
             rules.append((name.strip(), rtype))
             data['rules'].add((name.strip(), rtype))
             is_trigger = is_trigger or trigger
+            if rtype == 'inclusion' and not trigger:
+                depends_on.append(name.strip())
+        if is_trigger and depends_on:
+            # En la base, habilitante es una marca del accesorio: lo haría habilitante también del grupo del que
+            # depende, y se podría elegir sin su habilitante (issue #53)
+            errors.append(f"{where}: '{nombre}' es habilitante (:it) de un grupo de inclusión y depende (:i) de "
+                          f"{', '.join(depends_on)}: un accesorio no puede ser las dos cosas.")
         if any(line['name'] == nombre for line in config['lines']):
             errors.append(f"{where}: '{nombre}' aparece dos veces en la configuración {config['label']} de {modelo}.")
             return
