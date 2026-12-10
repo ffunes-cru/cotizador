@@ -15,6 +15,7 @@
                     <group>
                         <group string="Condición de Pago">
                             <field name="nv_plan" nolabel="1" colspan="2" placeholder="Sin plan de pago elegido"/>
+                            <field name="nv_plan_pct_texto" invisible="not nv_plan"/>
                             <div colspan="2">
                                 <button name="action_open_plan_pago_wizard" type="object" string="Elegir Plan de Pago"
                                         class="btn-secondary" icon="fa-money" invisible="nv_plan"/>
@@ -25,6 +26,7 @@
                         </group>
                         <group string="Bonificación">
                             <field name="nv_bonificacion_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="nv_bonificacion_pct_texto" string="Porcentaje" invisible="not nv_bonificacion_id"/>
                         </group>
                     </group>
                     <separator string="Descuentos y Recargos de la Operación"/>

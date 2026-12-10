@@ -108,6 +108,7 @@ Sin campos propios.
 | `name` | char | Descripción | obligatorio |
 | `order_id` | many2one | Pedido | → `sale.order`; obligatorio |
 | `porcentaje` | float | Porcentaje | Sobre el precio de lista de la cotización. |
+| `porcentaje_texto` | char | % | calculado; El porcentaje aplicado, para mostrar (issue #44). Vacío en un monto fijo. |
 | `sequence` | integer | Sequence |  |
 | `tipo` | selection | Tipo | valores: `descuento`, `recargo`; obligatorio |
 | `tipo_calculo` | selection | Cálculo | valores: `porcentaje`, `monto`; obligatorio |
@@ -373,6 +374,7 @@ Sin campos propios.
 | `lider_equipo_id` | many2one | Concesionario | → `res.users`; related `team_id.user_id`; Líder del equipo de ventas del vendedor: el usuario del concesionario. Odoo calcula el equipo a partir del vendedor, así que cambia solo al cambiar el vendedor. |
 | `nv_ajuste_ids` | one2many | Descuentos y Recargos de la Operación | → `cotizador.nv.ajuste` |
 | `nv_bonificacion_id` | many2one | Bonificación del Concesionario | → `cotizador.bonificacion`; La que le corresponde al concesionario en esta operación. Obligatoria para imprimir la Nota de Venta. |
+| `nv_bonificacion_pct_texto` | char | Porcentaje de la Bonificación | calculado |
 | `nv_importe_ajustes` | monetary | Descuentos y Recargos | calculado |
 | `nv_importe_bonificacion` | monetary | Bonificación | calculado |
 | `nv_iva` | monetary | IVA de la Nota de Venta | calculado |
@@ -380,6 +382,7 @@ Sin campos propios.
 | `nv_numero` | char | Número de Nota de Venta | calculado |
 | `nv_plan` | text | Condición de Pago | calculado; El plan de pago elegido en la cotización o en el pedido. |
 | `nv_plan_pct` | float | Recargo o Descuento del Plan (%) | calculado |
+| `nv_plan_pct_texto` | char | Recargo o Descuento del Plan | calculado; Porcentaje del plan de pago: negativo si es un descuento (issue #44). |
 | `nv_precio_lista` | monetary | Precio de Lista | calculado; Subtotal de productos de la cotización, sin descuentos. |
 | `nv_total` | monetary | Total de la Nota de Venta | calculado |
 | `nv_total_plan` | monetary | Total con el Plan de Pago | calculado |

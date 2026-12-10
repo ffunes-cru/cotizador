@@ -21,6 +21,10 @@ portal.
 
 El plan de pago es el mismo de la cotización: su recargo o descuento se aplica al pedido.
 
+Junto al plan y a la bonificación se ve el porcentaje que aplican. La Nota de Venta impresa también muestra,
+entre paréntesis, el porcentaje de cada descuento o recargo y el de la bonificación. Los de monto fijo muestran
+solo el importe.
+
 :::{note}
 **Imprimir Nota de Venta** pide que estén elegidos el plan de pago y la bonificación.
 :::
