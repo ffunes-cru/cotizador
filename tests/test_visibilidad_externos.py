@@ -114,6 +114,12 @@ class TestVisibilidadExternos(TransactionCase):
         self.assertTrue(self._ve(self.lider_a, contacto), 'el concesionario perdió el cliente de su cotización')
         self.assertIn(self.equipo_a, otra.cotizador_concesionario_ids)
         self.assertEqual(orden.partner_id, contacto)
+        # Un concesionario no le cambia la empresa a un contacto que usa otro: lo hace el personal
+        self.cliente_sap.write({'cotizador_concesionario_ids': [Command.link(self.equipo_b.id)]})
+        de_b = self.env['res.partner'].create({'name': 'Encargado B', 'parent_id': self.cliente_sap.id})
+        self.env['sale.order'].with_user(self.lider_a).create({'partner_id': de_b.id})
+        with self.assertRaisesRegex(AccessError, 'otro concesionario'):
+            de_b.with_user(self.lider_b).write({'parent_id': False})
 
     def test_la_base_de_crucianelli_no_la_ven_los_externos(self):
         for externo in (self.lider_a, self.vendedor_a, self.lider_b):

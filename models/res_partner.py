@@ -87,8 +87,8 @@ class ResPartner(models.Model):
 
         @param vals Valores a escribir.
         @return True.
-        @throws AccessError Si un usuario externo cambia los concesionarios o cuelga el contacto de una empresa que
-                no puede ver.
+        @throws AccessError Si un usuario externo cambia los concesionarios, cuelga el contacto de una empresa que
+                no puede ver o le cambia la empresa a un contacto que usa otro concesionario.
         @throws ValidationError Si un usuario externo pone un CUIT que su concesionario ya tiene cargado.
         """
         externo = self._cotizador_es_externo()
@@ -97,6 +97,8 @@ class ResPartner(models.Model):
         if externo and vals.get('parent_id'):
             # Como en create(): colgar un contacto de una empresa ajena le copiaba sus datos comerciales (CUIT)
             self.browse(vals['parent_id']).check_access('read')
+        if externo and 'parent_id' in vals:
+            self._cotizador_check_documentos_de_otros()
         res = super().write(vals)
         if 'vat' in vals and externo:
             self._cotizador_check_cuit_repetido()
@@ -104,21 +106,47 @@ class ResPartner(models.Model):
             self._cotizador_compartir_con_sus_documentos()
         return res
 
+    def _cotizador_documentos(self):
+        """Cotizaciones y oportunidades donde aparecen estos contactos o sus contactos hijos (con sudo).
+
+        @return (sale.order, crm.lead).
+        """
+        contactos = self.sudo().search([('id', 'child_of', self.ids)])
+        ordenes = self.env['sale.order'].sudo().search([
+            '|', '|', ('partner_id', 'in', contactos.ids), ('partner_invoice_id', 'in', contactos.ids),
+            ('partner_shipping_id', 'in', contactos.ids)])
+        return ordenes, self.env['crm.lead'].sudo().search([('partner_id', 'in', contactos.ids)])
+
+    def _cotizador_check_documentos_de_otros(self):
+        """Un usuario externo no cambia la empresa de un contacto que usa otro concesionario.
+
+        Cambiar la empresa cambia a quién está compartido el contacto: el otro concesionario perdería el cliente de su
+        cotización, o habría que compartirle la empresa nueva (lo que hace un concesionario le mostraría algo al
+        otro). Ese cambio lo hace el personal de Crucianelli (lo encontró la prueba de propiedades de visibilidad).
+
+        @throws AccessError Si algún contacto (o un hijo) está en una cotización u oportunidad de otro equipo.
+        """
+        propios = self.env.user._cotizador_concesionarios()
+        ordenes, oportunidades = self._cotizador_documentos()
+        if (ordenes.team_id | oportunidades.team_id) - propios:
+            raise AccessError(self.env._(
+                'Este contacto se usa en cotizaciones u oportunidades de otro concesionario: el cambio de empresa lo '
+                'hace el personal de Crucianelli.'))
+
     def _cotizador_compartir_con_sus_documentos(self):
         """Comparte de nuevo los contactos que cambiaron de empresa con los concesionarios de las cotizaciones y
         oportunidades donde aparecen (ellos y sus contactos hijos).
 
         Se comparte la empresa (el contacto comercial): al cambiar de empresa, un contacto deja de heredar a quién
         estaba compartida la anterior, y el concesionario de una cotización suya se quedaba con un cliente que no
-        podía ver (lo encontró la prueba de propiedades de visibilidad). Es lo mismo que pasa al poner el contacto en
+        podía ver (lo encontró la prueba de propiedades de visibilidad). Un externo solo llega acá con contactos de
+        documentos de su concesionario (_cotizador_check_documentos_de_otros()): lo que comparte es de los suyos. Es lo mismo que pasa al poner el contacto en
         la cotización (sale.order._cotizador_compartir_cliente()). Con sudo: quien cambia la empresa puede no leer
         esos documentos.
         """
-        contactos = self.sudo().search([('id', 'child_of', self.ids)])
-        self.env['sale.order'].sudo().search([
-            '|', '|', ('partner_id', 'in', contactos.ids), ('partner_invoice_id', 'in', contactos.ids),
-            ('partner_shipping_id', 'in', contactos.ids)])._cotizador_compartir_cliente()
-        self.env['crm.lead'].sudo().search([('partner_id', 'in', contactos.ids)])._cotizador_compartir_cliente()
+        ordenes, oportunidades = self._cotizador_documentos()
+        ordenes._cotizador_compartir_cliente()
+        oportunidades._cotizador_compartir_cliente()
 
     def _cotizador_check_cuit_repetido(self):
         """Un usuario externo no carga dos veces el mismo CUIT en su concesionario.
