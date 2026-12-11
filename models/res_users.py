@@ -67,14 +67,35 @@ class ResUsers(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """Crea usuarios y marca como externos a los internos de otro dominio.
+        """Crea usuarios, marca como externos a los internos de otro dominio y los hace entrar al menú de apps.
 
         @param vals_list Lista de diccionarios de valores.
         @return Los usuarios creados.
         """
         users = super().create(vals_list)
         users._cotizador_marcar_externos()
+        # Si el alta ya dice si entra al menú de apps, se respeta
+        users.browse([u.id for u, vals in zip(users, vals_list) if 'is_redirect_home' not in vals]) \
+            ._cotizador_inicio_en_apps()
         return users
+
+    def _cotizador_inicio_en_apps(self):
+        """Los usuarios internos entran al menú de apps de web_responsive, no a Conversaciones (issue #55).
+
+        Sin *Acción inicial*, Odoo abre la primera app del menú, que es Conversaciones: un concesionario veía el chat
+        al entrar desde la PC o la app del celular. Con *Redirect to Home* (`is_redirect_home`, de web_responsive)
+        entra al menú de apps y elige. Es optativo: se apaga en el usuario, y no se toca a quien tiene una acción
+        inicial (web_responsive no usa las dos a la vez). Sin web_responsive instalado no hace nada.
+
+        @return Los usuarios a los que se les activó.
+        """
+        if 'is_redirect_home' not in self._fields:
+            return self.browse()
+        usuarios = self.filtered(lambda u: u.id != SUPERUSER_ID and not u.share and not u.action_id
+                                 and not u.is_redirect_home)
+        if usuarios:
+            usuarios.sudo().write({'is_redirect_home': True})
+        return usuarios
 
     def write(self, vals):
         """Escribe y, si cambia el correo o el usuario pasa de portal a interno, lo marca como externo si corresponde.

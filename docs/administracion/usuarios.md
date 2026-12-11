@@ -77,6 +77,16 @@ Al crear un usuario interno con un correo que no es de Crucianelli, queda marcad
 - al cargar un cliente, completa solo razón social, CUIT, correo, teléfono, localidad y provincia, y no puede
   repetir un CUIT de su concesionario.
 
+## Pantalla de inicio
+
+Al entrar, desde la PC o la app del celular, los usuarios internos (personal y concesionarios) ven el menú de
+apps y eligen a dónde ir; sin esto, Odoo abría Conversaciones. Se activa solo al crear el usuario.
+
+- Para que un usuario entre directo a otra pantalla, completar **Acción inicial** en su usuario.
+- Para que entre como antes, desmarcar **Redirect to Home** en la pestaña **Preferencias** de su usuario.
+
+Las apps que ve son las de sus permisos, que se le dan al crear el usuario.
+
 :::{note}
 Si un empleado de Crucianelli quedó marcado como externo, quitarle **Usuario externo (concesionario)** en su
 usuario. Los dominios de correo del personal se definen en un parámetro del sistema: ver
