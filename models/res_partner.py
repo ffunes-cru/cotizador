@@ -100,7 +100,25 @@ class ResPartner(models.Model):
         res = super().write(vals)
         if 'vat' in vals and externo:
             self._cotizador_check_cuit_repetido()
+        if 'parent_id' in vals:
+            self._cotizador_compartir_con_sus_documentos()
         return res
+
+    def _cotizador_compartir_con_sus_documentos(self):
+        """Comparte de nuevo los contactos que cambiaron de empresa con los concesionarios de las cotizaciones y
+        oportunidades donde aparecen (ellos y sus contactos hijos).
+
+        Se comparte la empresa (el contacto comercial): al cambiar de empresa, un contacto deja de heredar a quién
+        estaba compartida la anterior, y el concesionario de una cotización suya se quedaba con un cliente que no
+        podía ver (lo encontró la prueba de propiedades de visibilidad). Es lo mismo que pasa al poner el contacto en
+        la cotización (sale.order._cotizador_compartir_cliente()). Con sudo: quien cambia la empresa puede no leer
+        esos documentos.
+        """
+        contactos = self.sudo().search([('id', 'child_of', self.ids)])
+        self.env['sale.order'].sudo().search([
+            '|', '|', ('partner_id', 'in', contactos.ids), ('partner_invoice_id', 'in', contactos.ids),
+            ('partner_shipping_id', 'in', contactos.ids)])._cotizador_compartir_cliente()
+        self.env['crm.lead'].sudo().search([('partner_id', 'in', contactos.ids)])._cotizador_compartir_cliente()
 
     def _cotizador_check_cuit_repetido(self):
         """Un usuario externo no carga dos veces el mismo CUIT en su concesionario.

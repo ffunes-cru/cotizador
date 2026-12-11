@@ -102,6 +102,19 @@ class TestVisibilidadExternos(TransactionCase):
         self.assertEqual([r['id'] for r in resultado], vendedor.partner_id.ids)
         self.assertIn('Concesionario Otro SA', resultado[0]['__formatted_display_name'])
 
+    def test_contacto_que_cambia_de_empresa_sigue_visible_en_sus_cotizaciones(self):
+        """Si el contacto de una cotización pasa a otra empresa (lo hace el personal, u otro concesionario con quien
+        está compartida), el concesionario de la cotización lo sigue viendo: se le comparte la empresa nueva."""
+        contacto = self.env['res.partner'].create({'name': 'Encargado', 'parent_id': self.cliente_sap.id})
+        self.cliente_sap.write({'cotizador_concesionario_ids': [Command.link(self.equipo_a.id)]})
+        orden = self.env['sale.order'].with_user(self.lider_a).create({'partner_id': contacto.id})
+        self.assertTrue(self._ve(self.lider_a, contacto))
+        otra = self.env['res.partner'].create({'name': 'Otra empresa', 'is_company': True})
+        contacto.parent_id = otra
+        self.assertTrue(self._ve(self.lider_a, contacto), 'el concesionario perdió el cliente de su cotización')
+        self.assertIn(self.equipo_a, otra.cotizador_concesionario_ids)
+        self.assertEqual(orden.partner_id, contacto)
+
     def test_la_base_de_crucianelli_no_la_ven_los_externos(self):
         for externo in (self.lider_a, self.vendedor_a, self.lider_b):
             self.assertFalse(self._ve(externo, self.cliente_sap), externo.login)
