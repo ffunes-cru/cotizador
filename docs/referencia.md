@@ -8,6 +8,8 @@ Relaciones de los modelos propios (sin los asistentes). `}o--||` = muchos a uno 
 
 ```mermaid
 erDiagram
+    cotizador_asignacion_mixin }o--o{ crm_team : cotizador_equipo_vedado_ids
+    cotizador_asignacion_mixin }o--o{ res_users : cotizador_vendedor_vedado_ids
     cotizador_nv_ajuste }o--|| sale_order : order_id
     cotizador_plan_pago_template_line }o--|| cotizador_plan_pago_template : template_id
     product_template_description_line }o--|| product_template : product_tmpl_id
@@ -29,6 +31,13 @@ erDiagram
 | `anexo_definicion` | properties_definition | Preguntas del Anexo |  |
 | `modelo_ids` | one2many | Máquinas | → `product.template` |
 | `name` | char | Nombre | obligatorio |
+
+### `cotizador.asignacion.mixin` — Equipo y vendedor asignables (Cotizador) (servicio RPC)
+
+| Campo | Tipo | Etiqueta | Detalle |
+|---|---|---|---|
+| `cotizador_equipo_vedado_ids` | many2many | Equipos que no puede asignar | → `crm.team`; calculado |
+| `cotizador_vendedor_vedado_ids` | many2many | Vendedores que no puede asignar | → `res.users`; calculado |
 
 ### `cotizador.bcra.wizard` — Consulta Situación Crediticia BCRA (asistente)
 
@@ -263,8 +272,12 @@ Sin campos propios.
 |---|---|---|---|
 | `concesionario_id` | many2one | Concesionario | → `res.partner`; related `team_id.concesionario_id`; Empresa del concesionario del equipo de ventas (issue #47). Se cambia cambiando el equipo; la cotización lo mantiene al día. Vacío en los equipos internos. |
 | `cotizador_config_id` | many2one | Configuración Solicitada | → `sembradora.config.rel`; Configuración elegida en la tienda online. "Crear Cotización" arma la cotización con esta máquina y su equipamiento estándar. |
+| `cotizador_equipo_vedado_ids` | many2many | Equipos que no puede asignar | → `crm.team`; calculado |
 | `cotizador_request_ip` | char | IP de la Solicitud Web | IP desde la que se envió la solicitud de cotización en la tienda (control de abuso). |
+| `cotizador_vendedor_vedado_ids` | many2many | Vendedores que no puede asignar | → `res.users`; calculado |
 | `equipo_cotizado_id` | many2one | Equipo (Sembradora/Ferti) | → `product.template`; Modelo de máquina cotizada o de interés (categoría Máquina). |
+| `team_id` | many2one | Sales Team | → `crm.team`; calculado (guardado) |
+| `user_id` | many2one | Salesperson | → `res.users` |
 
 ### `crm.team` — Sales Team
 
@@ -369,7 +382,9 @@ Sin campos propios.
 | `concesionario_id` | many2one | Concesionario | → `res.partner`; related `team_id.concesionario_id`; Empresa del concesionario del equipo de ventas del vendedor (issue #47). Odoo calcula el equipo a partir del vendedor, así que cambia solo al cambiar el vendedor. Vacío en los equipos internos. |
 | `condiciones_generales` | text | Condiciones Generales | Condiciones comerciales constantes preconfiguradas que se imprimen al pie de la cotización. |
 | `cotizador_anexo_plantilla_id` | many2one | Plantilla del Anexo | → `cotizador.anexo.plantilla`; Se toma de la máquina al confirmar el pedido. |
+| `cotizador_equipo_vedado_ids` | many2many | Equipos que no puede asignar | → `crm.team`; calculado |
 | `cotizador_muestra_cantidad` | boolean | Mostrar Cantidad | calculado; Alguna línea tiene una cantidad distinta de 1 (p. ej. un accesorio por línea): solo entonces la lista de líneas muestra la columna Cantidad. |
+| `cotizador_vendedor_vedado_ids` | many2many | Vendedores que no puede asignar | → `res.users`; calculado |
 | `descuento_line_ids` | one2many | Descuentos Aplicados | → `sale.order.line`; calculado |
 | `equipo_cotizado_id` | many2one | Equipo Cotizado | → `product.template`; calculado (guardado); Modelo de máquina cotizada (categoría Máquina). |
 | `nv_ajuste_ids` | one2many | Descuentos y Recargos de la Operación | → `cotizador.nv.ajuste` |
@@ -392,7 +407,9 @@ Sin campos propios.
 | `plan_pago_line_ids` | many2many | Planes de Pago a Imprimir | → `cotizador.plan.pago.template.line`; Planes que van en la hoja de planes de pago del PDF. Sin ninguno, el PDF no lleva esa hoja. |
 | `portal_confirmation_allowed` | boolean | Firma del Cliente Habilitada | Si el modo es "Habilitado por el Vendedor", active esta casilla para que el cliente pueda ver el botón "Aceptar y Firmar" en el portal web. |
 | `portal_confirmation_mode` | selection | Modo de Aceptación Portal | valores: `standard`, `salesman_enables`, `salesman_only`; obligatorio; Determina si el cliente puede firmar/aceptar esta cotización desde el portal web o si requiere habilitación del comercial. |
+| `team_id` | many2one | Sales Team | → `crm.team`; calculado (guardado) |
 | `usado_line_ids` | one2many | Equipos Usados Tomados | → `sale.order.line`; calculado |
+| `user_id` | many2one | Salesperson | → `res.users`; calculado (guardado) |
 
 ### `sale.order.line` — Sales Order Line
 

@@ -548,7 +548,8 @@ class SaleOrderInherit(models.Model):
 
         Corre con sudo: la oportunidad acompaña a la cotización, que el usuario ya pudo modificar. Sin
         sudo, un supervisor de zona que asigna su cotización a un concesionario no podría actualizar la
-        oportunidad, que en ese momento deja de ser suya.
+        oportunidad, que en ese momento deja de ser suya. Pero cliente, vendedor y equipo pasan solo si el usuario
+        puede modificar la oportunidad antes del cambio: una que ya es de otro no se la cambia quien solo la lee.
 
         Se omite con el contexto `skip_crm_sync` (la solicitud web arma la oportunidad aparte).
         """
@@ -570,7 +571,12 @@ class SaleOrderInherit(models.Model):
                     'stage_id': initial_stage.id,
                 })
                 order.opportunity_id = lead
-            elif update_vals := order._crm_lead_changes(lead):
+            elif (update_vals := order._crm_lead_changes(lead)) and (
+                    self.env.su or lead.with_env(self.env).has_access('write')):
+                # Cliente, vendedor y equipo pasan a la oportunidad solo si quien cambia la cotización puede
+                # modificarla: si la oportunidad pasó a otro (p. ej. el personal se la asignó a un concesionario), el
+                # supervisor dueño de la cotización no se la cambia. El ingreso esperado, que es un dato derivado,
+                # se pone al día siempre.
                 lead.write(update_vals)
             lead._sync_expected_revenue_from_orders()
 
