@@ -96,10 +96,15 @@ def _maquina_de_estados(caso, estadisticas):
             if hecha and actor in EXTERNOS and order:
                 order = order.with_env(env)
                 # Inv. 15: un externo no deja una cotización en un equipo ni con un vendedor de otro concesionario
+                # Solo lo que cambió la operación: el personal puede dejar una cotización de su vendedor en el equipo
+                # de un concesionario, y que el líder la toque no es pasársela a nadie
                 equipos = usuarios[actor]._cotizador_concesionarios()
-                assert order.team_id <= equipos, f'{actor} ({nombre}) dejó la cotización en el equipo {order.team_id.name}'
-                assert order.user_id <= usuarios[actor] | equipos.member_ids | equipos.user_id, \
-                    f'{actor} ({nombre}) le pasó la cotización a {order.user_id.login}'
+                if nombre in ('cotizar', 'cambiar equipo'):
+                    assert order.team_id <= equipos, \
+                        f'{actor} ({nombre}) dejó la cotización en el equipo {order.team_id.name}'
+                if nombre in ('cotizar', 'cambiar vendedor'):
+                    assert order.user_id <= usuarios[actor] | equipos.member_ids | equipos.user_id, \
+                        f'{actor} ({nombre}) le pasó la cotización a {order.user_id.login}'
             for r, valores in foto.items():
                 assert (r.partner_id, r.user_id, r.team_id) == valores, \
                     f'el supervisor ({nombre}) cambió {r._name} {r.id}, que solo puede leer'
@@ -179,6 +184,16 @@ def _maquina_de_estados(caso, estadisticas):
             vals = {'name': f'PROP-{next(numero)}', 'type': 'opportunity', 'partner_id': cliente.id}
             hecha, lead = self._hacer(actor, 'crear oportunidad', lambda: Lead.with_user(usuarios[actor]).create(vals))
             return lead.with_env(env) if hecha else multiple()
+
+        @rule(actor=ACTOR, lead=oportunidades, equipo=st.sampled_from(['A', 'B', 'interno']))
+        def cambiar_equipo_oportunidad(self, actor, lead, equipo):
+            self._hacer(actor, 'cambiar equipo de oportunidad', lambda: lead.with_user(usuarios[actor]).write(
+                {'team_id': equipos[equipo].id}))
+
+        @rule(actor=ACTOR, lead=oportunidades, vendedor=ACTOR)
+        def cambiar_vendedor_oportunidad(self, actor, lead, vendedor):
+            self._hacer(actor, 'cambiar vendedor de oportunidad', lambda: lead.with_user(usuarios[actor]).write(
+                {'user_id': usuarios[vendedor].id}))
 
         @rule(actor=ACTOR, order=cotizaciones, lead=oportunidades)
         def enlazar_oportunidad(self, actor, order, lead):
@@ -292,7 +307,8 @@ class TestPropiedadesVisibilidad(CotizadorCase):
         informar('Visibilidad', estadisticas)
         for operacion in ('crear cliente', 'crear contacto', 'colgar contacto', 'compartir cliente', 'cotizar',
                           'cambiar partner_id', 'cambiar partner_invoice_id', 'cambiar partner_shipping_id',
-                          'cambiar equipo', 'cambiar vendedor', 'crear oportunidad', 'enlazar oportunidad'):
+                          'cambiar equipo', 'cambiar vendedor', 'crear oportunidad', 'enlazar oportunidad',
+                          'cambiar equipo de oportunidad', 'cambiar vendedor de oportunidad'):
             self.assertTrue(estadisticas[f'{operacion}: hecha'], f'nunca se hizo: {operacion}')
             if operacion not in ('compartir cliente', 'crear cliente'):
                 self.assertTrue(estadisticas[f'{operacion}: rechazada'], f'nunca se rechazó: {operacion}')
