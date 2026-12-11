@@ -40,6 +40,21 @@ class ResPartner(models.Model):
              'oportunidad en la que aparece. El personal de Crucianelli ve todos los contactos.',
     )
 
+    def _compute_display_name(self):
+        """Nombre del contacto; en el formato del desplegable, el de su empresa se lee con sudo.
+
+        Con `formatted_display_name` (el desplegable de un campo de contacto, p. ej. Cliente en la cotización) Odoo
+        lee `parent_id.name` con los permisos del usuario, mientras que el nombre común lo lee con sudo
+        (_get_complete_name()). Un usuario externo que ve un contacto pero no su empresa (uno que cargó él, o el de un
+        usuario interno, dentro de una empresa que no es de su concesionario) recibía un error de acceso al abrir el
+        desplegable. Así ve, como en el nombre común, solo el nombre de la empresa al lado del contacto.
+        """
+        con_empresa = self.filtered(lambda p: p.env.context.get('formatted_display_name') and p.parent_id
+                                    and not p.company_name)
+        super(ResPartner, self - con_empresa)._compute_display_name()
+        if con_empresa:
+            super(ResPartner, con_empresa.sudo())._compute_display_name()
+
     def _cotizador_es_externo(self):
         """El usuario actual es externo y no corre con sudo.
 

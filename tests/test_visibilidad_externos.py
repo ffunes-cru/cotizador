@@ -84,6 +84,24 @@ class TestVisibilidadExternos(TransactionCase):
 
     # --- Contactos ----------------------------------------------------------------------------------------------
 
+    def test_desplegable_con_el_vendedor_de_otro_concesionario(self):
+        """El desplegable de Cliente arma los nombres con `formatted_display_name`. El vendedor de otro concesionario
+        es un usuario interno (el externo ve su contacto) y su contacto cuelga de la empresa de ese concesionario, que
+        el externo no ve: abrir el desplegable daba error de acceso. Ahora muestra el nombre de la empresa al lado,
+        como el nombre común."""
+        otro = self.env['res.partner'].create({'name': 'Concesionario Otro SA', 'is_company': True})
+        vendedor = new_test_user(self.env, login='vendedor@conce-otro.com.ar', name='Vendedor Otro',
+                                 groups='base.group_user,sales_team.group_sale_salesman')
+        vendedor.partner_id.parent_id = otro
+        self.assertFalse(self._ve(self.lider_a, otro))
+        self.assertTrue(self._ve(self.lider_a, vendedor.partner_id))
+        Partner = self.env['res.partner'].with_user(self.lider_a).with_context(
+            res_partner_search_mode='customer', show_address=1, show_vat=True)
+        self.env.invalidate_all()  # como un pedido nuevo
+        resultado = Partner.web_name_search('Vendedor Otro', {'display_name': {}})
+        self.assertEqual([r['id'] for r in resultado], vendedor.partner_id.ids)
+        self.assertIn('Concesionario Otro SA', resultado[0]['__formatted_display_name'])
+
     def test_la_base_de_crucianelli_no_la_ven_los_externos(self):
         for externo in (self.lider_a, self.vendedor_a, self.lider_b):
             self.assertFalse(self._ve(externo, self.cliente_sap), externo.login)
