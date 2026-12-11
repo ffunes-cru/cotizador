@@ -14,7 +14,7 @@ Cotización (`sale.order`) y sus líneas: el núcleo comercial del cotizador.
 from markupsafe import Markup
 
 from odoo import Command, _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from .bcra_service import consultar_bcra_completo
 
@@ -374,7 +374,10 @@ class SaleOrderInherit(models.Model):
         """
         quiet = self.env(context=dict(self.env.context, cotizador_skip_adjustments=True, cotizador_skip_config_check=True))
         stale = lines.filtered(lambda l: l.tax_ids not in tax_groups)
-        missing = [taxes for taxes in tax_groups if taxes not in lines.mapped('tax_ids')]
+        # Grupo por grupo: `taxes in lines.mapped('tax_ids')` no encuentra nunca el grupo exento (un recordset vacío
+        # no está "en" ningún otro), que se duplicaba con cada cambio de líneas, y da por presente un grupo que es
+        # parte de otro ({IVA} en {IVA, percepción}) (issue #53)
+        missing = [taxes for taxes in tax_groups if not any(line.tax_ids == taxes for line in lines)]
         model = lines.sorted('id')[0]
         base_name = model.cotizador_ajuste_nombre or model.name
         for taxes in missing:
@@ -594,7 +597,8 @@ class SaleOrderInherit(models.Model):
         @param vals_list Lista de diccionarios de valores.
         @return Las cotizaciones creadas.
         @throws ValidationError Si las líneas tienen una configuración inválida (issue #19).
-        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
+        @throws AccessError Si el usuario no puede usar el contacto, la oportunidad o el equipo
+                (_cotizador_check_enlaces()).
         """
         for vals in vals_list:
             self._cotizador_check_enlaces(vals)
@@ -619,7 +623,8 @@ class SaleOrderInherit(models.Model):
         @param vals Valores a escribir.
         @return True.
         @throws ValidationError Si las líneas quedan con una configuración inválida (issue #19).
-        @throws AccessError Si el usuario no puede leer el cliente o la oportunidad (_cotizador_check_enlaces()).
+        @throws AccessError Si el usuario no puede usar el contacto, la oportunidad o el equipo
+                (_cotizador_check_enlaces()).
         """
         self._cotizador_check_enlaces(vals)
         res = super(SaleOrderInherit, self.with_context(cotizador_skip_config_check=True)).write(vals)
@@ -627,7 +632,7 @@ class SaleOrderInherit(models.Model):
             self._cotizador_check_configuraciones()
         if any(f in vals for f in ('order_line', 'state', 'partner_id', 'user_id', 'team_id')):
             self._sync_with_crm()
-        if any(f in vals for f in ('partner_id', 'user_id', 'team_id')):
+        if any(f in vals for f in ('partner_id', 'partner_invoice_id', 'partner_shipping_id', 'user_id', 'team_id')):
             self._cotizador_compartir_cliente()
         return res
 
@@ -647,26 +652,54 @@ class SaleOrderInherit(models.Model):
                 vals['pricelist_id'] = company.cotizador_pricelist_id.id
 
     def _cotizador_check_enlaces(self, vals):
-        """El usuario tiene que poder leer el cliente y la oportunidad que pone en la cotización.
+        """Lo que el usuario pone en la cotización tiene que poder verlo (y la oportunidad, modificarla).
 
-        Odoo no verifica la lectura al escribir un many2one, y la sincronización con el CRM corre con sudo
-        (_sync_with_crm()): sin este control, un concesionario externo podría poner por RPC un cliente ajeno
-        (que pasaría a ser visible para su concesionario) o la oportunidad de otro concesionario (que quedaría
-        a su nombre). Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
+        Odoo no verifica la lectura al escribir un many2one, el nombre de un many2one se lee con sudo y la
+        sincronización con el CRM corre con sudo (_sync_with_crm()). Sin este control, por RPC:
+        - un concesionario externo podía poner un cliente ajeno (que pasaba a ser visible para su concesionario),
+          o leer los datos de cualquier contacto poniéndolo como dirección de facturación o de entrega (el portal
+          los muestra);
+        - quien solo puede leer una oportunidad (un supervisor de zona) la modificaba al enlazarla: la
+          sincronización le cambiaba cliente, vendedor, equipo e ingreso esperado;
+        - un externo podía mandar su cotización al equipo o a un vendedor de otro concesionario, que pasaba a ver la
+          cotización y su cliente.
+        Se controla antes de escribir, no después. Con sudo no se controla (solicitud web).
 
         @param vals Valores de create() o write().
-        @throws AccessError Si no puede leer el cliente o la oportunidad.
+        @throws AccessError Si no puede leer un contacto, no puede modificar la oportunidad o, siendo externo, el
+                equipo o el vendedor no son de su concesionario.
         """
         if self.env.su:
             return
-        for field in ('partner_id', 'opportunity_id'):
+        for field in ('partner_id', 'partner_invoice_id', 'partner_shipping_id'):
             if vals.get(field):
-                self.env[self._fields[field].comodel_name].browse(vals[field]).check_access('read')
+                self.env['res.partner'].browse(vals[field]).check_access('read')
+        if vals.get('opportunity_id'):
+            self.env['crm.lead'].browse(vals['opportunity_id']).check_access('write')
+        if self.env['res.partner']._cotizador_es_externo() and (vals.get('team_id') or vals.get('user_id')):
+            equipos = self.env.user._cotizador_concesionarios()
+            if vals.get('team_id') and vals['team_id'] not in equipos.ids:
+                raise AccessError(_("Solo puede asignar la cotización a un equipo de su concesionario."))
+            if vals.get('user_id') and vals['user_id'] not in (self.env.user | equipos.member_ids | equipos.user_id).ids:
+                raise AccessError(_("Solo puede asignar la cotización a un vendedor de su concesionario."))
+
+    def _cotizador_sync_ingreso_esperado(self):
+        """Pone al día el ingreso esperado de las oportunidades de estas cotizaciones (cambiaron sus líneas).
+
+        Sin esto, lo que cambia líneas sin pasar por la cotización (elegir o quitar el plan de pago, también en un
+        pedido confirmado, el usado, editar una línea) dejaba la oportunidad con el importe anterior (issue #53).
+        Con sudo, como _sync_with_crm(): la oportunidad acompaña a la cotización.
+        """
+        leads = self.sudo().opportunity_id
+        if leads:
+            leads._sync_expected_revenue_from_orders()
 
     def _cotizador_compartir_cliente(self):
-        """El cliente de cada cotización pasa a ser visible para su concesionario (models/res_partner.py)."""
+        """El cliente de cada cotización y sus direcciones de facturación y entrega pasan a ser visibles para su
+        concesionario (models/res_partner.py): el concesionario ve la cotización, y con ella esos contactos."""
         for order in self:
-            order.partner_id._cotizador_compartir_con(order.team_id)
+            (order.partner_id | order.partner_invoice_id | order.partner_shipping_id)._cotizador_compartir_con(
+                order.team_id)
 
     def _check_portal_confirmation_editable(self):
         """La firma online solo se habilita o revoca en cotizaciones en modo *Habilitado por el vendedor*.
@@ -1348,6 +1381,7 @@ class SaleOrderLineInherit(models.Model):
             lines.order_id._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check'):
             lines.order_id._cotizador_check_configuraciones()
+        lines.order_id._cotizador_sync_ingreso_esperado()
         return lines
 
     def write(self, vals):
@@ -1363,6 +1397,8 @@ class SaleOrderLineInherit(models.Model):
             self.order_id._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check') and AFFECTS_CONFIG & vals.keys():
             self.order_id._cotizador_check_configuraciones()
+        if AFFECTS_ADJUSTMENTS & vals.keys():
+            self.order_id._cotizador_sync_ingreso_esperado()
         return res
 
     def unlink(self):
@@ -1377,6 +1413,7 @@ class SaleOrderLineInherit(models.Model):
             orders.exists()._cotizador_update_adjustments()
         if not self.env.context.get('cotizador_skip_config_check'):
             orders.exists()._cotizador_check_configuraciones()
+        orders.exists()._cotizador_sync_ingreso_esperado()
         return res
 
     def _get_parent_order(self):

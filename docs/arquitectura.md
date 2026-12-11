@@ -80,7 +80,7 @@ tres caminos para cotizar una máquina —configurador, CRM y tienda— terminan
 | [`data/product_category_data.xml`](../data/product_category_data.xml) | Categorías *Máquina* y *Accesorio* (`noupdate`). |
 | [`data/product_plan_pago_data.xml`](../data/product_plan_pago_data.xml) | Un producto de servicio por tipo de plan de pago. |
 | `security/` | Grupo *Administrador del Configurador*, niveles comerciales (*Líder de Concesionario*, *Supervisor de Zona*) con sus reglas, y permisos por modelo. |
-| `tests/` | Tests (Python, HTTP y tours). `common.py` tiene el CSV de ejemplo. |
+| `tests/` | Tests (Python, HTTP y tours). `common.py` tiene el CSV de ejemplo. Los `test_prop_*.py` son [pruebas basadas en propiedades](herramientas.md#pruebas-basadas-en-propiedades) (Hypothesis), con su base en `propiedades.py`. |
 | [`tools/documentacion.py`](../tools/documentacion.py) | Verificador de documentación y generador de [la referencia](referencia.md). |
 | [`tools/complejidad.py`](../tools/complejidad.py) | Mide la complejidad ciclomática de cada función y genera la parte automática de [Mantenibilidad](mantenibilidad.md). No lo carga Odoo. |
 | `docs/conf.py`, `docs/index.md`, `docs/_ext/odoo_codigo.py` | Sitio de la documentación (Sphinx): configuración, portada y menú, y la extensión que arma las páginas de código con sus grafos de llamadas. Ver [Herramientas](herramientas.md#sitio-de-documentación-sphinx). |

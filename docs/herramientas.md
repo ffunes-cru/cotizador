@@ -28,6 +28,37 @@ uv run --no-project --with lizard==1.25.0 python tools/complejidad.py
   (`uv pip install --python .venv/bin/python websocket-client`); si faltan, Odoo los omite sin fallar.
 - `-i` sobre un módulo ya instalado **no** lo actualiza: para código nuevo usar `-u`.
 
+## Pruebas basadas en propiedades
+
+Los `tests/test_prop_*.py` usan [Hypothesis](https://hypothesis.readthedocs.io/). No prueban un caso pensado por
+alguien: arman cientos de datos o secuencias de operaciones al azar y, después de cada paso, verifican los
+invariantes del módulo (issue #53). Si alguno se rompe, Hypothesis achica el caso hasta la secuencia mínima que lo
+rompe y la muestra en el log.
+
+| Archivo | Qué arma al azar | Qué verifica |
+|---|---|---|
+| `test_prop_configurador.py` | Matrices con reglas de opción única, exclusión e inclusión, y selecciones de accesorios. | Que el importador y el servidor acepten exactamente lo que dicen las reglas de [importador.md](importador.md), y que la cotización quede con lo elegido. |
+| `test_prop_nota_venta.py` | Bonificación, ajustes, plan, monto a facturar, porcentajes de bonificación y reconfirmaciones, por el personal y el concesionario. | Los importes contra un cálculo de referencia, la comisión nunca negativa y que el concesionario no vea el desglose. |
+| `test_prop_cotizacion.py` | Máquinas, productos de tres alícuotas, cambios de líneas, descuentos y recargos, plan, usado, confirmar. | La cascada por alícuota contra un cálculo de referencia, una línea por alícuota, montos fijos quietos, un solo plan y la oportunidad al día. |
+| `test_prop_visibilidad.py` | Operaciones de dos concesionarios, un supervisor y el personal sobre contactos, cotizaciones y oportunidades de cualquiera. | Que cada uno vea exactamente lo suyo y que nada de lo que hace un concesionario le muestre algo al otro. |
+
+Hypothesis no es dependencia del módulo: sin él estas pruebas se saltean. El CI lo instala y las exige.
+
+```bash
+# Una vez: Hypothesis en el entorno virtual de Odoo
+uv pip install --python .venv/bin/python hypothesis
+
+# Solo las pruebas de propiedades
+.venv/bin/python odoo-bin -d <base_de_prueba> --test-tags '/cotizador:TestPropiedadesCotizacion' --stop-after-init --http-port 8299
+```
+
+| Variable de entorno | Para qué |
+|---|---|
+| `COTIZADOR_HYPOTHESIS_EJEMPLOS` | Cantidad de ejemplos o secuencias de cada prueba (menos, para probar rápido; más, para buscar a fondo). |
+| `COTIZADOR_HYPOTHESIS_AL_AZAR=1` | Casos distintos en cada corrida. Por defecto son siempre los mismos, para que el CI no falle un día sí y otro no. |
+| `COTIZADOR_HYPOTHESIS_MOTIVOS=1` | En el log, además, el motivo de cada operación rechazada. |
+| `COTIZADOR_EXIGIR_HYPOTHESIS=1` | Que falte Hypothesis sea un error (lo usa el CI). |
+
 ## Sitio de documentación (Sphinx)
 
 [Sphinx](https://www.sphinx-doc.org/) es la herramienta con la que Odoo arma su propia documentación. Acá genera

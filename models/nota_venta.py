@@ -104,6 +104,10 @@ class CotizadorBonificacion(models.Model):
         for bonificacion in self:
             if not 0 <= bonificacion.porcentaje <= 100:
                 raise ValidationError(_("El porcentaje de la bonificación va entre 0 y 100."))
+        # Cambiar el porcentaje cambia el costo de los pedidos que la usan: tampoco puede dejar negativa una comisión
+        self.env['sale.order'].sudo().search([
+            ('nv_bonificacion_id', 'in', self.ids), ('state', '=', 'sale'), ('nv_monto_cliente', '!=', 0),
+        ])._check_nv_comision()
 
 
 class CotizadorNvAjuste(models.Model):
@@ -373,6 +377,25 @@ class SaleOrderNotaVenta(models.Model):
         self.filtered(lambda o: o.state == 'sale')._check_nv_comision()
         return res
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Crea pedidos; la Nota de Venta y el anexo se completan recién con el pedido confirmado, así que no
+        vienen al crear (los mismos controles que write(): sin ellos, un usuario externo podía crear el pedido con
+        la bonificación del concesionario elegida).
+
+        @param vals_list Lista de diccionarios de valores.
+        @return Los pedidos creados.
+        @throws AccessError Si un usuario externo pone datos de la Nota de Venta.
+        @throws UserError Si se pone algún dato de la Nota de Venta o del anexo.
+        """
+        for vals in vals_list:
+            cargados = {campo for campo in CONFIRMED_ONLY_FIELDS & vals.keys() if vals[campo]}
+            if NV_FIELDS & cargados and self.env['res.partner']._cotizador_es_externo():
+                raise AccessError(_("La Nota de Venta la completa el personal de Crucianelli."))
+            if cargados:
+                raise UserError(_("La Nota de Venta y el anexo técnico se completan después de confirmar el pedido."))
+        return super().create(vals_list)
+
     def write(self, vals):
         """Escribe; la Nota de Venta y el anexo se completan solo con el pedido confirmado.
 
@@ -392,10 +415,14 @@ class SaleOrderNotaVenta(models.Model):
         """Confirma y deja lista la plantilla del anexo técnico de la máquina.
 
         @return Resultado estándar de la confirmación.
+        @throws ValidationError Si un pedido que se vuelve a confirmar queda con la comisión negativa.
         """
         res = super().action_confirm()
         for order in self.filtered(lambda o: o.state == 'sale' and not o.cotizador_anexo_plantilla_id):
             order.cotizador_anexo_plantilla_id = order._get_maquina_template().cotizador_anexo_plantilla_id
+        # Un pedido que se vuelve a confirmar conserva el monto a facturar: con los precios de ahora, la comisión
+        # tampoco puede quedar negativa
+        self.filtered(lambda o: o.state == 'sale')._check_nv_comision()
         return res
 
     def action_nv_cargar_anexo(self):

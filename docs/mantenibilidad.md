@@ -334,10 +334,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 337 | 3806 | 5.1 | 57 | 26 | 236 | 75 | 16 | 8 | 1 | 1 |
+| Servidor | 339 | 3842 | 5.1 | 57 | 27 | 234 | 78 | 16 | 9 | 1 | 1 |
 | Navegador | 109 | 1115 | 3.1 | 43 | 3 | 97 | 9 | 1 | 1 | 0 | 1 |
-| Tests | 245 | 2209 | 1.6 | 8 | 0 | 243 | 2 | 0 | 0 | 0 | 0 |
-| **Total** | 691 | 7130 | 3.5 | 57 | 29 | 576 | 86 | 17 | 9 | 1 | 2 |
+| Tests | 345 | 3158 | 2.1 | 32 | 7 | 332 | 6 | 5 | 1 | 1 | 0 |
+| **Total** | 793 | 8115 | 3.5 | 57 | 37 | 663 | 93 | 22 | 11 | 2 | 2 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -348,32 +348,40 @@ Ordenadas de mayor a menor complejidad.
 | 57 | F | `action_analyze_file` | [models/engineering_code_wizard.py:271](../models/engineering_code_wizard.py#L271) | 192 | 1 |
 | 43 | F | `render` | [static/src/js/cotizador_sequential_configurator.js:197](../static/src/js/cotizador_sequential_configurator.js#L197) | 182 | 0 |
 | 34 | E | `config_sheet_rows` | [models/config_sheet.py:257](../models/config_sheet.py#L257) | 58 | 1 |
+| 32 | E | `_reparar` | [tests/test_prop_configurador.py:49](../tests/test_prop_configurador.py#L49) | 25 | 1 |
 | 27 | D | `action_select_line` | [models/plan_pago.py:102](../models/plan_pago.py#L102) | 58 | 1 |
 | 25 | D | `__init__` | [models/config_sheet.py:119](../models/config_sheet.py#L119) | 27 | 2 |
 | 25 | D | `faltantes_js` | [tools/documentacion.py:150](../tools/documentacion.py#L150) | 31 | 0 |
-| 23 | D | `_validate_parsed` | [models/sembradora_import_wizard.py:475](../models/sembradora_import_wizard.py#L475) | 38 | 2 |
+| 23 | D | `_validate_parsed` | [models/sembradora_import_wizard.py:484](../models/sembradora_import_wizard.py#L484) | 38 | 2 |
+| 23 | D | `_coherente` | [tests/test_prop_configurador.py:92](../tests/test_prop_configurador.py#L92) | 21 | 1 |
 | 22 | D | `grids_from_xlsx` | [models/config_sheet.py:347](../models/config_sheet.py#L347) | 35 | 2 |
 | 22 | D | `action_confirm` | [models/descuento_wizard.py:110](../models/descuento_wizard.py#L110) | 57 | 1 |
 | 22 | D | `_parse_input_file` | [models/engineering_code_wizard.py:219](../models/engineering_code_wizard.py#L219) | 37 | 1 |
+| 22 | D | `_parse_line` | [models/sembradora_import_wizard.py:411](../models/sembradora_import_wizard.py#L411) | 45 | 9 |
 | 22 | D | `_applyAccessoryRules` | [static/src/components/configurador/configurador.js:772](../static/src/components/configurador/configurador.js#L772) | 64 | 0 |
 | 21 | D | `validate_rule_set` | [models/sembradora_config.py:14](../models/sembradora_config.py#L14) | 34 | 1 |
 | 20 | C | `action_generate_template` | [models/engineering_code_wizard.py:76](../models/engineering_code_wizard.py#L76) | 85 | 1 |
+| 19 | C | `test_reglas_de_accesorios.propiedad` | [tests/test_prop_configurador.py:156](../tests/test_prop_configurador.py#L156) | 42 | 2 |
 | 18 | C | `_compute_name` | [models/plan_pago.py:88](../models/plan_pago.py#L88) | 12 | 1 |
-| 18 | C | `_cotizador_add_configuration` | [models/sale_order_inherit.py:919](../models/sale_order_inherit.py#L919) | 49 | 3 |
-| 18 | C | `_parse_line` | [models/sembradora_import_wizard.py:409](../models/sembradora_import_wizard.py#L409) | 40 | 9 |
+| 18 | C | `_cotizador_add_configuration` | [models/sale_order_inherit.py:952](../models/sale_order_inherit.py#L952) | 49 | 3 |
 | 17 | C | `solicitar_cotizacion` | [controllers/main.py:204](../controllers/main.py#L204) | 44 | 2 |
 | 16 | C | `_column_metadata` | [models/config_sheet.py:219](../models/config_sheet.py#L219) | 24 | 4 |
-| 15 | C | `_parse` | [models/sembradora_import_wizard.py:305](../models/sembradora_import_wizard.py#L305) | 35 | 2 |
+| 15 | C | `_parse` | [models/sembradora_import_wizard.py:307](../models/sembradora_import_wizard.py#L307) | 35 | 2 |
 | 15 | C | `setup` | [static/src/js/cotizador_sequential_configurator.js:45](../static/src/js/cotizador_sequential_configurator.js#L45) | 51 | 0 |
+| 15 | C | `_maquina_de_estados._hacer` | [tests/test_prop_visibilidad.py:71](../tests/test_prop_visibilidad.py#L71) | 26 | 5 |
 | 14 | C | `get_model_matrix` | [models/configurator_service.py:83](../models/configurator_service.py#L83) | 62 | 3 |
+| 14 | C | `_valida` | [tests/test_prop_configurador.py:124](../tests/test_prop_configurador.py#L124) | 13 | 2 |
 | 13 | C | `get_config_accessories` | [models/configurator_service.py:165](../models/configurator_service.py#L165) | 47 | 3 |
+| 13 | C | `_maquina_de_estados.una_linea_por_alicuota` | [tests/test_prop_cotizacion.py:207](../tests/test_prop_cotizacion.py#L207) | 17 | 1 |
 | 13 | C | `_detalle` | [tools/documentacion.py:299](../tools/documentacion.py#L299) | 18 | 1 |
+| 12 | C | `_cotizador_check_enlaces` | [models/sale_order_inherit.py:654](../models/sale_order_inherit.py#L654) | 14 | 2 |
 | 11 | C | `_create_lead` | [controllers/main.py:266](../controllers/main.py#L266) | 29 | 11 |
 | 11 | C | `_parse_deudas` | [models/bcra_service.py:96](../models/bcra_service.py#L96) | 26 | 1 |
 | 11 | C | `grid_files` | [models/config_sheet.py:395](../models/config_sheet.py#L395) | 19 | 4 |
 | 11 | C | `_sync_expected_revenue_from_orders` | [models/crm_lead_inherit.py:49](../models/crm_lead_inherit.py#L49) | 21 | 1 |
-| 11 | C | `action_ver_bcra_wizard` | [models/sale_order_inherit.py:470](../models/sale_order_inherit.py#L470) | 47 | 1 |
-| 11 | C | `_read_files` | [models/sembradora_import_wizard.py:254](../models/sembradora_import_wizard.py#L254) | 23 | 2 |
+| 11 | C | `action_ver_bcra_wizard` | [models/sale_order_inherit.py:473](../models/sale_order_inherit.py#L473) | 47 | 1 |
+| 11 | C | `_read_files` | [models/sembradora_import_wizard.py:256](../models/sembradora_import_wizard.py#L256) | 23 | 2 |
+| 11 | C | `_referencia` | [tests/test_prop_nota_venta.py:34](../tests/test_prop_nota_venta.py#L34) | 21 | 1 |
 
 ## Por archivo
 
@@ -392,26 +400,27 @@ Ordenadas de mayor a menor complejidad.
 | [models/interfaz.py](../models/interfaz.py) | 3 | 10 | 1.0 | 1 | A | 0 |
 | [models/ir_rule.py](../models/ir_rule.py) | 1 | 5 | 4.0 | 4 | A | 0 |
 | [models/ir_ui_menu.py](../models/ir_ui_menu.py) | 4 | 16 | 2.5 | 4 | A | 0 |
-| [models/nota_venta.py](../models/nota_venta.py) | 29 | 172 | 3.1 | 6 | B | 0 |
+| [models/nota_venta.py](../models/nota_venta.py) | 30 | 184 | 3.2 | 7 | B | 0 |
 | [models/plan_pago.py](../models/plan_pago.py) | 4 | 79 | 12.2 | 27 | D | 2 |
 | [models/product_attribute_inherit.py](../models/product_attribute_inherit.py) | 1 | 10 | 4.0 | 4 | A | 0 |
 | [models/product_category_inherit.py](../models/product_category_inherit.py) | 1 | 11 | 3.0 | 3 | A | 0 |
 | [models/product_template_inherit.py](../models/product_template_inherit.py) | 22 | 172 | 3.8 | 10 | B | 0 |
 | [models/res_config_settings.py](../models/res_config_settings.py) | 3 | 19 | 2.0 | 3 | A | 0 |
-| [models/res_partner.py](../models/res_partner.py) | 7 | 61 | 4.9 | 7 | B | 0 |
+| [models/res_partner.py](../models/res_partner.py) | 7 | 63 | 5.1 | 7 | B | 0 |
 | [models/res_users.py](../models/res_users.py) | 6 | 37 | 3.3 | 7 | B | 0 |
-| [models/sale_order_inherit.py](../models/sale_order_inherit.py) | 67 | 680 | 4.3 | 18 | C | 2 |
+| [models/sale_order_inherit.py](../models/sale_order_inherit.py) | 68 | 697 | 4.5 | 18 | C | 3 |
 | [models/sale_report.py](../models/sale_report.py) | 2 | 7 | 1.0 | 1 | A | 0 |
 | [models/sembradora_accessory_rule.py](../models/sembradora_accessory_rule.py) | 1 | 4 | 2.0 | 2 | A | 0 |
 | [models/sembradora_config.py](../models/sembradora_config.py) | 17 | 230 | 4.6 | 21 | D | 1 |
 | [models/sembradora_config_acc_line.py](../models/sembradora_config_acc_line.py) | 2 | 11 | 2.5 | 4 | A | 0 |
-| [models/sembradora_import_wizard.py](../models/sembradora_import_wizard.py) | 65 | 727 | 5.4 | 23 | D | 4 |
+| [models/sembradora_import_wizard.py](../models/sembradora_import_wizard.py) | 65 | 732 | 5.5 | 23 | D | 4 |
 | [static/src/components/bcra_alerta/bcra_alerta.js](../static/src/components/bcra_alerta/bcra_alerta.js) | 4 | 37 | 3.0 | 5 | A | 0 |
 | [static/src/components/configurador/configurador.js](../static/src/components/configurador/configurador.js) | 76 | 690 | 3.0 | 22 | D | 1 |
 | [static/src/js/cotizador_quote_form.js](../static/src/js/cotizador_quote_form.js) | 6 | 29 | 1.7 | 3 | A | 0 |
 | [static/src/js/cotizador_sequential_configurator.js](../static/src/js/cotizador_sequential_configurator.js) | 23 | 359 | 4.0 | 43 | F | 2 |
 | [static/tests/tours/cotizador_tours.js](../static/tests/tours/cotizador_tours.js) | 4 | 48 | 1.0 | 1 | A | 0 |
 | [tests/common.py](../tests/common.py) | 10 | 35 | 1.2 | 2 | A | 0 |
+| [tests/propiedades.py](../tests/propiedades.py) | 4 | 34 | 2.2 | 3 | A | 0 |
 | [tests/test_cascade_variants.py](../tests/test_cascade_variants.py) | 19 | 178 | 1.6 | 5 | A | 0 |
 | [tests/test_config_sheet.py](../tests/test_config_sheet.py) | 17 | 172 | 2.3 | 8 | B | 0 |
 | [tests/test_configurator.py](../tests/test_configurator.py) | 16 | 200 | 2.1 | 5 | A | 0 |
@@ -422,9 +431,14 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_niveles_usuario.py](../tests/test_niveles_usuario.py) | 20 | 187 | 1.4 | 4 | A | 0 |
 | [tests/test_nota_venta.py](../tests/test_nota_venta.py) | 12 | 189 | 1.2 | 3 | A | 0 |
 | [tests/test_pantalla_cotizacion.py](../tests/test_pantalla_cotizacion.py) | 10 | 98 | 2.1 | 5 | A | 0 |
+| [tests/test_prop_configurador.py](../tests/test_prop_configurador.py) | 8 | 140 | 12.8 | 32 | E | 4 |
+| [tests/test_prop_cotizacion.py](../tests/test_prop_cotizacion.py) | 29 | 247 | 3.0 | 13 | C | 1 |
+| [tests/test_prop_nota_venta.py](../tests/test_prop_nota_venta.py) | 23 | 214 | 3.0 | 11 | C | 1 |
+| [tests/test_prop_visibilidad.py](../tests/test_prop_visibilidad.py) | 25 | 210 | 2.5 | 15 | C | 1 |
 | [tests/test_public_quote.py](../tests/test_public_quote.py) | 13 | 92 | 1.3 | 2 | A | 0 |
 | [tests/test_reporte_cotizacion.py](../tests/test_reporte_cotizacion.py) | 13 | 88 | 2.1 | 4 | A | 0 |
 | [tests/test_review_fixes.py](../tests/test_review_fixes.py) | 13 | 100 | 1.2 | 2 | A | 0 |
+| [tests/test_revision_53.py](../tests/test_revision_53.py) | 11 | 104 | 1.4 | 4 | A | 0 |
 | [tests/test_teamcenter.py](../tests/test_teamcenter.py) | 19 | 142 | 1.7 | 5 | A | 0 |
 | [tests/test_tours.py](../tests/test_tours.py) | 5 | 33 | 1.2 | 2 | A | 0 |
 | [tests/test_validacion_al_guardar.py](../tests/test_validacion_al_guardar.py) | 12 | 64 | 1.2 | 2 | A | 0 |
@@ -605,7 +619,7 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>models/nota_venta.py</code> — 29 funciones, CCN máxima 6</summary>
+<details><summary><code>models/nota_venta.py</code> — 30 funciones, CCN máxima 7</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -614,30 +628,31 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [55](../models/nota_venta.py#L55) | `_anexo_etiquetas` | 4 | A | 3 | 2 |
 | [63](../models/nota_venta.py#L63) | `_anexo_registro` | 2 | A | 2 | 2 |
 | [70](../models/nota_venta.py#L70) | `_anexo_registros` | 2 | A | 2 | 2 |
-| [99](../models/nota_venta.py#L99) | `_check_porcentaje` | 3 | A | 4 | 1 |
-| [139](../models/nota_venta.py#L139) | `_compute_importe` | 3 | A | 6 | 1 |
-| [148](../models/nota_venta.py#L148) | `_compute_porcentaje_texto` | 3 | A | 4 | 1 |
-| [155](../models/nota_venta.py#L155) | `_check_nv_comision` | 1 | A | 2 | 1 |
-| [159](../models/nota_venta.py#L159) | `unlink` | 1 | A | 5 | 1 |
-| [170](../models/nota_venta.py#L170) | `_check_pedido_confirmado` | 3 | A | 4 | 1 |
-| [251](../models/nota_venta.py#L251) | `_compute_nv_numero` | 3 | A | 3 | 1 |
-| [257](../models/nota_venta.py#L257) | `_compute_nv_plan` | 4 | A | 8 | 1 |
-| [268](../models/nota_venta.py#L268) | `_compute_nv_bonificacion_pct_texto` | 4 | A | 6 | 1 |
-| [276](../models/nota_venta.py#L276) | `_nv_ajustes_en_orden` | 1 | A | 5 | 1 |
-| [287](../models/nota_venta.py#L287) | `_nv_cascada_ajustes` | 5 | A | 11 | 1 |
-| [303](../models/nota_venta.py#L303) | `_nv_calculo` | 3 | A | 21 | 1 |
-| [331](../models/nota_venta.py#L331) | `_compute_nv_totales` | 3 | A | 4 | 1 |
-| [339](../models/nota_venta.py#L339) | `_compute_nv_comision` | 4 | A | 5 | 1 |
-| [347](../models/nota_venta.py#L347) | `_check_nv_comision` | 4 | A | 10 | 1 |
-| [365](../models/nota_venta.py#L365) | `_cotizador_update_adjustments` | 1 | A | 4 | 1 |
-| [376](../models/nota_venta.py#L376) | `write` | 6 | B | 7 | 2 |
-| [391](../models/nota_venta.py#L391) | `action_confirm` | 3 | A | 5 | 1 |
-| [401](../models/nota_venta.py#L401) | `action_nv_cargar_anexo` | 3 | A | 10 | 1 |
-| [419](../models/nota_venta.py#L419) | `action_nv_quitar_plan` | 1 | A | 4 | 1 |
-| [428](../models/nota_venta.py#L428) | `_cotizador_anexo_filas` | 6 | B | 9 | 1 |
-| [444](../models/nota_venta.py#L444) | `_cotizador_anexo_valor` | 5 | A | 8 | 1 |
-| [458](../models/nota_venta.py#L458) | `action_imprimir_nota_venta` | 6 | B | 13 | 1 |
-| [483](../models/nota_venta.py#L483) | `_check_line_unlink` | 2 | A | 2 | 1 |
+| [99](../models/nota_venta.py#L99) | `_check_porcentaje` | 3 | A | 7 | 1 |
+| [143](../models/nota_venta.py#L143) | `_compute_importe` | 3 | A | 6 | 1 |
+| [152](../models/nota_venta.py#L152) | `_compute_porcentaje_texto` | 3 | A | 4 | 1 |
+| [159](../models/nota_venta.py#L159) | `_check_nv_comision` | 1 | A | 2 | 1 |
+| [163](../models/nota_venta.py#L163) | `unlink` | 1 | A | 5 | 1 |
+| [174](../models/nota_venta.py#L174) | `_check_pedido_confirmado` | 3 | A | 4 | 1 |
+| [255](../models/nota_venta.py#L255) | `_compute_nv_numero` | 3 | A | 3 | 1 |
+| [261](../models/nota_venta.py#L261) | `_compute_nv_plan` | 4 | A | 8 | 1 |
+| [272](../models/nota_venta.py#L272) | `_compute_nv_bonificacion_pct_texto` | 4 | A | 6 | 1 |
+| [280](../models/nota_venta.py#L280) | `_nv_ajustes_en_orden` | 1 | A | 5 | 1 |
+| [291](../models/nota_venta.py#L291) | `_nv_cascada_ajustes` | 5 | A | 11 | 1 |
+| [307](../models/nota_venta.py#L307) | `_nv_calculo` | 3 | A | 21 | 1 |
+| [335](../models/nota_venta.py#L335) | `_compute_nv_totales` | 3 | A | 4 | 1 |
+| [343](../models/nota_venta.py#L343) | `_compute_nv_comision` | 4 | A | 5 | 1 |
+| [351](../models/nota_venta.py#L351) | `_check_nv_comision` | 4 | A | 10 | 1 |
+| [369](../models/nota_venta.py#L369) | `_cotizador_update_adjustments` | 1 | A | 4 | 1 |
+| [381](../models/nota_venta.py#L381) | `create` | 7 | B | 8 | 2 |
+| [399](../models/nota_venta.py#L399) | `write` | 6 | B | 7 | 2 |
+| [414](../models/nota_venta.py#L414) | `action_confirm` | 3 | A | 6 | 1 |
+| [428](../models/nota_venta.py#L428) | `action_nv_cargar_anexo` | 3 | A | 10 | 1 |
+| [446](../models/nota_venta.py#L446) | `action_nv_quitar_plan` | 1 | A | 4 | 1 |
+| [455](../models/nota_venta.py#L455) | `_cotizador_anexo_filas` | 6 | B | 9 | 1 |
+| [471](../models/nota_venta.py#L471) | `_cotizador_anexo_valor` | 5 | A | 8 | 1 |
+| [485](../models/nota_venta.py#L485) | `action_imprimir_nota_venta` | 6 | B | 13 | 1 |
+| [510](../models/nota_venta.py#L510) | `_check_line_unlink` | 2 | A | 2 | 1 |
 
 </details>
 
@@ -714,10 +729,10 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [22](../models/res_partner.py#L22) | `_solo_digitos` | 2 | A | 2 | 1 |
 | [43](../models/res_partner.py#L43) | `_cotizador_es_externo` | 2 | A | 2 | 1 |
 | [51](../models/res_partner.py#L51) | `create` | 7 | B | 11 | 2 |
-| [70](../models/res_partner.py#L70) | `write` | 5 | A | 8 | 2 |
-| [86](../models/res_partner.py#L86) | `_cotizador_check_cuit_repetido` | 7 | B | 16 | 1 |
-| [110](../models/res_partner.py#L110) | `_cotizador_compartir_con` | 7 | B | 9 | 2 |
-| [131](../models/res_partner.py#L131) | `_cotizador_compartir_existentes` | 4 | A | 13 | 1 |
+| [70](../models/res_partner.py#L70) | `write` | 7 | B | 10 | 2 |
+| [90](../models/res_partner.py#L90) | `_cotizador_check_cuit_repetido` | 7 | B | 16 | 1 |
+| [114](../models/res_partner.py#L114) | `_cotizador_compartir_con` | 7 | B | 9 | 2 |
+| [135](../models/res_partner.py#L135) | `_cotizador_compartir_existentes` | 4 | A | 13 | 1 |
 
 </details>
 
@@ -734,7 +749,7 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>models/sale_order_inherit.py</code> — 67 funciones, CCN máxima 18</summary>
+<details><summary><code>models/sale_order_inherit.py</code> — 68 funciones, CCN máxima 18</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -749,62 +764,63 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [315](../models/sale_order_inherit.py#L315) | `_cotizador_update_adjustments` | 8 | B | 9 | 1 |
 | [336](../models/sale_order_inherit.py#L336) | `_cotizador_reprice_adjustments` | 8 | B | 13 | 2 |
 | [354](../models/sale_order_inherit.py#L354) | `_cotizador_sync_adjustment_groups` | 4 | A | 5 | 2 |
-| [369](../models/sale_order_inherit.py#L369) | `_cotizador_sync_adjustment` | 9 | B | 14 | 3 |
-| [389](../models/sale_order_inherit.py#L389) | `_recompute_prices` | 1 | A | 3 | 1 |
-| [399](../models/sale_order_inherit.py#L399) | `_recompute_taxes` | 1 | A | 3 | 1 |
-| [408](../models/sale_order_inherit.py#L408) | `_cotizador_simulate_plan` | 3 | A | 7 | 2 |
-| [433](../models/sale_order_inherit.py#L433) | `_compute_cotizador_muestra_cantidad` | 4 | A | 4 | 1 |
-| [440](../models/sale_order_inherit.py#L440) | `_compute_lineas_especiales` | 2 | A | 4 | 1 |
-| [449](../models/sale_order_inherit.py#L449) | `cotizador_bcra_alerta` | 4 | A | 10 | 2 |
-| [470](../models/sale_order_inherit.py#L470) | `action_ver_bcra_wizard` | 11 | C | 47 | 1 |
-| [530](../models/sale_order_inherit.py#L530) | `_sync_with_crm` | 8 | B | 22 | 1 |
-| [566](../models/sale_order_inherit.py#L566) | `_crm_lead_changes` | 6 | B | 10 | 2 |
-| [583](../models/sale_order_inherit.py#L583) | `_onchange_equipo_cotizado_id_pricelist` | 3 | A | 4 | 1 |
-| [590](../models/sale_order_inherit.py#L590) | `create` | 5 | A | 13 | 2 |
-| [612](../models/sale_order_inherit.py#L612) | `write` | 6 | B | 10 | 2 |
-| [634](../models/sale_order_inherit.py#L634) | `_cotizador_default_vals` | 7 | B | 10 | 2 |
-| [649](../models/sale_order_inherit.py#L649) | `_cotizador_check_enlaces` | 4 | A | 6 | 2 |
-| [666](../models/sale_order_inherit.py#L666) | `_cotizador_compartir_cliente` | 2 | A | 3 | 1 |
-| [671](../models/sale_order_inherit.py#L671) | `_check_portal_confirmation_editable` | 3 | A | 6 | 1 |
-| [684](../models/sale_order_inherit.py#L684) | `action_enable_portal_confirmation` | 2 | A | 14 | 1 |
-| [703](../models/sale_order_inherit.py#L703) | `action_disable_portal_confirmation` | 2 | A | 13 | 1 |
-| [721](../models/sale_order_inherit.py#L721) | `_has_to_be_signed` | 5 | A | 10 | 1 |
-| [737](../models/sale_order_inherit.py#L737) | `_has_to_be_paid` | 5 | A | 10 | 1 |
-| [753](../models/sale_order_inherit.py#L753) | `_confirmation_error_message` | 10 | B | 16 | 1 |
-| [774](../models/sale_order_inherit.py#L774) | `action_confirm` | 8 | B | 21 | 1 |
-| [806](../models/sale_order_inherit.py#L806) | `_cotizador_print` | 1 | A | 4 | 2 |
-| [818](../models/sale_order_inherit.py#L818) | `print_quotation` | 2 | A | 2 | 1 |
-| [827](../models/sale_order_inherit.py#L827) | `_cotizador_price_date` | 2 | A | 2 | 1 |
-| [834](../models/sale_order_inherit.py#L834) | `_cotizador_machine_price` | 1 | A | 6 | 2 |
-| [846](../models/sale_order_inherit.py#L846) | `_cotizador_accessory_price` | 1 | A | 6 | 2 |
-| [859](../models/sale_order_inherit.py#L859) | `_cotizador_check_configuraciones` | 9 | B | 17 | 1 |
-| [891](../models/sale_order_inherit.py#L891) | `_cotizador_check_bloque` | 8 | B | 20 | 3 |
-| [919](../models/sale_order_inherit.py#L919) | `_cotizador_add_configuration` | 18 | C | 49 | 3 |
-| [1000](../models/sale_order_inherit.py#L1000) | `_cotizador_machine_blocks` | 9 | B | 19 | 1 |
-| [1027](../models/sale_order_inherit.py#L1027) | `_cotizador_machines_data` | 8 | B | 19 | 1 |
-| [1055](../models/sale_order_inherit.py#L1055) | `_cotizador_replace_configuration` | 7 | B | 18 | 4 |
-| [1088](../models/sale_order_inherit.py#L1088) | `_cotizador_swap_block` | 5 | A | 11 | 4 |
-| [1109](../models/sale_order_inherit.py#L1109) | `action_open_config_wizard` | 3 | A | 14 | 1 |
-| [1128](../models/sale_order_inherit.py#L1128) | `action_open_plan_pago_wizard` | 2 | A | 25 | 1 |
-| [1158](../models/sale_order_inherit.py#L1158) | `action_open_equipo_usado_wizard` | 5 | A | 12 | 1 |
-| [1176](../models/sale_order_inherit.py#L1176) | `action_open_descuento_wizard` | 5 | A | 12 | 1 |
-| [1194](../models/sale_order_inherit.py#L1194) | `action_open_discount_wizard` | 1 | A | 2 | 1 |
-| [1201](../models/sale_order_inherit.py#L1201) | `action_open_recargo_wizard` | 1 | A | 5 | 1 |
-| [1266](../models/sale_order_inherit.py#L1266) | `_is_cotizador_product_line` | 5 | A | 4 | 1 |
-| [1275](../models/sale_order_inherit.py#L1275) | `_compute_price_unit` | 4 | A | 3 | 1 |
-| [1284](../models/sale_order_inherit.py#L1284) | `_cotizador_block_role` | 5 | A | 9 | 1 |
-| [1300](../models/sale_order_inherit.py#L1300) | `_cotizador_impuestos_fijos` | 6 | B | 5 | 1 |
-| [1313](../models/sale_order_inherit.py#L1313) | `_compute_tax_ids` | 2 | A | 5 | 1 |
-| [1325](../models/sale_order_inherit.py#L1325) | `_get_product_price_context` | 3 | A | 5 | 1 |
-| [1339](../models/sale_order_inherit.py#L1339) | `create` | 3 | A | 7 | 2 |
-| [1353](../models/sale_order_inherit.py#L1353) | `write` | 5 | A | 7 | 2 |
-| [1368](../models/sale_order_inherit.py#L1368) | `unlink` | 3 | A | 8 | 1 |
-| [1382](../models/sale_order_inherit.py#L1382) | `_get_parent_order` | 7 | B | 14 | 1 |
-| [1402](../models/sale_order_inherit.py#L1402) | `action_open_config_wizard` | 1 | A | 2 | 1 |
-| [1409](../models/sale_order_inherit.py#L1409) | `action_open_equipo_usado_wizard` | 1 | A | 2 | 1 |
-| [1416](../models/sale_order_inherit.py#L1416) | `action_open_descuento_wizard` | 1 | A | 2 | 1 |
-| [1423](../models/sale_order_inherit.py#L1423) | `action_open_discount_wizard` | 1 | A | 2 | 1 |
-| [1430](../models/sale_order_inherit.py#L1430) | `action_open_recargo_wizard` | 1 | A | 2 | 1 |
+| [369](../models/sale_order_inherit.py#L369) | `_cotizador_sync_adjustment` | 10 | B | 14 | 3 |
+| [392](../models/sale_order_inherit.py#L392) | `_recompute_prices` | 1 | A | 3 | 1 |
+| [402](../models/sale_order_inherit.py#L402) | `_recompute_taxes` | 1 | A | 3 | 1 |
+| [411](../models/sale_order_inherit.py#L411) | `_cotizador_simulate_plan` | 3 | A | 7 | 2 |
+| [436](../models/sale_order_inherit.py#L436) | `_compute_cotizador_muestra_cantidad` | 4 | A | 4 | 1 |
+| [443](../models/sale_order_inherit.py#L443) | `_compute_lineas_especiales` | 2 | A | 4 | 1 |
+| [452](../models/sale_order_inherit.py#L452) | `cotizador_bcra_alerta` | 4 | A | 10 | 2 |
+| [473](../models/sale_order_inherit.py#L473) | `action_ver_bcra_wizard` | 11 | C | 47 | 1 |
+| [533](../models/sale_order_inherit.py#L533) | `_sync_with_crm` | 8 | B | 22 | 1 |
+| [569](../models/sale_order_inherit.py#L569) | `_crm_lead_changes` | 6 | B | 10 | 2 |
+| [586](../models/sale_order_inherit.py#L586) | `_onchange_equipo_cotizado_id_pricelist` | 3 | A | 4 | 1 |
+| [593](../models/sale_order_inherit.py#L593) | `create` | 5 | A | 13 | 2 |
+| [616](../models/sale_order_inherit.py#L616) | `write` | 6 | B | 10 | 2 |
+| [639](../models/sale_order_inherit.py#L639) | `_cotizador_default_vals` | 7 | B | 10 | 2 |
+| [654](../models/sale_order_inherit.py#L654) | `_cotizador_check_enlaces` | 12 | C | 14 | 2 |
+| [686](../models/sale_order_inherit.py#L686) | `_cotizador_sync_ingreso_esperado` | 2 | A | 4 | 1 |
+| [697](../models/sale_order_inherit.py#L697) | `_cotizador_compartir_cliente` | 2 | A | 4 | 1 |
+| [704](../models/sale_order_inherit.py#L704) | `_check_portal_confirmation_editable` | 3 | A | 6 | 1 |
+| [717](../models/sale_order_inherit.py#L717) | `action_enable_portal_confirmation` | 2 | A | 14 | 1 |
+| [736](../models/sale_order_inherit.py#L736) | `action_disable_portal_confirmation` | 2 | A | 13 | 1 |
+| [754](../models/sale_order_inherit.py#L754) | `_has_to_be_signed` | 5 | A | 10 | 1 |
+| [770](../models/sale_order_inherit.py#L770) | `_has_to_be_paid` | 5 | A | 10 | 1 |
+| [786](../models/sale_order_inherit.py#L786) | `_confirmation_error_message` | 10 | B | 16 | 1 |
+| [807](../models/sale_order_inherit.py#L807) | `action_confirm` | 8 | B | 21 | 1 |
+| [839](../models/sale_order_inherit.py#L839) | `_cotizador_print` | 1 | A | 4 | 2 |
+| [851](../models/sale_order_inherit.py#L851) | `print_quotation` | 2 | A | 2 | 1 |
+| [860](../models/sale_order_inherit.py#L860) | `_cotizador_price_date` | 2 | A | 2 | 1 |
+| [867](../models/sale_order_inherit.py#L867) | `_cotizador_machine_price` | 1 | A | 6 | 2 |
+| [879](../models/sale_order_inherit.py#L879) | `_cotizador_accessory_price` | 1 | A | 6 | 2 |
+| [892](../models/sale_order_inherit.py#L892) | `_cotizador_check_configuraciones` | 9 | B | 17 | 1 |
+| [924](../models/sale_order_inherit.py#L924) | `_cotizador_check_bloque` | 8 | B | 20 | 3 |
+| [952](../models/sale_order_inherit.py#L952) | `_cotizador_add_configuration` | 18 | C | 49 | 3 |
+| [1033](../models/sale_order_inherit.py#L1033) | `_cotizador_machine_blocks` | 9 | B | 19 | 1 |
+| [1060](../models/sale_order_inherit.py#L1060) | `_cotizador_machines_data` | 8 | B | 19 | 1 |
+| [1088](../models/sale_order_inherit.py#L1088) | `_cotizador_replace_configuration` | 7 | B | 18 | 4 |
+| [1121](../models/sale_order_inherit.py#L1121) | `_cotizador_swap_block` | 5 | A | 11 | 4 |
+| [1142](../models/sale_order_inherit.py#L1142) | `action_open_config_wizard` | 3 | A | 14 | 1 |
+| [1161](../models/sale_order_inherit.py#L1161) | `action_open_plan_pago_wizard` | 2 | A | 25 | 1 |
+| [1191](../models/sale_order_inherit.py#L1191) | `action_open_equipo_usado_wizard` | 5 | A | 12 | 1 |
+| [1209](../models/sale_order_inherit.py#L1209) | `action_open_descuento_wizard` | 5 | A | 12 | 1 |
+| [1227](../models/sale_order_inherit.py#L1227) | `action_open_discount_wizard` | 1 | A | 2 | 1 |
+| [1234](../models/sale_order_inherit.py#L1234) | `action_open_recargo_wizard` | 1 | A | 5 | 1 |
+| [1299](../models/sale_order_inherit.py#L1299) | `_is_cotizador_product_line` | 5 | A | 4 | 1 |
+| [1308](../models/sale_order_inherit.py#L1308) | `_compute_price_unit` | 4 | A | 3 | 1 |
+| [1317](../models/sale_order_inherit.py#L1317) | `_cotizador_block_role` | 5 | A | 9 | 1 |
+| [1333](../models/sale_order_inherit.py#L1333) | `_cotizador_impuestos_fijos` | 6 | B | 5 | 1 |
+| [1346](../models/sale_order_inherit.py#L1346) | `_compute_tax_ids` | 2 | A | 5 | 1 |
+| [1358](../models/sale_order_inherit.py#L1358) | `_get_product_price_context` | 3 | A | 5 | 1 |
+| [1372](../models/sale_order_inherit.py#L1372) | `create` | 3 | A | 8 | 2 |
+| [1387](../models/sale_order_inherit.py#L1387) | `write` | 6 | B | 9 | 2 |
+| [1404](../models/sale_order_inherit.py#L1404) | `unlink` | 3 | A | 9 | 1 |
+| [1419](../models/sale_order_inherit.py#L1419) | `_get_parent_order` | 7 | B | 14 | 1 |
+| [1439](../models/sale_order_inherit.py#L1439) | `action_open_config_wizard` | 1 | A | 2 | 1 |
+| [1446](../models/sale_order_inherit.py#L1446) | `action_open_equipo_usado_wizard` | 1 | A | 2 | 1 |
+| [1453](../models/sale_order_inherit.py#L1453) | `action_open_descuento_wizard` | 1 | A | 2 | 1 |
+| [1460](../models/sale_order_inherit.py#L1460) | `action_open_discount_wizard` | 1 | A | 2 | 1 |
+| [1467](../models/sale_order_inherit.py#L1467) | `action_open_recargo_wizard` | 1 | A | 2 | 1 |
 
 </details>
 
@@ -862,71 +878,71 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [72](../models/sembradora_import_wizard.py#L72) | `slugify` | 1 | A | 2 | 1 |
-| [81](../models/sembradora_import_wizard.py#L81) | `first_number` | 3 | A | 3 | 1 |
-| [91](../models/sembradora_import_wizard.py#L91) | `price_currency_codes` | 2 | A | 2 | 1 |
-| [100](../models/sembradora_import_wizard.py#L100) | `header_error` | 10 | B | 13 | 1 |
-| [120](../models/sembradora_import_wizard.py#L120) | `single_number` | 5 | A | 5 | 1 |
-| [133](../models/sembradora_import_wizard.py#L133) | `parse_price` | 8 | B | 17 | 1 |
-| [218](../models/sembradora_import_wizard.py#L218) | `_onchange_csv_file_ids` | 5 | A | 3 | 1 |
-| [223](../models/sembradora_import_wizard.py#L223) | `_set_sheets` | 6 | B | 10 | 2 |
-| [238](../models/sembradora_import_wizard.py#L238) | `_selected_sheets` | 5 | A | 5 | 2 |
-| [254](../models/sembradora_import_wizard.py#L254) | `_read_files` | 11 | C | 23 | 2 |
-| [289](../models/sembradora_import_wizard.py#L289) | `_files_from_grids` | 2 | A | 5 | 4 |
-| [305](../models/sembradora_import_wizard.py#L305) | `_parse` | 15 | C | 35 | 2 |
-| [354](../models/sembradora_import_wizard.py#L354) | `_parse_header` | 6 | B | 12 | 5 |
-| [375](../models/sembradora_import_wizard.py#L375) | `_parse_base` | 9 | B | 24 | 6 |
-| [409](../models/sembradora_import_wizard.py#L409) | `_parse_line` | 18 | C | 40 | 9 |
-| [461](../models/sembradora_import_wizard.py#L461) | `_check_price_currency` | 3 | A | 6 | 4 |
-| [475](../models/sembradora_import_wizard.py#L475) | `_validate_parsed` | 23 | D | 38 | 2 |
-| [511](../models/sembradora_import_wizard.py#L511) | `_validate_parsed.check_slugs` | 3 | A | 7 | 2 |
-| [532](../models/sembradora_import_wizard.py#L532) | `_validate_parsed.check_ids` | 3 | A | 8 | 2 |
-| [556](../models/sembradora_import_wizard.py#L556) | `_xmlid_name` | 2 | A | 2 | 3 |
-| [565](../models/sembradora_import_wizard.py#L565) | `_find` | 3 | A | 3 | 3 |
-| [575](../models/sembradora_import_wizard.py#L575) | `_find_or_create` | 2 | A | 6 | 4 |
-| [589](../models/sembradora_import_wizard.py#L589) | `_match_configs` | 8 | B | 14 | 3 |
-| [613](../models/sembradora_import_wizard.py#L613) | `_register_xmlid` | 2 | A | 8 | 4 |
-| [642](../models/sembradora_import_wizard.py#L642) | `_plan_changes` | 3 | A | 11 | 2 |
-| [660](../models/sembradora_import_wizard.py#L660) | `_rule_type_labels` | 1 | A | 3 | 1 |
-| [665](../models/sembradora_import_wizard.py#L665) | `_plan_master_data` | 10 | B | 10 | 3 |
-| [682](../models/sembradora_import_wizard.py#L682) | `_planned_templates` | 4 | A | 3 | 2 |
-| [691](../models/sembradora_import_wizard.py#L691) | `_plan_machine` | 5 | A | 10 | 5 |
-| [712](../models/sembradora_import_wizard.py#L712) | `_plan_configs` | 4 | A | 16 | 5 |
-| [737](../models/sembradora_import_wizard.py#L737) | `_stale_configs` | 2 | A | 3 | 3 |
-| [747](../models/sembradora_import_wizard.py#L747) | `_config_changes` | 5 | A | 7 | 4 |
-| [762](../models/sembradora_import_wizard.py#L762) | `_line_changes` | 8 | B | 13 | 4 |
-| [783](../models/sembradora_import_wizard.py#L783) | `_line_diff` | 8 | B | 12 | 3 |
-| [803](../models/sembradora_import_wizard.py#L803) | `_rules_text` | 3 | A | 3 | 2 |
-| [809](../models/sembradora_import_wizard.py#L809) | `_plan_accessories` | 9 | B | 11 | 4 |
-| [829](../models/sembradora_import_wizard.py#L829) | `_accessories_changes` | 3 | A | 6 | 4 |
-| [843](../models/sembradora_import_wizard.py#L843) | `_accessory_changes` | 7 | B | 12 | 5 |
-| [865](../models/sembradora_import_wizard.py#L865) | `_stale_accessories` | 2 | A | 3 | 3 |
-| [875](../models/sembradora_import_wizard.py#L875) | `_plan_attribute_lines` | 6 | B | 13 | 4 |
-| [899](../models/sembradora_import_wizard.py#L899) | `_wanted_attribute_values` | 3 | A | 6 | 3 |
-| [912](../models/sembradora_import_wizard.py#L912) | `_stale_rules` | 5 | A | 10 | 3 |
-| [933](../models/sembradora_import_wizard.py#L933) | `_amount` | 1 | A | 2 | 2 |
-| [945](../models/sembradora_import_wizard.py#L945) | `action_analyze` | 3 | A | 5 | 1 |
-| [956](../models/sembradora_import_wizard.py#L956) | `_analyze` | 5 | A | 16 | 4 |
-| [981](../models/sembradora_import_wizard.py#L981) | `_normalized_csv` | 7 | B | 10 | 2 |
-| [997](../models/sembradora_import_wizard.py#L997) | `action_back_to_upload` | 1 | A | 4 | 1 |
-| [1006](../models/sembradora_import_wizard.py#L1006) | `_reopen` | 1 | A | 8 | 1 |
-| [1019](../models/sembradora_import_wizard.py#L1019) | `_build_analysis_html` | 10 | B | 21 | 4 |
-| [1048](../models/sembradora_import_wizard.py#L1048) | `_changes_html` | 6 | B | 18 | 2 |
-| [1074](../models/sembradora_import_wizard.py#L1074) | `_machine_changes_html` | 4 | A | 14 | 2 |
-| [1094](../models/sembradora_import_wizard.py#L1094) | `_html_details` | 2 | A | 5 | 3 |
-| [1106](../models/sembradora_import_wizard.py#L1106) | `_html_list` | 4 | A | 6 | 3 |
-| [1123](../models/sembradora_import_wizard.py#L1123) | `action_import` | 4 | A | 29 | 1 |
-| [1171](../models/sembradora_import_wizard.py#L1171) | `_delete_stale_configs` | 4 | A | 5 | 3 |
-| [1186](../models/sembradora_import_wizard.py#L1186) | `_archive_stale_accessories` | 4 | A | 5 | 3 |
-| [1200](../models/sembradora_import_wizard.py#L1200) | `_log_changes` | 4 | A | 11 | 3 |
-| [1217](../models/sembradora_import_wizard.py#L1217) | `_import_attributes` | 7 | B | 21 | 2 |
-| [1244](../models/sembradora_import_wizard.py#L1244) | `_import_qty_categories` | 5 | A | 12 | 3 |
-| [1264](../models/sembradora_import_wizard.py#L1264) | `_import_models` | 10 | B | 26 | 3 |
-| [1300](../models/sembradora_import_wizard.py#L1300) | `_import_accessories` | 6 | B | 20 | 4 |
-| [1332](../models/sembradora_import_wizard.py#L1332) | `_import_rules` | 4 | A | 12 | 2 |
-| [1352](../models/sembradora_import_wizard.py#L1352) | `_import_configs` | 8 | B | 19 | 7 |
-| [1385](../models/sembradora_import_wizard.py#L1385) | `_line_commands` | 3 | A | 8 | 5 |
-| [1402](../models/sembradora_import_wizard.py#L1402) | `_changed_config_vals` | 5 | A | 7 | 3 |
+| [74](../models/sembradora_import_wizard.py#L74) | `slugify` | 1 | A | 2 | 1 |
+| [83](../models/sembradora_import_wizard.py#L83) | `first_number` | 3 | A | 3 | 1 |
+| [93](../models/sembradora_import_wizard.py#L93) | `price_currency_codes` | 2 | A | 2 | 1 |
+| [102](../models/sembradora_import_wizard.py#L102) | `header_error` | 10 | B | 13 | 1 |
+| [122](../models/sembradora_import_wizard.py#L122) | `single_number` | 5 | A | 5 | 1 |
+| [135](../models/sembradora_import_wizard.py#L135) | `parse_price` | 8 | B | 17 | 1 |
+| [220](../models/sembradora_import_wizard.py#L220) | `_onchange_csv_file_ids` | 5 | A | 3 | 1 |
+| [225](../models/sembradora_import_wizard.py#L225) | `_set_sheets` | 6 | B | 10 | 2 |
+| [240](../models/sembradora_import_wizard.py#L240) | `_selected_sheets` | 5 | A | 5 | 2 |
+| [256](../models/sembradora_import_wizard.py#L256) | `_read_files` | 11 | C | 23 | 2 |
+| [291](../models/sembradora_import_wizard.py#L291) | `_files_from_grids` | 2 | A | 5 | 4 |
+| [307](../models/sembradora_import_wizard.py#L307) | `_parse` | 15 | C | 35 | 2 |
+| [356](../models/sembradora_import_wizard.py#L356) | `_parse_header` | 6 | B | 12 | 5 |
+| [377](../models/sembradora_import_wizard.py#L377) | `_parse_base` | 9 | B | 24 | 6 |
+| [411](../models/sembradora_import_wizard.py#L411) | `_parse_line` | 22 | D | 45 | 9 |
+| [470](../models/sembradora_import_wizard.py#L470) | `_check_price_currency` | 3 | A | 6 | 4 |
+| [484](../models/sembradora_import_wizard.py#L484) | `_validate_parsed` | 23 | D | 38 | 2 |
+| [520](../models/sembradora_import_wizard.py#L520) | `_validate_parsed.check_slugs` | 3 | A | 7 | 2 |
+| [541](../models/sembradora_import_wizard.py#L541) | `_validate_parsed.check_ids` | 3 | A | 8 | 2 |
+| [565](../models/sembradora_import_wizard.py#L565) | `_xmlid_name` | 2 | A | 2 | 3 |
+| [574](../models/sembradora_import_wizard.py#L574) | `_find` | 3 | A | 3 | 3 |
+| [584](../models/sembradora_import_wizard.py#L584) | `_find_or_create` | 2 | A | 6 | 4 |
+| [598](../models/sembradora_import_wizard.py#L598) | `_match_configs` | 8 | B | 14 | 3 |
+| [622](../models/sembradora_import_wizard.py#L622) | `_register_xmlid` | 2 | A | 8 | 4 |
+| [651](../models/sembradora_import_wizard.py#L651) | `_plan_changes` | 3 | A | 11 | 2 |
+| [669](../models/sembradora_import_wizard.py#L669) | `_rule_type_labels` | 1 | A | 3 | 1 |
+| [674](../models/sembradora_import_wizard.py#L674) | `_plan_master_data` | 10 | B | 10 | 3 |
+| [691](../models/sembradora_import_wizard.py#L691) | `_planned_templates` | 4 | A | 3 | 2 |
+| [700](../models/sembradora_import_wizard.py#L700) | `_plan_machine` | 5 | A | 10 | 5 |
+| [721](../models/sembradora_import_wizard.py#L721) | `_plan_configs` | 4 | A | 16 | 5 |
+| [746](../models/sembradora_import_wizard.py#L746) | `_stale_configs` | 2 | A | 3 | 3 |
+| [756](../models/sembradora_import_wizard.py#L756) | `_config_changes` | 5 | A | 7 | 4 |
+| [771](../models/sembradora_import_wizard.py#L771) | `_line_changes` | 8 | B | 13 | 4 |
+| [792](../models/sembradora_import_wizard.py#L792) | `_line_diff` | 8 | B | 12 | 3 |
+| [812](../models/sembradora_import_wizard.py#L812) | `_rules_text` | 3 | A | 3 | 2 |
+| [818](../models/sembradora_import_wizard.py#L818) | `_plan_accessories` | 9 | B | 11 | 4 |
+| [838](../models/sembradora_import_wizard.py#L838) | `_accessories_changes` | 3 | A | 6 | 4 |
+| [852](../models/sembradora_import_wizard.py#L852) | `_accessory_changes` | 7 | B | 12 | 5 |
+| [874](../models/sembradora_import_wizard.py#L874) | `_stale_accessories` | 2 | A | 3 | 3 |
+| [884](../models/sembradora_import_wizard.py#L884) | `_plan_attribute_lines` | 6 | B | 13 | 4 |
+| [908](../models/sembradora_import_wizard.py#L908) | `_wanted_attribute_values` | 3 | A | 6 | 3 |
+| [921](../models/sembradora_import_wizard.py#L921) | `_stale_rules` | 5 | A | 10 | 3 |
+| [942](../models/sembradora_import_wizard.py#L942) | `_amount` | 1 | A | 2 | 2 |
+| [954](../models/sembradora_import_wizard.py#L954) | `action_analyze` | 3 | A | 5 | 1 |
+| [965](../models/sembradora_import_wizard.py#L965) | `_analyze` | 5 | A | 16 | 4 |
+| [990](../models/sembradora_import_wizard.py#L990) | `_normalized_csv` | 7 | B | 10 | 2 |
+| [1006](../models/sembradora_import_wizard.py#L1006) | `action_back_to_upload` | 1 | A | 4 | 1 |
+| [1015](../models/sembradora_import_wizard.py#L1015) | `_reopen` | 1 | A | 8 | 1 |
+| [1028](../models/sembradora_import_wizard.py#L1028) | `_build_analysis_html` | 10 | B | 21 | 4 |
+| [1057](../models/sembradora_import_wizard.py#L1057) | `_changes_html` | 6 | B | 18 | 2 |
+| [1083](../models/sembradora_import_wizard.py#L1083) | `_machine_changes_html` | 4 | A | 14 | 2 |
+| [1103](../models/sembradora_import_wizard.py#L1103) | `_html_details` | 2 | A | 5 | 3 |
+| [1115](../models/sembradora_import_wizard.py#L1115) | `_html_list` | 4 | A | 6 | 3 |
+| [1132](../models/sembradora_import_wizard.py#L1132) | `action_import` | 4 | A | 29 | 1 |
+| [1180](../models/sembradora_import_wizard.py#L1180) | `_delete_stale_configs` | 4 | A | 5 | 3 |
+| [1195](../models/sembradora_import_wizard.py#L1195) | `_archive_stale_accessories` | 4 | A | 5 | 3 |
+| [1209](../models/sembradora_import_wizard.py#L1209) | `_log_changes` | 4 | A | 11 | 3 |
+| [1226](../models/sembradora_import_wizard.py#L1226) | `_import_attributes` | 7 | B | 21 | 2 |
+| [1253](../models/sembradora_import_wizard.py#L1253) | `_import_qty_categories` | 5 | A | 12 | 3 |
+| [1273](../models/sembradora_import_wizard.py#L1273) | `_import_models` | 10 | B | 26 | 3 |
+| [1309](../models/sembradora_import_wizard.py#L1309) | `_import_accessories` | 6 | B | 20 | 4 |
+| [1341](../models/sembradora_import_wizard.py#L1341) | `_import_rules` | 4 | A | 12 | 2 |
+| [1361](../models/sembradora_import_wizard.py#L1361) | `_import_configs` | 8 | B | 19 | 7 |
+| [1394](../models/sembradora_import_wizard.py#L1394) | `_line_commands` | 3 | A | 8 | 5 |
+| [1411](../models/sembradora_import_wizard.py#L1411) | `_changed_config_vals` | 5 | A | 7 | 3 |
 
 </details>
 
@@ -1092,6 +1108,17 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [76](../tests/common.py#L76) | `_imported` | 1 | A | 2 | 2 |
 | [79](../tests/common.py#L79) | `_order` | 1 | A | 2 | 2 |
 | [82](../tests/common.py#L82) | `_lines` | 2 | A | 2 | 2 |
+
+</details>
+
+<details><summary><code>tests/propiedades.py</code> — 4 funciones, CCN máxima 3</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [37](../tests/propiedades.py#L37) | `ajustes` | 2 | A | 11 | 2 |
+| [57](../tests/propiedades.py#L57) | `deshacer` | 2 | A | 7 | 1 |
+| [70](../tests/propiedades.py#L70) | `intentar` | 3 | A | 13 | 4 |
+| [95](../tests/propiedades.py#L95) | `informar` | 2 | A | 3 | 2 |
 
 </details>
 
@@ -1298,6 +1325,119 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
+<details><summary><code>tests/test_prop_configurador.py</code> — 8 funciones, CCN máxima 32</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [27](../tests/test_prop_configurador.py#L27) | `matrices` | 4 | A | 18 | 1 |
+| [49](../tests/test_prop_configurador.py#L49) | `_reparar` | 32 | E | 25 | 1 |
+| [77](../tests/test_prop_configurador.py#L77) | `_csv` | 5 | A | 7 | 1 |
+| [87](../tests/test_prop_configurador.py#L87) | `_miembros` | 4 | A | 2 | 2 |
+| [92](../tests/test_prop_configurador.py#L92) | `_coherente` | 23 | D | 21 | 1 |
+| [124](../tests/test_prop_configurador.py#L124) | `_valida` | 14 | C | 13 | 2 |
+| [148](../tests/test_prop_configurador.py#L148) | `test_reglas_de_accesorios` | 1 | A | 12 | 1 |
+| [156](../tests/test_prop_configurador.py#L156) | `test_reglas_de_accesorios.propiedad` | 19 | C | 42 | 2 |
+
+</details>
+
+<details><summary><code>tests/test_prop_cotizacion.py</code> — 29 funciones, CCN máxima 13</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [33](../tests/test_prop_cotizacion.py#L33) | `_es_ajuste` | 4 | A | 2 | 1 |
+| [37](../tests/test_prop_cotizacion.py#L37) | `_referencia` | 6 | B | 13 | 1 |
+| [60](../tests/test_prop_cotizacion.py#L60) | `_maquina_de_estados` | 1 | A | 58 | 2 |
+| [70](../tests/test_prop_cotizacion.py#L70) | `_maquina_de_estados.__init__` | 1 | A | 5 | 1 |
+| [76](../tests/test_prop_cotizacion.py#L76) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [81](../tests/test_prop_cotizacion.py#L81) | `_maquina_de_estados.order` | 1 | A | 2 | 1 |
+| [84](../tests/test_prop_cotizacion.py#L84) | `_maquina_de_estados._hacer` | 1 | A | 3 | 3 |
+| [88](../tests/test_prop_cotizacion.py#L88) | `_maquina_de_estados._foto_de_ajustes` | 2 | A | 2 | 1 |
+| [91](../tests/test_prop_cotizacion.py#L91) | `_maquina_de_estados._productos` | 2 | A | 2 | 1 |
+| [95](../tests/test_prop_cotizacion.py#L95) | `_maquina_de_estados.cotizacion_con_una_maquina` | 1 | A | 5 | 1 |
+| [101](../tests/test_prop_cotizacion.py#L101) | `_maquina_de_estados.es_cotizacion` | 1 | A | 2 | 1 |
+| [108](../tests/test_prop_cotizacion.py#L108) | `_maquina_de_estados.agregar_maquina` | 2 | A | 4 | 2 |
+| [116](../tests/test_prop_cotizacion.py#L116) | `_maquina_de_estados.agregar_producto` | 1 | A | 4 | 4 |
+| [123](../tests/test_prop_cotizacion.py#L123) | `_maquina_de_estados.cambiar_linea` | 4 | A | 10 | 6 |
+| [136](../tests/test_prop_cotizacion.py#L136) | `_maquina_de_estados.borrar_producto` | 2 | A | 5 | 2 |
+| [146](../tests/test_prop_cotizacion.py#L146) | `_maquina_de_estados.agregar_ajuste` | 7 | B | 13 | 5 |
+| [163](../tests/test_prop_cotizacion.py#L163) | `_maquina_de_estados.borrar_ajuste` | 3 | A | 6 | 2 |
+| [171](../tests/test_prop_cotizacion.py#L171) | `_maquina_de_estados.elegir_o_quitar_plan` | 5 | A | 13 | 2 |
+| [187](../tests/test_prop_cotizacion.py#L187) | `_maquina_de_estados.agregar_usado` | 1 | A | 4 | 2 |
+| [194](../tests/test_prop_cotizacion.py#L194) | `_maquina_de_estados.actualizar` | 2 | A | 3 | 2 |
+| [200](../tests/test_prop_cotizacion.py#L200) | `_maquina_de_estados.confirmar` | 2 | A | 3 | 1 |
+| [207](../tests/test_prop_cotizacion.py#L207) | `_maquina_de_estados.una_linea_por_alicuota` | 13 | C | 17 | 1 |
+| [227](../tests/test_prop_cotizacion.py#L227) | `_maquina_de_estados.importes_en_cascada` | 4 | A | 5 | 1 |
+| [235](../tests/test_prop_cotizacion.py#L235) | `_maquina_de_estados.montos_fijos_quietos` | 3 | A | 6 | 1 |
+| [244](../tests/test_prop_cotizacion.py#L244) | `_maquina_de_estados.un_solo_plan` | 3 | A | 4 | 1 |
+| [251](../tests/test_prop_cotizacion.py#L251) | `_maquina_de_estados.confirmado_quieto` | 4 | A | 4 | 1 |
+| [258](../tests/test_prop_cotizacion.py#L258) | `_maquina_de_estados.oportunidad_al_dia` | 7 | B | 19 | 1 |
+| [286](../tests/test_prop_cotizacion.py#L286) | `setUpClass` | 2 | A | 18 | 1 |
+| [305](../tests/test_prop_cotizacion.py#L305) | `test_cotizacion_en_secuencias_al_azar` | 2 | A | 12 | 1 |
+
+</details>
+
+<details><summary><code>tests/test_prop_nota_venta.py</code> — 23 funciones, CCN máxima 11</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [34](../tests/test_prop_nota_venta.py#L34) | `_referencia` | 11 | C | 21 | 1 |
+| [66](../tests/test_prop_nota_venta.py#L66) | `_maquina_de_estados` | 1 | A | 39 | 2 |
+| [75](../tests/test_prop_nota_venta.py#L75) | `_maquina_de_estados.__init__` | 1 | A | 3 | 1 |
+| [79](../tests/test_prop_nota_venta.py#L79) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [83](../tests/test_prop_nota_venta.py#L83) | `_maquina_de_estados._como` | 2 | A | 3 | 3 |
+| [87](../tests/test_prop_nota_venta.py#L87) | `_maquina_de_estados._hacer` | 3 | A | 5 | 5 |
+| [95](../tests/test_prop_nota_venta.py#L95) | `_maquina_de_estados.pedido_confirmado` | 1 | A | 6 | 1 |
+| [105](../tests/test_prop_nota_venta.py#L105) | `_maquina_de_estados.elegir_bonificacion` | 3 | A | 4 | 3 |
+| [112](../tests/test_prop_nota_venta.py#L112) | `_maquina_de_estados.agregar_ajuste` | 2 | A | 5 | 7 |
+| [120](../tests/test_prop_nota_venta.py#L120) | `_maquina_de_estados.editar_ajuste` | 2 | A | 5 | 6 |
+| [127](../tests/test_prop_nota_venta.py#L127) | `_maquina_de_estados.borrar_ajuste` | 2 | A | 4 | 3 |
+| [133](../tests/test_prop_nota_venta.py#L133) | `_maquina_de_estados.elegir_o_quitar_plan` | 3 | A | 7 | 2 |
+| [142](../tests/test_prop_nota_venta.py#L142) | `_maquina_de_estados.reordenar_montos_fijos` | 5 | A | 12 | 1 |
+| [157](../tests/test_prop_nota_venta.py#L157) | `_maquina_de_estados.cambiar_porcentaje_de_bonificacion` | 1 | A | 3 | 3 |
+| [162](../tests/test_prop_nota_venta.py#L162) | `_maquina_de_estados.reconfirmar_con_otro_precio` | 1 | A | 3 | 2 |
+| [164](../tests/test_prop_nota_venta.py#L164) | `_maquina_de_estados._maquina_de_estados.reconfirmar_con_otro_precio.operacion` | 1 | A | 7 | 0 |
+| [176](../tests/test_prop_nota_venta.py#L176) | `_maquina_de_estados.cargar_monto_a_facturar` | 3 | A | 6 | 3 |
+| [184](../tests/test_prop_nota_venta.py#L184) | `_maquina_de_estados.crear_pedido_con_nota_de_venta` | 7 | B | 11 | 4 |
+| [200](../tests/test_prop_nota_venta.py#L200) | `_maquina_de_estados.importes_de_referencia` | 4 | A | 12 | 1 |
+| [215](../tests/test_prop_nota_venta.py#L215) | `_maquina_de_estados.comision_nunca_negativa` | 4 | A | 5 | 1 |
+| [223](../tests/test_prop_nota_venta.py#L223) | `_maquina_de_estados.el_concesionario_no_ve_el_desglose` | 4 | A | 16 | 1 |
+| [248](../tests/test_prop_nota_venta.py#L248) | `setUpClass` | 3 | A | 19 | 1 |
+| [270](../tests/test_prop_nota_venta.py#L270) | `test_nota_de_venta_en_secuencias_al_azar` | 3 | A | 15 | 1 |
+
+</details>
+
+<details><summary><code>tests/test_prop_visibilidad.py</code> — 25 funciones, CCN máxima 15</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [39](../tests/test_prop_visibilidad.py#L39) | `_maquina_de_estados` | 1 | A | 47 | 2 |
+| [49](../tests/test_prop_visibilidad.py#L49) | `_maquina_de_estados.ve` | 1 | A | 2 | 2 |
+| [58](../tests/test_prop_visibilidad.py#L58) | `_maquina_de_estados.__init__` | 1 | A | 3 | 1 |
+| [62](../tests/test_prop_visibilidad.py#L62) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [66](../tests/test_prop_visibilidad.py#L66) | `_maquina_de_estados._todos` | 1 | A | 4 | 1 |
+| [71](../tests/test_prop_visibilidad.py#L71) | `_maquina_de_estados._hacer` | 15 | C | 26 | 5 |
+| [107](../tests/test_prop_visibilidad.py#L107) | `_maquina_de_estados._puede_escribir` | 2 | A | 6 | 3 |
+| [115](../tests/test_prop_visibilidad.py#L115) | `_maquina_de_estados.clientes_iniciales` | 1 | A | 2 | 1 |
+| [121](../tests/test_prop_visibilidad.py#L121) | `_maquina_de_estados.crear_cliente` | 2 | A | 4 | 3 |
+| [126](../tests/test_prop_visibilidad.py#L126) | `_maquina_de_estados._padre_visible` | 3 | A | 3 | 5 |
+| [133](../tests/test_prop_visibilidad.py#L133) | `_maquina_de_estados.crear_contacto` | 2 | A | 6 | 3 |
+| [141](../tests/test_prop_visibilidad.py#L141) | `_maquina_de_estados.colgar_contacto` | 4 | A | 6 | 4 |
+| [149](../tests/test_prop_visibilidad.py#L149) | `_maquina_de_estados.compartir_cliente` | 1 | A | 3 | 3 |
+| [156](../tests/test_prop_visibilidad.py#L156) | `_maquina_de_estados.cotizar` | 2 | A | 4 | 3 |
+| [163](../tests/test_prop_visibilidad.py#L163) | `_maquina_de_estados.cambiar_contacto` | 1 | A | 2 | 5 |
+| [167](../tests/test_prop_visibilidad.py#L167) | `_maquina_de_estados.cambiar_equipo` | 1 | A | 3 | 4 |
+| [172](../tests/test_prop_visibilidad.py#L172) | `_maquina_de_estados.cambiar_vendedor` | 1 | A | 3 | 4 |
+| [177](../tests/test_prop_visibilidad.py#L177) | `_maquina_de_estados.crear_oportunidad` | 2 | A | 4 | 3 |
+| [183](../tests/test_prop_visibilidad.py#L183) | `_maquina_de_estados.enlazar_oportunidad` | 1 | A | 3 | 4 |
+| [190](../tests/test_prop_visibilidad.py#L190) | `_maquina_de_estados.cotizaciones_por_rol` | 5 | A | 14 | 1 |
+| [207](../tests/test_prop_visibilidad.py#L207) | `_maquina_de_estados.contactos_de_lo_que_ve` | 5 | A | 11 | 1 |
+| [221](../tests/test_prop_visibilidad.py#L221) | `_maquina_de_estados.concesionario_del_equipo` | 2 | A | 4 | 1 |
+| [235](../tests/test_prop_visibilidad.py#L235) | `setUpClass` | 3 | A | 32 | 1 |
+| [241](../tests/test_prop_visibilidad.py#L241) | `setUpClass.usuario` | 1 | A | 2 | 2 |
+| [273](../tests/test_prop_visibilidad.py#L273) | `test_visibilidad_en_secuencias_al_azar` | 4 | A | 13 | 1 |
+
+</details>
+
 <details><summary><code>tests/test_public_quote.py</code> — 13 funciones, CCN máxima 2</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
@@ -1355,6 +1495,24 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [130](../tests/test_review_fixes.py#L130) | `test_engineering_codes_are_applied_with_parameters` | 1 | A | 8 | 1 |
 | [140](../tests/test_review_fixes.py#L140) | `test_missing_qty_attribute_is_a_clear_error` | 1 | A | 6 | 1 |
 | [148](../tests/test_review_fixes.py#L148) | `test_renaming_a_quantity_value_warns` | 2 | A | 7 | 1 |
+
+</details>
+
+<details><summary><code>tests/test_revision_53.py</code> — 11 funciones, CCN máxima 4</summary>
+
+| Línea | Función | CCN | Rango | Líneas de código | Parámetros |
+|--:|---|--:|:-:|--:|--:|
+| [17](../tests/test_revision_53.py#L17) | `setUpClass` | 1 | A | 19 | 1 |
+| [27](../tests/test_revision_53.py#L27) | `setUpClass.usuario` | 1 | A | 2 | 2 |
+| [40](../tests/test_revision_53.py#L40) | `_cotizacion` | 1 | A | 5 | 2 |
+| [48](../tests/test_revision_53.py#L48) | `test_externo_no_lee_contactos_ajenos_por_las_direcciones` | 2 | A | 10 | 1 |
+| [60](../tests/test_revision_53.py#L60) | `test_externo_no_crea_pedidos_con_la_nota_de_venta` | 1 | A | 9 | 1 |
+| [71](../tests/test_revision_53.py#L71) | `test_comision_negativa_al_reconfirmar_o_cambiar_la_bonificacion` | 1 | A | 13 | 1 |
+| [87](../tests/test_revision_53.py#L87) | `test_supervisor_no_modifica_oportunidades_que_solo_lee` | 1 | A | 9 | 1 |
+| [98](../tests/test_revision_53.py#L98) | `test_externo_no_manda_la_cotizacion_a_otro_concesionario` | 1 | A | 8 | 1 |
+| [110](../tests/test_revision_53.py#L110) | `test_habilitante_de_un_grupo_no_habilita_otro` | 1 | A | 10 | 1 |
+| [122](../tests/test_revision_53.py#L122) | `test_grupo_exento_una_sola_linea` | 4 | A | 10 | 1 |
+| [134](../tests/test_revision_53.py#L134) | `test_ingreso_esperado_al_elegir_el_plan_confirmado` | 1 | A | 9 | 1 |
 
 </details>
 

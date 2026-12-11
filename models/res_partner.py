@@ -72,12 +72,16 @@ class ResPartner(models.Model):
 
         @param vals Valores a escribir.
         @return True.
-        @throws AccessError Si un usuario externo cambia los concesionarios.
+        @throws AccessError Si un usuario externo cambia los concesionarios o cuelga el contacto de una empresa que
+                no puede ver.
         @throws ValidationError Si un usuario externo pone un CUIT que su concesionario ya tiene cargado.
         """
         externo = self._cotizador_es_externo()
         if 'cotizador_concesionario_ids' in vals and externo:
             raise AccessError(self.env._('Solo el personal de Crucianelli asigna los concesionarios de un cliente.'))
+        if externo and vals.get('parent_id'):
+            # Como en create(): colgar un contacto de una empresa ajena le copiaba sus datos comerciales (CUIT)
+            self.browse(vals['parent_id']).check_access('read')
         res = super().write(vals)
         if 'vat' in vals and externo:
             self._cotizador_check_cuit_repetido()
