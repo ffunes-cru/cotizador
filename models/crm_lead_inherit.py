@@ -12,7 +12,12 @@ class CrmLeadInherit(models.Model):
     - El ingreso esperado sigue a la última cotización o pedido, convertido a la moneda de la
       compañía (_sync_expected_revenue_from_orders()).
     """
-    _inherit = 'crm.lead'
+    _name = 'crm.lead'
+    _inherit = ['crm.lead', 'cotizador.asignacion.mixin']
+
+    # Un usuario externo elige solo equipos y vendedores de su concesionario (models/asignacion.py)
+    user_id = fields.Many2one(domain="[('share', '=', False), ('id', 'not in', cotizador_vendedor_vedado_ids)]")
+    team_id = fields.Many2one(domain="[('id', 'not in', cotizador_equipo_vedado_ids)]")
 
     equipo_cotizado_id = fields.Many2one(
         'product.template',
@@ -83,7 +88,10 @@ class CrmLeadInherit(models.Model):
 
         @param vals_list Lista de diccionarios de valores.
         @return Los leads creados.
+        @throws AccessError Si un usuario externo asigna un equipo o vendedor de otro concesionario.
         """
+        for vals in vals_list if not self.env.su else ():
+            self.env.user._cotizador_check_asignacion(vals, _("la oportunidad"))
         leads = super().create(vals_list)
         for lead in leads:
             if lead.order_ids:
@@ -96,7 +104,10 @@ class CrmLeadInherit(models.Model):
 
         @param vals Valores a escribir.
         @return True.
+        @throws AccessError Si un usuario externo asigna un equipo o vendedor de otro concesionario.
         """
+        if not self.env.su:
+            self.env.user._cotizador_check_asignacion(vals, _("la oportunidad"))
         res = super().write(vals)
         if 'order_ids' in vals:
             self._sync_expected_revenue_from_orders()

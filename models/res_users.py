@@ -7,6 +7,7 @@ de Crucianelli (parámetro `cotizador.dominios_internos`); se puede cambiar a ma
 quita solo.
 """
 from odoo import SUPERUSER_ID, Command, api, models
+from odoo.exceptions import AccessError
 
 ## Dominios del personal de Crucianelli si el parámetro `cotizador.dominios_internos` no está definido.
 DOMINIOS_INTERNOS = 'crucianelli.com'
@@ -33,6 +34,35 @@ class ResUsers(models.Model):
         Team = self.env['crm.team'].sudo()
         miembro = self.env['crm.team.member'].sudo().search([('user_id', '=', self.id)]).crm_team_id
         return miembro | Team.search([('user_id', '=', self.id)])
+
+    def _cotizador_asignables(self):
+        """Equipos y vendedores que este usuario puede poner en una cotización u oportunidad, si es externo: los de
+        sus concesionarios (él, los miembros y los líderes de sus equipos).
+
+        @return (crm.team, res.users), con sudo.
+        """
+        self.ensure_one()
+        equipos = self._cotizador_concesionarios()
+        return equipos, (self | equipos.member_ids | equipos.user_id).sudo()
+
+    def _cotizador_check_asignacion(self, vals, documento):
+        """Un usuario externo solo asigna equipos y vendedores de su concesionario: si no, le pasaba la cotización u
+        oportunidad (y su cliente) a otro concesionario.
+
+        @param vals Valores de create() o write().
+        @param documento Texto para el mensaje ("la cotización", "la oportunidad").
+
+        Quien llama decide si controlar (no con sudo): `env.user` es siempre un registro con sudo.
+        @throws AccessError Si el equipo o el vendedor no son de su concesionario.
+        """
+        self.ensure_one()
+        if not (vals.get('team_id') or vals.get('user_id')) or not self._cotizador_es_externo():
+            return
+        equipos, vendedores = self._cotizador_asignables()
+        if vals.get('team_id') and vals['team_id'] not in equipos.ids:
+            raise AccessError(self.env._("Solo puede asignar %s a un equipo de su concesionario.", documento))
+        if vals.get('user_id') and vals['user_id'] not in vendedores.ids:
+            raise AccessError(self.env._("Solo puede asignar %s a un vendedor de su concesionario.", documento))
 
     def _cotizador_correo_es_interno(self):
         """El correo del usuario (el login, o el email si el login no es un correo) es de Crucianelli.

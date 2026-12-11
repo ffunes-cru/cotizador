@@ -37,7 +37,15 @@ Fijación de tipo de cambio: Fecha de efectiva recepción de la cobranza en fáb
 
 class SaleOrderInherit(models.Model):
     """Cotización / pedido (`sale.order`) del cotizador."""
-    _inherit = 'sale.order'
+    _name = 'sale.order'
+    _inherit = ['sale.order', 'cotizador.asignacion.mixin']
+
+    # Un usuario externo elige solo equipos y vendedores de su concesionario (models/asignacion.py)
+    user_id = fields.Many2one(domain=lambda self: (
+        "[('all_group_ids', 'in', {}), ('share', '=', False), ('company_ids', '=', company_id), "
+        "('id', 'not in', cotizador_vendedor_vedado_ids)]").format(self.env.ref('sales_team.group_sale_salesman').ids))
+    team_id = fields.Many2one(domain="['|', ('company_id', '=', False), ('company_id', '=', company_id), "
+                                     "('id', 'not in', cotizador_equipo_vedado_ids)]")
 
     # --- Condiciones Generales ---
 
@@ -676,12 +684,7 @@ class SaleOrderInherit(models.Model):
                 self.env['res.partner'].browse(vals[field]).check_access('read')
         if vals.get('opportunity_id'):
             self.env['crm.lead'].browse(vals['opportunity_id']).check_access('write')
-        if self.env['res.partner']._cotizador_es_externo() and (vals.get('team_id') or vals.get('user_id')):
-            equipos = self.env.user._cotizador_concesionarios()
-            if vals.get('team_id') and vals['team_id'] not in equipos.ids:
-                raise AccessError(_("Solo puede asignar la cotización a un equipo de su concesionario."))
-            if vals.get('user_id') and vals['user_id'] not in (self.env.user | equipos.member_ids | equipos.user_id).ids:
-                raise AccessError(_("Solo puede asignar la cotización a un vendedor de su concesionario."))
+        self.env.user._cotizador_check_asignacion(vals, _("la cotización"))
 
     def _cotizador_sync_ingreso_esperado(self):
         """Pone al día el ingreso esperado de las oportunidades de estas cotizaciones (cambiaron sus líneas).

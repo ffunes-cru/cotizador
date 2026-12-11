@@ -121,6 +121,32 @@ class TestVisibilidadExternos(TransactionCase):
         with self.assertRaisesRegex(AccessError, 'otro concesionario'):
             de_b.with_user(self.lider_b).write({'parent_id': False})
 
+    def test_equipo_y_vendedor_solo_de_su_concesionario(self):
+        """En la cotización y en la oportunidad, un externo elige y asigna solo equipos y vendedores de su
+        concesionario: el servidor lo controla y los desplegables no ofrecen otros. El personal, sin filtro."""
+        propio = self.env['res.partner'].with_user(self.vendedor_a).create({'name': 'Cliente A'})
+        orden = self.env['sale.order'].with_user(self.vendedor_a).create({'partner_id': propio.id})
+        lead = self.env['crm.lead'].with_user(self.vendedor_a).create({'name': 'Op A', 'type': 'opportunity',
+                                                                        'partner_id': propio.id})
+        for registro in (orden, lead):
+            with self.assertRaisesRegex(AccessError, 'equipo de su concesionario'):
+                registro.write({'team_id': self.equipo_b.id})
+            with self.assertRaisesRegex(AccessError, 'vendedor de su concesionario'):
+                registro.write({'user_id': self.lider_b.id})
+            registro.write({'team_id': self.equipo_a.id, 'user_id': self.lider_a.id})  # los suyos, sí
+            self.assertIn(self.equipo_b, registro.cotizador_equipo_vedado_ids)
+            self.assertNotIn(self.equipo_a, registro.cotizador_equipo_vedado_ids)
+            self.assertIn(self.lider_b, registro.cotizador_vendedor_vedado_ids)
+            self.assertNotIn(self.vendedor_a, registro.cotizador_vendedor_vedado_ids)
+            self.assertFalse(registro.with_user(self.interno).cotizador_equipo_vedado_ids)
+        with self.assertRaisesRegex(AccessError, 'equipo de su concesionario'):
+            self.env['crm.lead'].with_user(self.vendedor_a).create({'name': 'Op B', 'team_id': self.equipo_b.id})
+        # El desplegable lo filtra: el formulario trae los vedados y el dominio los excluye
+        for modelo, vista in (('sale.order', 'sale.view_order_form'), ('crm.lead', 'crm.crm_lead_view_form')):
+            arch = self.env[modelo].with_user(self.vendedor_a).get_view(self.env.ref(vista).id, 'form')['arch']
+            self.assertIn('cotizador_equipo_vedado_ids', arch, modelo)
+            self.assertIn('cotizador_vendedor_vedado_ids', arch, modelo)
+
     def test_la_base_de_crucianelli_no_la_ven_los_externos(self):
         for externo in (self.lider_a, self.vendedor_a, self.lider_b):
             self.assertFalse(self._ve(externo, self.cliente_sap), externo.login)
