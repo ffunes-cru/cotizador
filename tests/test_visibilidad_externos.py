@@ -49,6 +49,24 @@ class TestVisibilidadExternos(TransactionCase):
         self.env['ir.config_parameter'].sudo().set_param('cotizador.dominios_internos', 'crucianelli.com, @conce-c.com.ar')
         self.assertNotIn(self.grupo_externo, new_test_user(self.env, login='x@conce-c.com.ar').group_ids)
 
+    def test_entran_al_menu_de_apps(self):
+        """Los usuarios internos nuevos entran al menú de apps de web_responsive, no a Conversaciones; la acción inicial
+        y lo que diga el alta se respetan (issue #55)."""
+        if 'is_redirect_home' not in self.env['res.users']._fields:
+            self.skipTest('web_responsive no está instalado')
+        for usuario in (self.lider_a, self.vendedor_a, self.interno):
+            self.assertTrue(usuario.is_redirect_home, usuario.login)
+        Users = self.env['res.users']
+        con_accion = Users.create({'name': 'Con acción', 'login': 'accion@crucianelli.com',
+                                   'action_id': self.env.ref('crm.crm_lead_action_pipeline').id})
+        sin_menu = Users.create({'name': 'Sin menú', 'login': 'sinmenu@crucianelli.com', 'is_redirect_home': False})
+        portal = new_test_user(self.env, login='portal@campo.com.ar', groups='base.group_portal')
+        self.assertFalse(con_accion.is_redirect_home or sin_menu.is_redirect_home or portal.is_redirect_home)
+        # Apagarlo en el usuario se respeta
+        self.vendedor_a.is_redirect_home = False
+        self.vendedor_a.login = 'otro@conce-a.com.ar'
+        self.assertFalse(self.vendedor_a.is_redirect_home)
+
     def test_quitar_el_grupo_a_mano_se_respeta(self):
         self.vendedor_a.write({'group_ids': [Command.unlink(self.grupo_externo.id)]})
         self.vendedor_a.write({'group_ids': [Command.link(self.env.ref('sales_team.group_sale_salesman').id)]})

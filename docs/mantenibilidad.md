@@ -334,10 +334,10 @@ python -m coverage report --show-missing
 
 | Área | Funciones | Líneas de código | CCN promedio | CCN máxima | CCN > 10 | A | B | C | D | E | F |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Servidor | 339 | 3842 | 5.1 | 57 | 27 | 234 | 78 | 16 | 9 | 1 | 1 |
+| Servidor | 340 | 3852 | 5.1 | 57 | 27 | 234 | 79 | 16 | 9 | 1 | 1 |
 | Navegador | 109 | 1115 | 3.1 | 43 | 3 | 97 | 9 | 1 | 1 | 0 | 1 |
-| Tests | 345 | 3158 | 2.1 | 32 | 7 | 332 | 6 | 5 | 1 | 1 | 0 |
-| **Total** | 793 | 8115 | 3.5 | 57 | 37 | 663 | 93 | 22 | 11 | 2 | 2 |
+| Tests | 346 | 3170 | 2.1 | 32 | 7 | 333 | 6 | 5 | 1 | 1 | 0 |
+| **Total** | 795 | 8137 | 3.5 | 57 | 37 | 664 | 94 | 22 | 11 | 2 | 2 |
 
 ## Funciones que requieren atención (CCN > 10)
 
@@ -348,12 +348,12 @@ Ordenadas de mayor a menor complejidad.
 | 57 | F | `action_analyze_file` | [models/engineering_code_wizard.py:271](../models/engineering_code_wizard.py#L271) | 192 | 1 |
 | 43 | F | `render` | [static/src/js/cotizador_sequential_configurator.js:197](../static/src/js/cotizador_sequential_configurator.js#L197) | 182 | 0 |
 | 34 | E | `config_sheet_rows` | [models/config_sheet.py:257](../models/config_sheet.py#L257) | 58 | 1 |
-| 32 | E | `_reparar` | [tests/test_prop_configurador.py:49](../tests/test_prop_configurador.py#L49) | 25 | 1 |
+| 32 | E | `_reparar` | [tests/test_prop_configurador.py:51](../tests/test_prop_configurador.py#L51) | 25 | 1 |
 | 27 | D | `action_select_line` | [models/plan_pago.py:102](../models/plan_pago.py#L102) | 58 | 1 |
 | 25 | D | `__init__` | [models/config_sheet.py:119](../models/config_sheet.py#L119) | 27 | 2 |
 | 25 | D | `faltantes_js` | [tools/documentacion.py:150](../tools/documentacion.py#L150) | 31 | 0 |
 | 23 | D | `_validate_parsed` | [models/sembradora_import_wizard.py:484](../models/sembradora_import_wizard.py#L484) | 38 | 2 |
-| 23 | D | `_coherente` | [tests/test_prop_configurador.py:92](../tests/test_prop_configurador.py#L92) | 21 | 1 |
+| 23 | D | `_coherente` | [tests/test_prop_configurador.py:94](../tests/test_prop_configurador.py#L94) | 21 | 1 |
 | 22 | D | `grids_from_xlsx` | [models/config_sheet.py:347](../models/config_sheet.py#L347) | 35 | 2 |
 | 22 | D | `action_confirm` | [models/descuento_wizard.py:110](../models/descuento_wizard.py#L110) | 57 | 1 |
 | 22 | D | `_parse_input_file` | [models/engineering_code_wizard.py:219](../models/engineering_code_wizard.py#L219) | 37 | 1 |
@@ -361,18 +361,18 @@ Ordenadas de mayor a menor complejidad.
 | 22 | D | `_applyAccessoryRules` | [static/src/components/configurador/configurador.js:772](../static/src/components/configurador/configurador.js#L772) | 64 | 0 |
 | 21 | D | `validate_rule_set` | [models/sembradora_config.py:14](../models/sembradora_config.py#L14) | 34 | 1 |
 | 20 | C | `action_generate_template` | [models/engineering_code_wizard.py:76](../models/engineering_code_wizard.py#L76) | 85 | 1 |
-| 19 | C | `test_reglas_de_accesorios.propiedad` | [tests/test_prop_configurador.py:156](../tests/test_prop_configurador.py#L156) | 42 | 2 |
+| 19 | C | `test_reglas_de_accesorios.propiedad` | [tests/test_prop_configurador.py:159](../tests/test_prop_configurador.py#L159) | 42 | 2 |
 | 18 | C | `_compute_name` | [models/plan_pago.py:88](../models/plan_pago.py#L88) | 12 | 1 |
 | 18 | C | `_cotizador_add_configuration` | [models/sale_order_inherit.py:952](../models/sale_order_inherit.py#L952) | 49 | 3 |
 | 17 | C | `solicitar_cotizacion` | [controllers/main.py:204](../controllers/main.py#L204) | 44 | 2 |
 | 16 | C | `_column_metadata` | [models/config_sheet.py:219](../models/config_sheet.py#L219) | 24 | 4 |
 | 15 | C | `_parse` | [models/sembradora_import_wizard.py:307](../models/sembradora_import_wizard.py#L307) | 35 | 2 |
 | 15 | C | `setup` | [static/src/js/cotizador_sequential_configurator.js:45](../static/src/js/cotizador_sequential_configurator.js#L45) | 51 | 0 |
-| 15 | C | `_maquina_de_estados._hacer` | [tests/test_prop_visibilidad.py:71](../tests/test_prop_visibilidad.py#L71) | 26 | 5 |
+| 15 | C | `_maquina_de_estados._hacer` | [tests/test_prop_visibilidad.py:72](../tests/test_prop_visibilidad.py#L72) | 26 | 5 |
 | 14 | C | `get_model_matrix` | [models/configurator_service.py:83](../models/configurator_service.py#L83) | 62 | 3 |
-| 14 | C | `_valida` | [tests/test_prop_configurador.py:124](../tests/test_prop_configurador.py#L124) | 13 | 2 |
+| 14 | C | `_valida` | [tests/test_prop_configurador.py:126](../tests/test_prop_configurador.py#L126) | 13 | 2 |
 | 13 | C | `get_config_accessories` | [models/configurator_service.py:165](../models/configurator_service.py#L165) | 47 | 3 |
-| 13 | C | `_maquina_de_estados.una_linea_por_alicuota` | [tests/test_prop_cotizacion.py:207](../tests/test_prop_cotizacion.py#L207) | 17 | 1 |
+| 13 | C | `_maquina_de_estados.una_linea_por_alicuota` | [tests/test_prop_cotizacion.py:208](../tests/test_prop_cotizacion.py#L208) | 17 | 1 |
 | 13 | C | `_detalle` | [tools/documentacion.py:299](../tools/documentacion.py#L299) | 18 | 1 |
 | 12 | C | `_cotizador_check_enlaces` | [models/sale_order_inherit.py:654](../models/sale_order_inherit.py#L654) | 14 | 2 |
 | 11 | C | `_create_lead` | [controllers/main.py:266](../controllers/main.py#L266) | 29 | 11 |
@@ -407,7 +407,7 @@ Ordenadas de mayor a menor complejidad.
 | [models/product_template_inherit.py](../models/product_template_inherit.py) | 22 | 172 | 3.8 | 10 | B | 0 |
 | [models/res_config_settings.py](../models/res_config_settings.py) | 3 | 19 | 2.0 | 3 | A | 0 |
 | [models/res_partner.py](../models/res_partner.py) | 7 | 63 | 5.1 | 7 | B | 0 |
-| [models/res_users.py](../models/res_users.py) | 6 | 37 | 3.3 | 7 | B | 0 |
+| [models/res_users.py](../models/res_users.py) | 7 | 47 | 4.0 | 7 | B | 0 |
 | [models/sale_order_inherit.py](../models/sale_order_inherit.py) | 68 | 697 | 4.5 | 18 | C | 3 |
 | [models/sale_report.py](../models/sale_report.py) | 2 | 7 | 1.0 | 1 | A | 0 |
 | [models/sembradora_accessory_rule.py](../models/sembradora_accessory_rule.py) | 1 | 4 | 2.0 | 2 | A | 0 |
@@ -432,9 +432,9 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_nota_venta.py](../tests/test_nota_venta.py) | 12 | 189 | 1.2 | 3 | A | 0 |
 | [tests/test_pantalla_cotizacion.py](../tests/test_pantalla_cotizacion.py) | 10 | 98 | 2.1 | 5 | A | 0 |
 | [tests/test_prop_configurador.py](../tests/test_prop_configurador.py) | 8 | 140 | 12.8 | 32 | E | 4 |
-| [tests/test_prop_cotizacion.py](../tests/test_prop_cotizacion.py) | 29 | 247 | 3.0 | 13 | C | 1 |
+| [tests/test_prop_cotizacion.py](../tests/test_prop_cotizacion.py) | 29 | 246 | 3.0 | 13 | C | 1 |
 | [tests/test_prop_nota_venta.py](../tests/test_prop_nota_venta.py) | 23 | 214 | 3.0 | 11 | C | 1 |
-| [tests/test_prop_visibilidad.py](../tests/test_prop_visibilidad.py) | 25 | 210 | 2.5 | 15 | C | 1 |
+| [tests/test_prop_visibilidad.py](../tests/test_prop_visibilidad.py) | 25 | 209 | 2.5 | 15 | C | 1 |
 | [tests/test_public_quote.py](../tests/test_public_quote.py) | 13 | 92 | 1.3 | 2 | A | 0 |
 | [tests/test_reporte_cotizacion.py](../tests/test_reporte_cotizacion.py) | 13 | 88 | 2.1 | 4 | A | 0 |
 | [tests/test_review_fixes.py](../tests/test_review_fixes.py) | 13 | 100 | 1.2 | 2 | A | 0 |
@@ -442,7 +442,7 @@ Ordenadas de mayor a menor complejidad.
 | [tests/test_teamcenter.py](../tests/test_teamcenter.py) | 19 | 142 | 1.7 | 5 | A | 0 |
 | [tests/test_tours.py](../tests/test_tours.py) | 5 | 33 | 1.2 | 2 | A | 0 |
 | [tests/test_validacion_al_guardar.py](../tests/test_validacion_al_guardar.py) | 12 | 64 | 1.2 | 2 | A | 0 |
-| [tests/test_visibilidad_externos.py](../tests/test_visibilidad_externos.py) | 23 | 187 | 1.4 | 3 | A | 0 |
+| [tests/test_visibilidad_externos.py](../tests/test_visibilidad_externos.py) | 24 | 201 | 1.5 | 5 | A | 0 |
 | [tools/complejidad.py](../tools/complejidad.py) | 11 | 100 | 4.0 | 8 | B | 0 |
 | [tools/documentacion.py](../tools/documentacion.py) | 21 | 224 | 6.6 | 25 | D | 2 |
 
@@ -736,7 +736,7 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>models/res_users.py</code> — 6 funciones, CCN máxima 7</summary>
+<details><summary><code>models/res_users.py</code> — 7 funciones, CCN máxima 7</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -744,8 +744,9 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [27](../models/res_users.py#L27) | `_cotizador_concesionarios` | 1 | A | 5 | 1 |
 | [37](../models/res_users.py#L37) | `_cotizador_correo_es_interno` | 7 | B | 8 | 1 |
 | [52](../models/res_users.py#L52) | `_cotizador_marcar_externos` | 6 | B | 9 | 1 |
-| [69](../models/res_users.py#L69) | `create` | 1 | A | 4 | 2 |
-| [79](../models/res_users.py#L79) | `write` | 4 | A | 8 | 2 |
+| [69](../models/res_users.py#L69) | `create` | 3 | A | 6 | 2 |
+| [82](../models/res_users.py#L82) | `_cotizador_inicio_en_apps` | 6 | B | 8 | 1 |
+| [100](../models/res_users.py#L100) | `write` | 4 | A | 8 | 2 |
 
 </details>
 
@@ -1329,14 +1330,14 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [27](../tests/test_prop_configurador.py#L27) | `matrices` | 4 | A | 18 | 1 |
-| [49](../tests/test_prop_configurador.py#L49) | `_reparar` | 32 | E | 25 | 1 |
-| [77](../tests/test_prop_configurador.py#L77) | `_csv` | 5 | A | 7 | 1 |
-| [87](../tests/test_prop_configurador.py#L87) | `_miembros` | 4 | A | 2 | 2 |
-| [92](../tests/test_prop_configurador.py#L92) | `_coherente` | 23 | D | 21 | 1 |
-| [124](../tests/test_prop_configurador.py#L124) | `_valida` | 14 | C | 13 | 2 |
-| [148](../tests/test_prop_configurador.py#L148) | `test_reglas_de_accesorios` | 1 | A | 12 | 1 |
-| [156](../tests/test_prop_configurador.py#L156) | `test_reglas_de_accesorios.propiedad` | 19 | C | 42 | 2 |
+| [29](../tests/test_prop_configurador.py#L29) | `matrices` | 4 | A | 18 | 1 |
+| [51](../tests/test_prop_configurador.py#L51) | `_reparar` | 32 | E | 25 | 1 |
+| [79](../tests/test_prop_configurador.py#L79) | `_csv` | 5 | A | 7 | 1 |
+| [89](../tests/test_prop_configurador.py#L89) | `_miembros` | 4 | A | 2 | 2 |
+| [94](../tests/test_prop_configurador.py#L94) | `_coherente` | 23 | D | 21 | 1 |
+| [126](../tests/test_prop_configurador.py#L126) | `_valida` | 14 | C | 13 | 2 |
+| [151](../tests/test_prop_configurador.py#L151) | `test_reglas_de_accesorios` | 1 | A | 12 | 1 |
+| [159](../tests/test_prop_configurador.py#L159) | `test_reglas_de_accesorios.propiedad` | 19 | C | 42 | 2 |
 
 </details>
 
@@ -1344,35 +1345,35 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [33](../tests/test_prop_cotizacion.py#L33) | `_es_ajuste` | 4 | A | 2 | 1 |
-| [37](../tests/test_prop_cotizacion.py#L37) | `_referencia` | 6 | B | 13 | 1 |
-| [60](../tests/test_prop_cotizacion.py#L60) | `_maquina_de_estados` | 1 | A | 58 | 2 |
-| [70](../tests/test_prop_cotizacion.py#L70) | `_maquina_de_estados.__init__` | 1 | A | 5 | 1 |
-| [76](../tests/test_prop_cotizacion.py#L76) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
-| [81](../tests/test_prop_cotizacion.py#L81) | `_maquina_de_estados.order` | 1 | A | 2 | 1 |
-| [84](../tests/test_prop_cotizacion.py#L84) | `_maquina_de_estados._hacer` | 1 | A | 3 | 3 |
-| [88](../tests/test_prop_cotizacion.py#L88) | `_maquina_de_estados._foto_de_ajustes` | 2 | A | 2 | 1 |
-| [91](../tests/test_prop_cotizacion.py#L91) | `_maquina_de_estados._productos` | 2 | A | 2 | 1 |
-| [95](../tests/test_prop_cotizacion.py#L95) | `_maquina_de_estados.cotizacion_con_una_maquina` | 1 | A | 5 | 1 |
-| [101](../tests/test_prop_cotizacion.py#L101) | `_maquina_de_estados.es_cotizacion` | 1 | A | 2 | 1 |
-| [108](../tests/test_prop_cotizacion.py#L108) | `_maquina_de_estados.agregar_maquina` | 2 | A | 4 | 2 |
-| [116](../tests/test_prop_cotizacion.py#L116) | `_maquina_de_estados.agregar_producto` | 1 | A | 4 | 4 |
-| [123](../tests/test_prop_cotizacion.py#L123) | `_maquina_de_estados.cambiar_linea` | 4 | A | 10 | 6 |
-| [136](../tests/test_prop_cotizacion.py#L136) | `_maquina_de_estados.borrar_producto` | 2 | A | 5 | 2 |
-| [146](../tests/test_prop_cotizacion.py#L146) | `_maquina_de_estados.agregar_ajuste` | 7 | B | 13 | 5 |
-| [163](../tests/test_prop_cotizacion.py#L163) | `_maquina_de_estados.borrar_ajuste` | 3 | A | 6 | 2 |
-| [171](../tests/test_prop_cotizacion.py#L171) | `_maquina_de_estados.elegir_o_quitar_plan` | 5 | A | 13 | 2 |
-| [187](../tests/test_prop_cotizacion.py#L187) | `_maquina_de_estados.agregar_usado` | 1 | A | 4 | 2 |
-| [194](../tests/test_prop_cotizacion.py#L194) | `_maquina_de_estados.actualizar` | 2 | A | 3 | 2 |
-| [200](../tests/test_prop_cotizacion.py#L200) | `_maquina_de_estados.confirmar` | 2 | A | 3 | 1 |
-| [207](../tests/test_prop_cotizacion.py#L207) | `_maquina_de_estados.una_linea_por_alicuota` | 13 | C | 17 | 1 |
-| [227](../tests/test_prop_cotizacion.py#L227) | `_maquina_de_estados.importes_en_cascada` | 4 | A | 5 | 1 |
-| [235](../tests/test_prop_cotizacion.py#L235) | `_maquina_de_estados.montos_fijos_quietos` | 3 | A | 6 | 1 |
-| [244](../tests/test_prop_cotizacion.py#L244) | `_maquina_de_estados.un_solo_plan` | 3 | A | 4 | 1 |
-| [251](../tests/test_prop_cotizacion.py#L251) | `_maquina_de_estados.confirmado_quieto` | 4 | A | 4 | 1 |
-| [258](../tests/test_prop_cotizacion.py#L258) | `_maquina_de_estados.oportunidad_al_dia` | 7 | B | 19 | 1 |
-| [286](../tests/test_prop_cotizacion.py#L286) | `setUpClass` | 2 | A | 18 | 1 |
-| [305](../tests/test_prop_cotizacion.py#L305) | `test_cotizacion_en_secuencias_al_azar` | 2 | A | 12 | 1 |
+| [34](../tests/test_prop_cotizacion.py#L34) | `_es_ajuste` | 4 | A | 2 | 1 |
+| [38](../tests/test_prop_cotizacion.py#L38) | `_referencia` | 6 | B | 13 | 1 |
+| [61](../tests/test_prop_cotizacion.py#L61) | `_maquina_de_estados` | 1 | A | 58 | 2 |
+| [71](../tests/test_prop_cotizacion.py#L71) | `_maquina_de_estados.__init__` | 1 | A | 5 | 1 |
+| [77](../tests/test_prop_cotizacion.py#L77) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [82](../tests/test_prop_cotizacion.py#L82) | `_maquina_de_estados.order` | 1 | A | 2 | 1 |
+| [85](../tests/test_prop_cotizacion.py#L85) | `_maquina_de_estados._hacer` | 1 | A | 3 | 3 |
+| [89](../tests/test_prop_cotizacion.py#L89) | `_maquina_de_estados._foto_de_ajustes` | 2 | A | 2 | 1 |
+| [92](../tests/test_prop_cotizacion.py#L92) | `_maquina_de_estados._productos` | 2 | A | 2 | 1 |
+| [96](../tests/test_prop_cotizacion.py#L96) | `_maquina_de_estados.cotizacion_con_una_maquina` | 1 | A | 5 | 1 |
+| [102](../tests/test_prop_cotizacion.py#L102) | `_maquina_de_estados.es_cotizacion` | 1 | A | 2 | 1 |
+| [109](../tests/test_prop_cotizacion.py#L109) | `_maquina_de_estados.agregar_maquina` | 2 | A | 4 | 2 |
+| [117](../tests/test_prop_cotizacion.py#L117) | `_maquina_de_estados.agregar_producto` | 1 | A | 4 | 4 |
+| [124](../tests/test_prop_cotizacion.py#L124) | `_maquina_de_estados.cambiar_linea` | 4 | A | 10 | 6 |
+| [137](../tests/test_prop_cotizacion.py#L137) | `_maquina_de_estados.borrar_producto` | 2 | A | 5 | 2 |
+| [147](../tests/test_prop_cotizacion.py#L147) | `_maquina_de_estados.agregar_ajuste` | 7 | B | 13 | 5 |
+| [164](../tests/test_prop_cotizacion.py#L164) | `_maquina_de_estados.borrar_ajuste` | 3 | A | 6 | 2 |
+| [172](../tests/test_prop_cotizacion.py#L172) | `_maquina_de_estados.elegir_o_quitar_plan` | 5 | A | 13 | 2 |
+| [188](../tests/test_prop_cotizacion.py#L188) | `_maquina_de_estados.agregar_usado` | 1 | A | 4 | 2 |
+| [195](../tests/test_prop_cotizacion.py#L195) | `_maquina_de_estados.actualizar` | 2 | A | 3 | 2 |
+| [201](../tests/test_prop_cotizacion.py#L201) | `_maquina_de_estados.confirmar` | 2 | A | 3 | 1 |
+| [208](../tests/test_prop_cotizacion.py#L208) | `_maquina_de_estados.una_linea_por_alicuota` | 13 | C | 17 | 1 |
+| [228](../tests/test_prop_cotizacion.py#L228) | `_maquina_de_estados.importes_en_cascada` | 4 | A | 5 | 1 |
+| [236](../tests/test_prop_cotizacion.py#L236) | `_maquina_de_estados.montos_fijos_quietos` | 3 | A | 6 | 1 |
+| [245](../tests/test_prop_cotizacion.py#L245) | `_maquina_de_estados.un_solo_plan` | 3 | A | 4 | 1 |
+| [252](../tests/test_prop_cotizacion.py#L252) | `_maquina_de_estados.confirmado_quieto` | 4 | A | 4 | 1 |
+| [259](../tests/test_prop_cotizacion.py#L259) | `_maquina_de_estados.oportunidad_al_dia` | 7 | B | 19 | 1 |
+| [288](../tests/test_prop_cotizacion.py#L288) | `setUpClass` | 2 | A | 17 | 1 |
+| [306](../tests/test_prop_cotizacion.py#L306) | `test_cotizacion_en_secuencias_al_azar` | 2 | A | 12 | 1 |
 
 </details>
 
@@ -1401,8 +1402,8 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [200](../tests/test_prop_nota_venta.py#L200) | `_maquina_de_estados.importes_de_referencia` | 4 | A | 12 | 1 |
 | [215](../tests/test_prop_nota_venta.py#L215) | `_maquina_de_estados.comision_nunca_negativa` | 4 | A | 5 | 1 |
 | [223](../tests/test_prop_nota_venta.py#L223) | `_maquina_de_estados.el_concesionario_no_ve_el_desglose` | 4 | A | 16 | 1 |
-| [248](../tests/test_prop_nota_venta.py#L248) | `setUpClass` | 3 | A | 19 | 1 |
-| [270](../tests/test_prop_nota_venta.py#L270) | `test_nota_de_venta_en_secuencias_al_azar` | 3 | A | 15 | 1 |
+| [249](../tests/test_prop_nota_venta.py#L249) | `setUpClass` | 3 | A | 19 | 1 |
+| [271](../tests/test_prop_nota_venta.py#L271) | `test_nota_de_venta_en_secuencias_al_azar` | 3 | A | 15 | 1 |
 
 </details>
 
@@ -1410,31 +1411,31 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
-| [39](../tests/test_prop_visibilidad.py#L39) | `_maquina_de_estados` | 1 | A | 47 | 2 |
-| [49](../tests/test_prop_visibilidad.py#L49) | `_maquina_de_estados.ve` | 1 | A | 2 | 2 |
-| [58](../tests/test_prop_visibilidad.py#L58) | `_maquina_de_estados.__init__` | 1 | A | 3 | 1 |
-| [62](../tests/test_prop_visibilidad.py#L62) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
-| [66](../tests/test_prop_visibilidad.py#L66) | `_maquina_de_estados._todos` | 1 | A | 4 | 1 |
-| [71](../tests/test_prop_visibilidad.py#L71) | `_maquina_de_estados._hacer` | 15 | C | 26 | 5 |
-| [107](../tests/test_prop_visibilidad.py#L107) | `_maquina_de_estados._puede_escribir` | 2 | A | 6 | 3 |
-| [115](../tests/test_prop_visibilidad.py#L115) | `_maquina_de_estados.clientes_iniciales` | 1 | A | 2 | 1 |
-| [121](../tests/test_prop_visibilidad.py#L121) | `_maquina_de_estados.crear_cliente` | 2 | A | 4 | 3 |
-| [126](../tests/test_prop_visibilidad.py#L126) | `_maquina_de_estados._padre_visible` | 3 | A | 3 | 5 |
-| [133](../tests/test_prop_visibilidad.py#L133) | `_maquina_de_estados.crear_contacto` | 2 | A | 6 | 3 |
-| [141](../tests/test_prop_visibilidad.py#L141) | `_maquina_de_estados.colgar_contacto` | 4 | A | 6 | 4 |
-| [149](../tests/test_prop_visibilidad.py#L149) | `_maquina_de_estados.compartir_cliente` | 1 | A | 3 | 3 |
-| [156](../tests/test_prop_visibilidad.py#L156) | `_maquina_de_estados.cotizar` | 2 | A | 4 | 3 |
-| [163](../tests/test_prop_visibilidad.py#L163) | `_maquina_de_estados.cambiar_contacto` | 1 | A | 2 | 5 |
-| [167](../tests/test_prop_visibilidad.py#L167) | `_maquina_de_estados.cambiar_equipo` | 1 | A | 3 | 4 |
-| [172](../tests/test_prop_visibilidad.py#L172) | `_maquina_de_estados.cambiar_vendedor` | 1 | A | 3 | 4 |
-| [177](../tests/test_prop_visibilidad.py#L177) | `_maquina_de_estados.crear_oportunidad` | 2 | A | 4 | 3 |
-| [183](../tests/test_prop_visibilidad.py#L183) | `_maquina_de_estados.enlazar_oportunidad` | 1 | A | 3 | 4 |
-| [190](../tests/test_prop_visibilidad.py#L190) | `_maquina_de_estados.cotizaciones_por_rol` | 5 | A | 14 | 1 |
-| [207](../tests/test_prop_visibilidad.py#L207) | `_maquina_de_estados.contactos_de_lo_que_ve` | 5 | A | 11 | 1 |
-| [221](../tests/test_prop_visibilidad.py#L221) | `_maquina_de_estados.concesionario_del_equipo` | 2 | A | 4 | 1 |
-| [235](../tests/test_prop_visibilidad.py#L235) | `setUpClass` | 3 | A | 32 | 1 |
-| [241](../tests/test_prop_visibilidad.py#L241) | `setUpClass.usuario` | 1 | A | 2 | 2 |
-| [273](../tests/test_prop_visibilidad.py#L273) | `test_visibilidad_en_secuencias_al_azar` | 4 | A | 13 | 1 |
+| [40](../tests/test_prop_visibilidad.py#L40) | `_maquina_de_estados` | 1 | A | 47 | 2 |
+| [50](../tests/test_prop_visibilidad.py#L50) | `_maquina_de_estados.ve` | 1 | A | 2 | 2 |
+| [59](../tests/test_prop_visibilidad.py#L59) | `_maquina_de_estados.__init__` | 1 | A | 3 | 1 |
+| [63](../tests/test_prop_visibilidad.py#L63) | `_maquina_de_estados.teardown` | 1 | A | 3 | 1 |
+| [67](../tests/test_prop_visibilidad.py#L67) | `_maquina_de_estados._todos` | 1 | A | 4 | 1 |
+| [72](../tests/test_prop_visibilidad.py#L72) | `_maquina_de_estados._hacer` | 15 | C | 26 | 5 |
+| [108](../tests/test_prop_visibilidad.py#L108) | `_maquina_de_estados._puede_escribir` | 2 | A | 6 | 3 |
+| [116](../tests/test_prop_visibilidad.py#L116) | `_maquina_de_estados.clientes_iniciales` | 1 | A | 2 | 1 |
+| [122](../tests/test_prop_visibilidad.py#L122) | `_maquina_de_estados.crear_cliente` | 2 | A | 4 | 3 |
+| [127](../tests/test_prop_visibilidad.py#L127) | `_maquina_de_estados._padre_visible` | 3 | A | 3 | 5 |
+| [134](../tests/test_prop_visibilidad.py#L134) | `_maquina_de_estados.crear_contacto` | 2 | A | 6 | 3 |
+| [142](../tests/test_prop_visibilidad.py#L142) | `_maquina_de_estados.colgar_contacto` | 4 | A | 6 | 4 |
+| [150](../tests/test_prop_visibilidad.py#L150) | `_maquina_de_estados.compartir_cliente` | 1 | A | 3 | 3 |
+| [157](../tests/test_prop_visibilidad.py#L157) | `_maquina_de_estados.cotizar` | 2 | A | 4 | 3 |
+| [164](../tests/test_prop_visibilidad.py#L164) | `_maquina_de_estados.cambiar_contacto` | 1 | A | 2 | 5 |
+| [168](../tests/test_prop_visibilidad.py#L168) | `_maquina_de_estados.cambiar_equipo` | 1 | A | 3 | 4 |
+| [173](../tests/test_prop_visibilidad.py#L173) | `_maquina_de_estados.cambiar_vendedor` | 1 | A | 3 | 4 |
+| [178](../tests/test_prop_visibilidad.py#L178) | `_maquina_de_estados.crear_oportunidad` | 2 | A | 4 | 3 |
+| [184](../tests/test_prop_visibilidad.py#L184) | `_maquina_de_estados.enlazar_oportunidad` | 1 | A | 3 | 4 |
+| [191](../tests/test_prop_visibilidad.py#L191) | `_maquina_de_estados.cotizaciones_por_rol` | 5 | A | 14 | 1 |
+| [208](../tests/test_prop_visibilidad.py#L208) | `_maquina_de_estados.contactos_de_lo_que_ve` | 5 | A | 11 | 1 |
+| [222](../tests/test_prop_visibilidad.py#L222) | `_maquina_de_estados.concesionario_del_equipo` | 2 | A | 4 | 1 |
+| [237](../tests/test_prop_visibilidad.py#L237) | `setUpClass` | 3 | A | 31 | 1 |
+| [242](../tests/test_prop_visibilidad.py#L242) | `setUpClass.usuario` | 1 | A | 2 | 2 |
+| [274](../tests/test_prop_visibilidad.py#L274) | `test_visibilidad_en_secuencias_al_azar` | 4 | A | 13 | 1 |
 
 </details>
 
@@ -1573,7 +1574,7 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 
 </details>
 
-<details><summary><code>tests/test_visibilidad_externos.py</code> — 23 funciones, CCN máxima 3</summary>
+<details><summary><code>tests/test_visibilidad_externos.py</code> — 24 funciones, CCN máxima 5</summary>
 
 | Línea | Función | CCN | Rango | Líneas de código | Parámetros |
 |--:|---|--:|:-:|--:|--:|
@@ -1581,25 +1582,26 @@ Por archivo y en orden de aparición. Las funciones anónimas de JavaScript (cal
 | [19](../tests/test_visibilidad_externos.py#L19) | `setUpClass.usuario` | 1 | A | 2 | 2 |
 | [35](../tests/test_visibilidad_externos.py#L35) | `_ve` | 1 | A | 2 | 3 |
 | [40](../tests/test_visibilidad_externos.py#L40) | `test_externos_por_dominio_del_correo` | 2 | A | 10 | 1 |
-| [52](../tests/test_visibilidad_externos.py#L52) | `test_quitar_el_grupo_a_mano_se_respeta` | 1 | A | 6 | 1 |
-| [60](../tests/test_visibilidad_externos.py#L60) | `test_portal_que_pasa_a_interno` | 1 | A | 6 | 1 |
-| [69](../tests/test_visibilidad_externos.py#L69) | `test_la_base_de_crucianelli_no_la_ven_los_externos` | 2 | A | 4 | 1 |
-| [74](../tests/test_visibilidad_externos.py#L74) | `test_el_cliente_que_carga_un_externo_es_de_su_concesionario` | 1 | A | 10 | 1 |
-| [86](../tests/test_visibilidad_externos.py#L86) | `test_ve_al_personal_y_a_la_empresa` | 1 | A | 4 | 1 |
-| [92](../tests/test_visibilidad_externos.py#L92) | `test_un_externo_no_se_queda_con_clientes_ajenos` | 1 | A | 10 | 1 |
-| [105](../tests/test_visibilidad_externos.py#L105) | `test_un_externo_no_se_queda_con_clientes_ajenos_por_la_oportunidad` | 1 | A | 11 | 1 |
-| [118](../tests/test_visibilidad_externos.py#L118) | `test_un_externo_no_se_queda_con_oportunidades_ajenas` | 1 | A | 15 | 1 |
-| [135](../tests/test_visibilidad_externos.py#L135) | `test_un_externo_no_cambia_los_concesionarios` | 1 | A | 7 | 1 |
-| [143](../tests/test_visibilidad_externos.py#L143) | `test_una_cotizacion_de_crucianelli_comparte_el_cliente_con_su_concesionario` | 1 | A | 7 | 1 |
-| [151](../tests/test_visibilidad_externos.py#L151) | `test_el_externo_abre_su_cotizacion` | 1 | A | 10 | 1 |
-| [164](../tests/test_visibilidad_externos.py#L164) | `test_cuit_repetido_en_su_concesionario` | 1 | A | 11 | 1 |
-| [177](../tests/test_visibilidad_externos.py#L177) | `test_cuit_de_otro_concesionario_o_de_crucianelli_no_se_avisa` | 2 | A | 8 | 1 |
-| [188](../tests/test_visibilidad_externos.py#L188) | `test_formulario_de_alta_reducido` | 3 | A | 9 | 1 |
-| [189](../tests/test_visibilidad_externos.py#L189) | `test_formulario_de_alta_reducido.campos` | 3 | A | 3 | 1 |
-| [203](../tests/test_visibilidad_externos.py#L203) | `test_analisis_de_ventas_por_cuit` | 2 | A | 10 | 1 |
-| [217](../tests/test_visibilidad_externos.py#L217) | `test_cuentas_bancarias` | 2 | A | 4 | 1 |
-| [222](../tests/test_visibilidad_externos.py#L222) | `test_sin_vendedor_solo_de_su_concesionario` | 1 | A | 14 | 1 |
-| [242](../tests/test_visibilidad_externos.py#L242) | `test_migracion_datos_anteriores` | 1 | A | 9 | 1 |
+| [52](../tests/test_visibilidad_externos.py#L52) | `test_entran_al_menu_de_apps` | 5 | A | 14 | 1 |
+| [70](../tests/test_visibilidad_externos.py#L70) | `test_quitar_el_grupo_a_mano_se_respeta` | 1 | A | 6 | 1 |
+| [78](../tests/test_visibilidad_externos.py#L78) | `test_portal_que_pasa_a_interno` | 1 | A | 6 | 1 |
+| [87](../tests/test_visibilidad_externos.py#L87) | `test_la_base_de_crucianelli_no_la_ven_los_externos` | 2 | A | 4 | 1 |
+| [92](../tests/test_visibilidad_externos.py#L92) | `test_el_cliente_que_carga_un_externo_es_de_su_concesionario` | 1 | A | 10 | 1 |
+| [104](../tests/test_visibilidad_externos.py#L104) | `test_ve_al_personal_y_a_la_empresa` | 1 | A | 4 | 1 |
+| [110](../tests/test_visibilidad_externos.py#L110) | `test_un_externo_no_se_queda_con_clientes_ajenos` | 1 | A | 10 | 1 |
+| [123](../tests/test_visibilidad_externos.py#L123) | `test_un_externo_no_se_queda_con_clientes_ajenos_por_la_oportunidad` | 1 | A | 11 | 1 |
+| [136](../tests/test_visibilidad_externos.py#L136) | `test_un_externo_no_se_queda_con_oportunidades_ajenas` | 1 | A | 15 | 1 |
+| [153](../tests/test_visibilidad_externos.py#L153) | `test_un_externo_no_cambia_los_concesionarios` | 1 | A | 7 | 1 |
+| [161](../tests/test_visibilidad_externos.py#L161) | `test_una_cotizacion_de_crucianelli_comparte_el_cliente_con_su_concesionario` | 1 | A | 7 | 1 |
+| [169](../tests/test_visibilidad_externos.py#L169) | `test_el_externo_abre_su_cotizacion` | 1 | A | 10 | 1 |
+| [182](../tests/test_visibilidad_externos.py#L182) | `test_cuit_repetido_en_su_concesionario` | 1 | A | 11 | 1 |
+| [195](../tests/test_visibilidad_externos.py#L195) | `test_cuit_de_otro_concesionario_o_de_crucianelli_no_se_avisa` | 2 | A | 8 | 1 |
+| [206](../tests/test_visibilidad_externos.py#L206) | `test_formulario_de_alta_reducido` | 3 | A | 9 | 1 |
+| [207](../tests/test_visibilidad_externos.py#L207) | `test_formulario_de_alta_reducido.campos` | 3 | A | 3 | 1 |
+| [221](../tests/test_visibilidad_externos.py#L221) | `test_analisis_de_ventas_por_cuit` | 2 | A | 10 | 1 |
+| [235](../tests/test_visibilidad_externos.py#L235) | `test_cuentas_bancarias` | 2 | A | 4 | 1 |
+| [240](../tests/test_visibilidad_externos.py#L240) | `test_sin_vendedor_solo_de_su_concesionario` | 1 | A | 14 | 1 |
+| [260](../tests/test_visibilidad_externos.py#L260) | `test_migracion_datos_anteriores` | 1 | A | 9 | 1 |
 
 </details>
 
