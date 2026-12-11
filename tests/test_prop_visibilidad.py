@@ -219,6 +219,18 @@ def _maquina_de_estados(caso, estadisticas):
             estadisticas['contactos controlados'] += 1
 
         @invariant()
+        def desplegable_de_contactos_sin_error(self):
+            """Inv. 13: el desplegable de un campo de contacto (p. ej. Cliente) abre para cada externo. Arma los nombres
+            con `formatted_display_name`, que lee la empresa de cada contacto: no puede fallar por un contacto visible
+            de una empresa que no ve (el vendedor de otro concesionario)."""
+            for actor in EXTERNOS:
+                env.invalidate_all()  # como un pedido nuevo
+                Partner = env['res.partner'].with_user(usuarios[actor]).with_context(
+                    res_partner_search_mode='customer', show_address=1, show_vat=True)
+                Partner.web_name_search('', {'display_name': {}}, limit=200)
+            env.invalidate_all()
+
+        @invariant()
         def concesionario_del_equipo(self):
             """Inv. 15 (el resto, en _hacer(): un externo no deja su cotización en un equipo ajeno; el personal sí
             puede moverla)."""

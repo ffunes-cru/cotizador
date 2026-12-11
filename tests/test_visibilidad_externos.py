@@ -84,6 +84,43 @@ class TestVisibilidadExternos(TransactionCase):
 
     # --- Contactos ----------------------------------------------------------------------------------------------
 
+    def test_desplegable_con_el_vendedor_de_otro_concesionario(self):
+        """El desplegable de Cliente arma los nombres con `formatted_display_name`. El vendedor de otro concesionario
+        es un usuario interno (el externo ve su contacto) y su contacto cuelga de la empresa de ese concesionario, que
+        el externo no ve: abrir el desplegable daba error de acceso. Ahora muestra el nombre de la empresa al lado,
+        como el nombre común."""
+        otro = self.env['res.partner'].create({'name': 'Concesionario Otro SA', 'is_company': True})
+        vendedor = new_test_user(self.env, login='vendedor@conce-otro.com.ar', name='Vendedor Otro',
+                                 groups='base.group_user,sales_team.group_sale_salesman')
+        vendedor.partner_id.parent_id = otro
+        self.assertFalse(self._ve(self.lider_a, otro))
+        self.assertTrue(self._ve(self.lider_a, vendedor.partner_id))
+        Partner = self.env['res.partner'].with_user(self.lider_a).with_context(
+            res_partner_search_mode='customer', show_address=1, show_vat=True)
+        self.env.invalidate_all()  # como un pedido nuevo
+        resultado = Partner.web_name_search('Vendedor Otro', {'display_name': {}})
+        self.assertEqual([r['id'] for r in resultado], vendedor.partner_id.ids)
+        self.assertIn('Concesionario Otro SA', resultado[0]['__formatted_display_name'])
+
+    def test_contacto_que_cambia_de_empresa_sigue_visible_en_sus_cotizaciones(self):
+        """Si el contacto de una cotización pasa a otra empresa (lo hace el personal, u otro concesionario con quien
+        está compartida), el concesionario de la cotización lo sigue viendo: se le comparte la empresa nueva."""
+        contacto = self.env['res.partner'].create({'name': 'Encargado', 'parent_id': self.cliente_sap.id})
+        self.cliente_sap.write({'cotizador_concesionario_ids': [Command.link(self.equipo_a.id)]})
+        orden = self.env['sale.order'].with_user(self.lider_a).create({'partner_id': contacto.id})
+        self.assertTrue(self._ve(self.lider_a, contacto))
+        otra = self.env['res.partner'].create({'name': 'Otra empresa', 'is_company': True})
+        contacto.parent_id = otra
+        self.assertTrue(self._ve(self.lider_a, contacto), 'el concesionario perdió el cliente de su cotización')
+        self.assertIn(self.equipo_a, otra.cotizador_concesionario_ids)
+        self.assertEqual(orden.partner_id, contacto)
+        # Un concesionario no le cambia la empresa a un contacto que usa otro: lo hace el personal
+        self.cliente_sap.write({'cotizador_concesionario_ids': [Command.link(self.equipo_b.id)]})
+        de_b = self.env['res.partner'].create({'name': 'Encargado B', 'parent_id': self.cliente_sap.id})
+        self.env['sale.order'].with_user(self.lider_a).create({'partner_id': de_b.id})
+        with self.assertRaisesRegex(AccessError, 'otro concesionario'):
+            de_b.with_user(self.lider_b).write({'parent_id': False})
+
     def test_la_base_de_crucianelli_no_la_ven_los_externos(self):
         for externo in (self.lider_a, self.vendedor_a, self.lider_b):
             self.assertFalse(self._ve(externo, self.cliente_sap), externo.login)
